@@ -14,6 +14,19 @@ async function read(url) {
   return res;
 }
 const plain = s=>s.replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g,' ').trim();
+// Makalenin yöntem bölümünden yalnız düz metin bir paragraf al. Tablo, şekil ve alıntılar kapsam dışıdır.
+function methodExcerpt(xml) {
+  const body=xml.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1]??'';
+  const heading=/<title\b[^>]*>\s*(?:(?:materials|subjects|participants)\s+and\s+)?methods(?: and materials)?\s*<\/title>/i.exec(body);
+  if(!heading) return '';
+  const section=body.slice(heading.index+heading[0].length).split('</sec>')[0];
+  for(const match of section.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)) {
+    if(/<(?:table|fig|disp-quote|ext-link)|ethic|consent|registration number/i.test(match[1])) continue;
+    const para=plain(match[1]);
+    if(para.length>=100&&para.length<=1600) return para;
+  }
+  return '';
+}
 const studies=new Map();
 for (const topic of topics) {
   const query='(TITLE:swimmers OR TITLE:"competitive swimming") AND ('+topic+') AND OPEN_ACCESS:Y AND LICENSE:"cc by" AND SRC:MED NOT (PUB_TYPE:"Retracted Publication" OR PUB_TYPE:"Retraction of Publication" OR PUB_TYPE:Preprint)';
@@ -34,6 +47,8 @@ for (const topic of topics) {
     const abstract=plain(h.abstractText);
     if (abstract.length<160 || abstract.length>12000) continue;
     studies.set(h.pmcid,{id:h.pmcid,title:plain(h.title),authors:h.authorString,year:h.pubYear,journal:h.journalInfo?.journal?.title ?? '',license:'https://creativecommons.org/licenses/by/'+license[1]+'/',notice:plain(permissions.match(/<copyright-statement[^>]*>([\s\S]*?)<\/copyright-statement>/i)?.[1]??''),abstract});
+    const method=methodExcerpt(xml);
+    if(method) studies.get(h.pmcid).method=method;
     used++;
   }
 }

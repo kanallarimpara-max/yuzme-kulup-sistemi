@@ -5,7 +5,8 @@ import { phaseNames, retrieve, focuses, zones } from '../src/lib/season.ts';
 const root=env=>'https://firestore.googleapis.com/v1/projects/'+env.FIREBASE_PROJECT_ID+'/databases/(default)/documents';
 const auth=async env=>({Authorization:'Bearer '+await firestoreToken(env),'Content-Type':'application/json'});
 const validStudy=s=>/^PMC\d+$/.test(s?.id) && /^https:\/\/creativecommons\.org\/licenses\/by\/\d\.\d\/$/.test(s.license)
-  && ['authors','title','abstract','year','license','journal','notice'].every(k=>typeof s[k]==='string') && s.abstract.length>=160;
+  && ['authors','title','abstract','year','license','journal','notice'].every(k=>typeof s[k]==='string') && s.abstract.length>=160
+  && (!('method' in s) || (typeof s.method==='string' && s.method.length<=1600));
 export async function publishLibrary(request,env,json) {
   if (!await verifyGithub(request,env,'sezon-yayinlari.yml')) return json({error:'Yetkisiz.'},401);
   const body=await request.json();
@@ -40,7 +41,7 @@ export async function generateSeasonSet(ai,model,b,articles,json) {
     {reps:Math.max(1,Math.ceil(b.reps/2)),distance:b.distance,rest:b.rest},
     {reps:b.reps,distance:b.distance,rest:Math.min(300,b.rest+10)}
   ];
-  const evidence=articles.map(({id,title,abstract})=>({id,title,
+  const evidence=articles.map(({id,title,abstract,method})=>({id,title,method,
     sentences:abstract.split(/(?<=[.!?])\s+(?=[A-Z])/).map(s=>s.trim()).filter(s=>s.length>=18&&s.length<=1400)
   })).filter(s=>s.sentences.length);
   if(!evidence.length) return json({error:'Özetlerde kullanılabilir dayanak bulunamadı.'},422);
