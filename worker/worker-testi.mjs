@@ -117,7 +117,28 @@ const upload = async (type, size = 10, t = valid) => {
   return worker.fetch(new Request('https://w.test/files/upload', { method: 'POST', body, headers: t ? { Authorization: `Bearer ${t}` } : {} }), env);
 };
 
+const seasonRequest = {method:'POST',body:JSON.stringify({phase:'specific',stroke:'freestyle',zone:'EN2',reps:6,distance:50,rest:20})};
 const checks = [
+  ['Sezon taslağı yalnız koça veya yöneticiye ve doğrulanmış alıntıyla döner', async () => {
+    const key='users/u1?mask.fieldPaths=role';
+    const quote='Swimmers performed better after race pace training.';
+    firestore[key]={role:str('parent')};
+    assert.equal((await call('/season/draft',valid,seasonRequest)).status,403);
+    firestore[key]={role:str('coach')};
+    firestore['seasonLibrary/current']={payload:str(JSON.stringify([{id:'PMC123',title:'Race pace training',abstract:quote}]))};
+    const oldRun=env.AI.run;
+    const answer={id:'PMC123',sentence:0,option:1,focus:'tempo',cue:'Tempoyu izle.',reason:'Kısa seti grubun deneyimine göre uygula.'};
+    try {
+      env.AI.run=async()=>({response:JSON.stringify(answer)});
+      const response=await call('/season/draft',valid,seasonRequest);
+      assert.equal(response.status,200);
+      const draft=await response.json();
+      assert.deepEqual(draft.set,{reps:3,distance:50,rest:20});
+      assert.equal(draft.quote,quote);
+      answer.sentence=400;
+      assert.equal((await call('/season/draft',valid,seasonRequest)).status,422);
+    } finally {env.AI.run=oldRun;delete firestore[key];delete firestore['seasonLibrary/current'];aiCount=0;}
+  }],
   ['TYF sonuç satırı denetlenir', () => {
     const r = { id: 'tyf-s1-2026-07-03-serbest-100', clubId: 'c1', studentId: 's1', stroke: 'serbest', distance: 100, timeMs: 76360, date: '2026-07-03', meet: 'Yarış' };
     assert.equal(validResult(r), true);

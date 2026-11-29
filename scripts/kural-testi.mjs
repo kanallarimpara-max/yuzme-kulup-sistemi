@@ -20,7 +20,7 @@ const seed = {
     parentA: profile('parent', 'c1'), parentB: profile('parent', 'c1'), admin2: profile('admin', 'c2'), parentC: profile('parent', 'c2'),
   },
   clubs: { c1: { name: 'Kurgu Kulüp', slug: 'kurgu' } },
-  lessons: { l1: { clubId: 'c1', name: 'Ders' } },
+  lessons: { l1: { clubId: 'c1', name: 'Ders', coachIds: ['coach1'] } },
   students: {
     s1: { clubId: 'c1', parentId: 'parentA', coachId: 'coach1', lessonId: 'l1' },
     s2: { clubId: 'c1', parentId: 'parentB', coachId: 'coach2', lessonId: 'l1' },
@@ -113,7 +113,20 @@ const race = (by, extra = {}) => ({ clubId: 'c1', eventId: 'yaris2', title: 'Mil
 const payLog = (by, extra = {}) => ({ at: 1, byId: by, byName: 'x', no: 1, action: 'tahsilat', ...extra });
 const paid = [{ no: 1, amountKurus: 100, dueDate: '2026-11-01', paidAt: '2026-11-20', method: 'Nakit' }];
 const entry = (extra = {}) => ({ clubId: 'c1', raceDayId: 'c1_2026-9_coach1', coachId: 'coach1', studentId: 's1', parentId: 'parentA', studentName: 'x', meetTitle: 'Yarış', startDate: '2026-11-26', endDate: '2026-11-29', meetTime: '', meetPlace: '', events: [{ no: '1', name: '50 m', heat: 1, heats: 2, lane: 3, entryTime: '', date: '2026-11-26' }], rsvp: 'bekliyor', ...extra });
+const target = {clubId:'c1',lessonId:'l1',title:'Test',priority:'A',source:'ozel',eventId:'',start:'2026-12-11',end:'2026-12-12',time:'09:00'};
+const load = {clubId:'c1',lessonId:'l1',date:'2026-12-01',minutes:45,effort:4};
 const checks = [
+  ok('Antrenör kendi dersine sezon hedefi ekler',()=>setDoc(doc(C,'seasonTargets','t1'),target)),
+  no('Diğer antrenör sezon hedefini değiştiremez',()=>setDoc(doc(as('coach2'),'seasonTargets','t1'),target)),
+  no('Diğer kulüp hedefi okuyamaz',()=>getDoc(doc(X,'seasonTargets','t1'))),
+  ok('Veli kendi kulübündeki dersin hedefini görür',()=>getDocs(q(A,'seasonTargets',['clubId','c1'],['lessonId','l1']))),
+  ok('Yönetici ders yükü yazar',()=>setDoc(doc(M,'seasonLoads','l1_2026-12-01'),load)),
+  no('Veli ders yükü yazamaz',()=>setDoc(doc(A,'seasonLoads','l1_2026-12-01'),load)),
+  ok('Veli çantasını kaydeder',()=>setDoc(doc(A,'seasonFamily','s1'),{kit:['Bone']})),
+  ok('Atanmış antrenör çocuğun hedefini kaydeder',()=>updateDoc(doc(C,'seasonFamily','s1'),{goal:'27.40',goalEvent:'serbest/50/25m'})),
+  no('Veli başka çocuğun aile planını okuyamaz',()=>getDoc(doc(A,'seasonFamily','s2'))),
+  no('Veli başka çocuğun aile planına yazamaz',()=>setDoc(doc(A,'seasonFamily','s2'),{kit:[]})),
+  no('Yönetici yayın dizinine yazamaz',()=>setDoc(doc(M,'seasonLibrary','current'),{payload:'[]'})),
   // Taksit makbuzu ve düzeltme geçmişi
   ok('sekreter tahsilatı geçmişe yazarak işler', () => updateDoc(doc(S, 'enrollments', 'e3'), { installments: paid, history: [payLog('sec1')] })),
   no('geçmişe yazmadan taksit değiştirilemez', () => updateDoc(doc(S, 'enrollments', 'e3'), { installments: [] })),

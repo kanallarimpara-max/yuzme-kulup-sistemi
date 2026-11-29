@@ -12,5 +12,6 @@
 | Oturum ve roller | `src/lib/session.tsx`, `src/lib/types.ts` |
 | Menü ve sayfa yolları | `src/App.tsx` |
 | Ekranlar | `src/pages/` |
+| Sezon planı, aile rehberi ve bilimsel yayın dizini | `src/pages/SeasonPlan.tsx`, `src/pages/SeasonTraining.tsx`, `src/pages/SeasonAthlete.tsx`, `src/lib/season.ts`, `worker/season.js`, `scripts/sezon-yayinlari.mjs` |
 
 Yeni modül eklendikçe bu tabloya tek satır eklenir.

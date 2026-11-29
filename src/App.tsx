@@ -1,6 +1,6 @@
 import { Camera, FileUp, MessagesSquare, Target, Baby, BadgePlus, Banknote, BookOpen, Building2, CalendarCheck, CalendarDays, ClipboardCheck, Coins, Dumbbell, ShoppingBag, Store, Wallet as Wallet2, LayoutDashboard, LineChart as LineChartIcon, Medal, Palette, Settings, Timer, UserPlus, Users, Waves } from 'lucide-react';
 import { Award, Bell, Flag, Gauge, Menu, Phone, Radio, Settings2, Sparkles, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { NavLink, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { isRinging } from './lib/call';
 import { useSession } from './lib/session';
@@ -27,6 +27,7 @@ import Chat from './pages/Chat';
 import Standards from './pages/Standards';
 import LiveResults from './pages/LiveResults';
 import RaceCalendar from './pages/RaceCalendar';
+const SeasonPlan = lazy(() => import('./pages/SeasonPlan'));
 import Capacity from './pages/admin/Capacity';
 import SkillCards from './pages/coach/SkillCards';
 import RaceDayPage from './pages/coach/RaceDay';
@@ -67,6 +68,7 @@ const NAV: NavItem[] = [
   { to: '/yaris-gunu', label: 'Yarış günü', icon: Flag, roles: ['coach', 'admin'] },
   { to: '/beceri', label: 'Beceri karnesi', icon: Award, roles: ['coach', 'admin'] },
   { to: '/takvim', label: 'Yarış takvimi', icon: CalendarDays, roles: ['admin', 'coach', 'parent'] },
+  { to: '/sezon-plani', label: 'Sezon planı', icon: CalendarDays, roles: ['admin', 'coach', 'parent'] },
   { to: '/canli-sonuclar', label: 'Canlı sonuçlar', icon: Radio, roles: ['admin', 'secretary', 'coach', 'parent'] },
   { to: '/performans', label: 'Performans', icon: LineChartIcon, roles: ['coach', 'admin', 'parent'] },
   { to: '/ders-analizi', label: 'Ders analizi', icon: Sparkles, roles: ['coach', 'admin'] },
@@ -172,6 +174,8 @@ export default function App() {
         <Route path="/barajlar" element={<Standards />} />
         <Route path="/canli-sonuclar" element={<LiveResults />} />
         <Route path="/takvim" element={<RaceCalendar />} />
+        <Route path="/sezon-plani" element={user && ['coach','admin','parent'].includes(user.role)
+          ? <Suspense fallback={<p>Sezon planı yükleniyor…</p>}><SeasonPlan /></Suspense> : <Navigate to="/panel" replace />} />
         <Route path="/doluluk" element={<Capacity />} />
         <Route path="/beceri" element={<SkillCards />} />
         <Route path="/yaris-gunu" element={<RaceDayPage />} />

@@ -1,0 +1,48 @@
+import { writeFileSync } from 'node:fs';
+const api = 'https://www.ebi.ac.uk/europepmc/webservices/rest/';
+const topics = [
+  'TITLE_ABS:taper* OR TITLE_ABS:periodization',
+  'TITLE_ABS:"warm-up" OR TITLE_ABS:"warm up"',
+  'TITLE_ABS:"race pace" OR TITLE_ABS:"interval training" OR TITLE_ABS:"sprint training"',
+  'TITLE_ABS:"training load" OR TITLE_ABS:"stroke technique"',
+  'TITLE_ABS:nutrition OR TITLE_ABS:hydration',
+  'TITLE_ABS:shoulder OR TITLE_ABS:biomechanics OR TITLE_ABS:"lactate threshold"',
+];
+async function read(url) {
+  const res=await fetch(url,{signal:AbortSignal.timeout(45000)});
+  if (!res.ok) throw Error('Europe PMC yanıtı '+res.status);
+  return res;
+}
+const plain = s=>s.replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g,' ').trim();
+const studies=new Map();
+for (const topic of topics) {
+  const query='(TITLE:swimmers OR TITLE:"competitive swimming") AND ('+topic+') AND OPEN_ACCESS:Y AND LICENSE:"cc by" AND SRC:MED NOT (PUB_TYPE:"Retracted Publication" OR PUB_TYPE:"Retraction of Publication" OR PUB_TYPE:Preprint)';
+  const url=new URL('search',api);
+  url.search=new URLSearchParams({query,resultType:'core',format:'json',pageSize:'15',sort:'P_PDATE_D desc'}).toString();
+  const hits=(await (await read(url)).json()).resultList.result;
+  let used=0;
+  for (const h of hits) {
+    if (used>=5) break;
+    if (!/^PMC\d+$/.test(h.pmcid) || h.license!=='cc by' || !h.abstractText || !h.authorString || !h.pubTypeList?.pubType.includes('Journal Article') ||
+        h.pubTypeList.pubType.some(t=>/review|editorial|comment|meta.analysis/i.test(t)) ||
+        /retract|review|opportunities, challenges|protocol for|artistic swim|para.swim|open.water|caffeine|diabetes|supplement|water polo|hypoxi|animal|apnea|breath.hold/i.test(h.title)) continue;
+    if (studies.has(h.pmcid)) {used++;continue;}
+    const xml=await (await read(new URL(h.pmcid+'/fullTextXML',api))).text();
+    const permissions=xml.match(/<permissions\b[^>]*>([\s\S]*?)<\/permissions>/i)?.[1] ?? '';
+    const license=permissions.match(/https?:\/\/creativecommons\.org\/licenses\/by\/(\d\.\d)\//i);
+    if (!license || /<related-article[^>]+(?:retraction-forward|expression-of-concern-forward)/i.test(xml)) continue;
+    const abstract=plain(h.abstractText);
+    if (abstract.length<160 || abstract.length>12000) continue;
+    studies.set(h.pmcid,{id:h.pmcid,title:plain(h.title),authors:h.authorString,year:h.pubYear,journal:h.journalInfo?.journal?.title ?? '',license:'https://creativecommons.org/licenses/by/'+license[1]+'/',notice:plain(permissions.match(/<copyright-statement[^>]*>([\s\S]*?)<\/copyright-statement>/i)?.[1]??''),abstract});
+    used++;
+  }
+}
+if (studies.size<5) throw Error('Doğrulanan yayın sayısı yetersiz; son başarılı dizin korunur.');
+const library={checkedAt:new Date().toISOString(),studies:[...studies.values()]};
+if(process.argv.includes('--bundle')) {
+  writeFileSync('src/data/seasonStudies.json',JSON.stringify(library,null,2)+'\n');
+} else {
+  const {jobClient}=await import('./tyf-is.mjs');
+  await (await jobClient())('/season/publish',library);
+}
+console.log(studies.size+' lisansı doğrulanmış yüzme çalışması.');

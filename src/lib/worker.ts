@@ -14,6 +14,10 @@ async function call(path: string, init: RequestInit = {}) {
   return res;
 }
 
+export async function seasonDraft(body: object):Promise<{set:{reps:number;distance:number;rest:number};focus:string;cue:string;reason:string;quote:string;source:import('./season').Study}> {
+  return (await call('/season/draft',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json();
+}
+
 export async function liveMeet(url: string): Promise<LiveMeet & { url: string }> {
   return (await call(`/tyf/meet-detail?url=${encodeURIComponent(url)}`)).json();
 }

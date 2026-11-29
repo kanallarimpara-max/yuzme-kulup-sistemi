@@ -226,6 +226,47 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.coachId == request.auth.uid;
     }
     // Herkese açık TYF sezon faaliyet takvimi; yalnız Worker'ın servis hesabı yazar.
+    match /seasonLibrary/{id} { allow get: if signedIn() && id == 'current'; }
+
+    function seasonEditor(club, lesson) {
+      let course = get(path('lessons', lesson)).data;
+      return course.clubId == club && (hasRole(club,['admin']) || (hasRole(club,['coach']) && request.auth.uid in course.coachIds));
+    }
+    match /seasonTargets/{id} {
+      function t() { return request.resource.data; }
+      allow read: if inClub(resource.data.clubId);
+      allow create, update: if canWrite(['coach','admin']) && seasonEditor(t().clubId,t().lessonId)
+        && (resource == null || (resource.data.clubId == t().clubId && resource.data.lessonId == t().lessonId))
+        && t().keys().hasOnly(['clubId','lessonId','title','start','end','priority','source','eventId','time','createdAt'])
+        && t().title is string && t().title.size() > 0 && t().title.size() <= 350
+        && t().priority in ['A','B','C'] && t().source in ['tyf','kulup','ozel']
+        && t().start.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && t().end >= t().start
+        && t().end.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && t().time.matches('([01][0-9]|2[0-3]):[0-5][0-9]');
+      allow delete: if seasonEditor(resource.data.clubId,resource.data.lessonId);
+    }
+    match /seasonLoads/{id} {
+      function d() { return request.resource.data; }
+      allow get: if signedIn() && (resource == null || inClub(resource.data.clubId));
+      allow create, update: if canWrite(['coach','admin']) && seasonEditor(d().clubId,d().lessonId)
+        && id == d().lessonId+'_'+d().date && d().date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && d().keys().hasOnly(['clubId','lessonId','date','effort','minutes','createdAt'])
+        && d().effort is int && d().effort >= 1 && d().effort <= 10 && d().minutes is int && d().minutes >= 1 && d().minutes <= 240;
+    }
+    match /seasonFamily/{id} {
+      function child() { return get(path('students',id)).data; }
+      function family() { return signedIn() && inClub(child().clubId) && child().parentId == request.auth.uid; }
+      function staff() { return hasRole(child().clubId,['admin']) || (hasRole(child().clubId,['coach']) && child().coachId == request.auth.uid); }
+      allow get: if family() || staff();
+      allow create, update: if (family() || staff()) && request.resource.data.keys().hasOnly(['kit','school','makeup','license','paper','goal','goalEvent','createdAt'])
+        && request.resource.data.get('kit',[]) is list && request.resource.data.get('kit',[]).size() <= 8
+        && request.resource.data.get('kit',[]).hasOnly(['Mayo','Bone','Gözlük','Havlu','Terlik','Matara','Atıştırmalık','Lisans'])
+        && request.resource.data.get('goal','').matches('[0-9:.,]{0,12}')
+        && request.resource.data.get('goalEvent','') is string && request.resource.data.get('goalEvent','').size() <= 80
+        && request.resource.data.get('school','').matches('(|([01][0-9]|2[0-3]):[0-5][0-9])')
+        && request.resource.data.get('makeup','').matches('(|[0-9]{4}-[0-9]{2}-[0-9]{2})')
+        && request.resource.data.get('license','').matches('(|[0-9]{4}-[0-9]{2}-[0-9]{2})')
+        && request.resource.data.get('paper','').matches('(|[0-9]{4}-[0-9]{2}-[0-9]{2})');
+    }
     match /tyfCalendar/{id} {
       allow read: if true;
     }

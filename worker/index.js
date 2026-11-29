@@ -6,6 +6,7 @@ import { saveMeet, syncMeets } from './tyfMeets.js';
 import { handleStandards } from './standards.js';
 import { handleResults } from './results.js';
 import { handleCalendar } from './calendar.js';
+import { publishLibrary, draftSeason } from './season.js';
 import { sendMonthlyReportNotices, sendPaymentReminders } from './reminders.js';
 
 const JWK_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
@@ -158,6 +159,7 @@ export default {
     if (request.method === 'POST' && ['/results/athletes', '/results/publish', '/results/ranks', '/results/rank-cache', '/results/rank-version'].includes(url.pathname)) {
       return handleResults(request, env, json, url.pathname).catch(() => json({ error: 'İşlem tamamlanamadı.' }, 502));
     }
+    if (request.method === 'POST' && url.pathname === '/season/publish') return publishLibrary(request,env,json).catch(()=>json({error:'Dizin yayımlanamadı.'},502));
     const uid = await verifyToken(request, env);
     if (!uid) return json({ error: 'Oturum gerekli.' }, 401);
     try {
@@ -168,6 +170,7 @@ export default {
       if (request.method === 'GET' && url.pathname === '/tyf/pdf') return await pdf(url.searchParams.get('url'));
       if (request.method === 'POST' && url.pathname === '/ai/analyze') return await analyze(request, env, uid);
       if (request.method === 'POST' && url.pathname === '/ai/session') return await sessionAi(request, env, uid);
+      if (request.method === 'POST' && url.pathname === '/season/draft') return await draftSeason(request,env,uid,json,AI_MODEL);
     } catch {
       return json({ error: 'İşlem tamamlanamadı.' }, 502);
     }

@@ -1,0 +1,25 @@
+name: Sezon bilimi yayın dizini
+on:
+  schedule:
+    - cron: '37 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: sezon-yayinlari
+  cancel-in-progress: false
+jobs:
+  yayin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node scripts/sezon-yayinlari.mjs
+        env:
+          WORKER_URL: ${{ vars.VITE_WORKER_URL }}
