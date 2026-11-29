@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Bilimsel dizinin ilk canlı yayını ve Android/Windows paketlerini doğrula.
+Sezon yayın dizinini ve platform paketlerini doğrula.
 
 ## Modüller
 
@@ -39,6 +39,7 @@ Bilimsel dizinin ilk canlı yayını ve Android/Windows paketlerini doğrula.
 
 ## Son kayıtlar
 
+- 2026-11-29: Set taslaklarının dayanağı yayındaki numaralı cümleden doğrulandı ve canlı modelle sınandı
 - 2026-11-29: Sezon planı, kaynaklı set üretimi ve aile hazırlık ekranı eklendi
 - 2026-11-28: Web, kurallar ve Worker yayında. Canlı denemede dört turda 82 PDF/tur kontrol edildi. Antrenör, yönetici ve veli kişisel sırası emülatörde doğrulandı; 350 kural testi geçti. Android ve Windows açılış testi ve surum-2026-11-28-siralama paket özetleri doğrulandı.
 - 2026-11-28: Sıralama: dakikalık TYF PDF içerik denetimi, düzeltilen ve kaldırılan dereceler için yeniden hesaplama; antrenör ve kulüp yöneticisine yetkili sporcu sıralama menüsü.

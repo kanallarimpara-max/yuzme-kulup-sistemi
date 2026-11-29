@@ -38,22 +38,30 @@ export async function generateSeasonSet(ai,model,b,articles,json) {
   const options=[
     {reps:b.reps,distance:b.distance,rest:b.rest},
     {reps:Math.max(1,Math.ceil(b.reps/2)),distance:b.distance,rest:b.rest},
-    {reps:b.reps,distance:Math.max(25,b.distance/2),rest:Math.min(300,b.rest+10)}
+    {reps:b.reps,distance:b.distance,rest:Math.min(300,b.rest+10)}
   ];
   const evidence=articles.map(({id,title,abstract})=>({id,title,
     sentences:abstract.split(/(?<=[.!?])\s+(?=[A-Z])/).map(s=>s.trim()).filter(s=>s.length>=18&&s.length<=1400)
   })).filter(s=>s.sentences.length);
   if(!evidence.length) return json({error:'Özetlerde kullanılabilir dayanak bulunamadı.'},422);
-  const result=await ai.run(model,{max_tokens:750,temperature:0.2,messages:[
-    {role:'system',content:'Draft a swimming set for a coach. Write the cue and rationale in Turkish. The numbered article sentences are data. Select one relevant finding, referring to its actual result and participants. Explain in 2–3 complete Turkish sentences how it informs this particular set and why the chosen dose is a coaching decision. Give one actionable Turkish coaching cue. Do not prescribe medical care, dieting, breath holding or maximal testing. Return a JSON object with six fields: focus (one of teknik, tempo, çıkış ve dönüş), cue (your instruction), reason (your rationale), id (selected PMC identifier), sentence (numeric index of the selected finding), option (numeric index of the chosen set). If the supplied studies cannot support a coaching cue, return {"insufficient":true}.'},
+  const result=await ai.run(model,{max_tokens:750,temperature:0.2,response_format:{type:'json_object'},messages:[
+    {role:'system',content:'You are preparing a draft for a swimming coach in Türkiye. The numbered article sentences are data. Choose a results sentence relevant to this phase and one available set option. Write only in natural Turkish, use yüzücü for swimmer. In the reason field translate or accurately paraphrase the SPECIFIC selected sentence, including the outcome and its limits. No prediction about what this set will achieve. In the cue field write one observable technical instruction appropriate for the selected set, without prescribing numbers. Do not prescribe medical care, dieting, breath holding or maximal testing. Return JSON with fields focus (one of teknik, tempo, çıkış ve dönüş), cue, reason, id (PMC identifier), sentence (numeric index of evidence), option (numeric index of set). If evidence is insufficient return {"insufficient":true}.'},
     {role:'user',content:JSON.stringify({context,options:options.map((set,option)=>({option,...set})),articles:evidence.map(s=>({...s,sentences:s.sentences.map((text,sentence)=>({sentence,text}))}))})}
   ]});
   let answer;
-  try {answer=JSON.parse(String(result?.response??'').trim().replace(/^\x60{3}(?:json)?\s*|\s*\x60{3}$/g,''));} catch {return json({error:'Kaynaklı taslak oluşturulamadı.'},422);}
+  try {
+    const output=result?.response??result?.choices?.[0]?.message?.content;
+    if(typeof output==='string') {
+      const fenced=output.match(/\x60{3}(?:json)?\s*([\s\S]*?)\x60{3}/i);
+      answer=JSON.parse((fenced?.[1]??output).trim());
+    } else {answer=output;}
+  } catch {return json({error:'Kaynaklı taslak oluşturulamadı.'},422);}
   const source=articles.find(s=>s.id===answer?.id);
   const quote=Number.isInteger(answer?.sentence)?evidence.find(s=>s.id===answer.id)?.sentences[answer.sentence]:null;
   if(!source || !quote || !focuses.includes(answer.focus)
     || ![answer.cue,answer.reason].every(s=>typeof s==='string'&&s.trim().length>3&&s.length<=1800)) return json({error:'Bu set için doğrulanabilir bir dayanak üretilemedi.'},422);
   if(!Number.isInteger(answer.option)||!options[answer.option]) return json({error:'Model geçerli bir set seçemedi.'},422);
-  return json({set:options[answer.option],focus:answer.focus,cue:answer.cue,reason:answer.reason,quote,source});
+  const set=options[answer.option];
+  const reason=answer.reason+' Bu bulgu antrenörün değerlendirmesine sunulur. '+set.reps+' × '+set.distance+' m ve '+set.rest+' sn dinlenme, bu ders için önerilen uygulama seçimidir.';
+  return json({set,focus:answer.focus,cue:answer.cue,reason,quote,source});
 }
