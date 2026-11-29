@@ -1,16 +1,18 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useSession } from '../lib/session';
 import { db, newId, useCollection, type Row } from '../lib/store';
 import { useRaceCalendar } from '../lib/useRaceCalendar';
 import { athleteRecordScope, studentScope } from '../lib/access';
 import { toIso } from '../lib/rules';
 import { dateTr } from '../lib/format';
-import { dayDiff, phaseAt, phaseNames, SOURCES, type Phase, type Priority } from '../lib/season';
+import { dayDiff, phaseNames, SOURCES, type Phase, type Priority } from '../lib/season';
 import type { ClubRace, Lesson, RaceEntry, Student } from '../lib/types';
+import { raceEvents,sessionPhase } from '../lib/seasonCycle';
+import { CyclePlanner } from './SeasonCycle';
 import { SeasonTraining } from './SeasonTraining';
 import { FamilySeason, SeasonPerformance } from './SeasonAthlete';
 
-type Target=Row & {clubId:string;lessonId:string;title:string;start:string;end:string;priority:Priority;source:'tyf'|'kulup'|'ozel';eventId:string;time:string};
+type Target=Row & {clubId:string;lessonId:string;title:string;start:string;end:string;priority:Priority;source:'tyf'|'kulup'|'ozel';eventId:string;time:string;finish?:string;raceDayId?:string};
 export type Load=Row & {effort:number;minutes:number;date:string};
 export function RefLink({url,children}:{url:string;children:React.ReactNode}) {
   return <a href={url} target="_blank" rel="noreferrer">{children}</a>;
@@ -50,6 +52,12 @@ function SeasonLesson({lesson,staff,child,students}:{lesson:Lesson;staff:boolean
   const [source,setSource]=useState('tyf'),[ref,setRef]=useState(''),[title,setTitle]=useState('');
   const [start,setStart]=useState(date),[end,setEnd]=useState(date),[time,setTime]=useState('09:00'),[priority,setPriority]=useState<Priority>('A');
   const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
+  const [finish,setFinish]=useState('17:00'),[link,setLink]=useState('');
+  const [now,setNow]=useState(new Date()),[previewHour,setPreviewHour]=useState('');
+  useEffect(()=>{const timer=setInterval(()=>setNow(new Date()),60000);return ()=>clearInterval(timer);},[]);
+  const localHour=now.toLocaleTimeString('tr-TR',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit'});
+  const hour=previewHour||(date===now.toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'})?localHour:lesson.startTime);
+  const programs=[...new Map(entries.map(e=>[e.raceDayId,e])).values()];
   const races=source==='tyf'?calendar.events:clubRaces;
   const available=races.filter(r=>r.endDate>=date);
   const event=available.find(r=>r.id===ref)??available[0];
@@ -58,9 +66,8 @@ function SeasonLesson({lesson,staff,child,students}:{lesson:Lesson;staff:boolean
     return {...t,title:linked?.title??t.title,start:linked?.startDate??t.start,end:linked?.endDate??t.end,missing:t.source!=='ozel'&&!linked};
   }).sort((a,b)=>a.start.localeCompare(b.start));
   const target=targets.find(t=>t.id===chosen)??targets.find(t=>dayDiff(date,t.end)<=2)??targets.at(-1);
-  const phase=target?phaseAt(target.start,target.end,date,target.priority):null;
-  const targetEntries=target?entries.filter(e=>e.studentId===child?.id&&e.rsvp!=='katilmiyor'&&e.startDate<=target.end&&e.endDate>=target.start):[];
-  const sessionEvents=targetEntries.flatMap(e=>e.events.filter(v=>v.date===(date<target!.start?target!.start:date)).map(v=>v.name));
+  const phase=target?sessionPhase(target,date,hour):null;
+  const sessionEvents=target&&child?raceEvents(target,entries,child.id,date):[];
   const load=useCollection<Load>('seasonLoads',{id:lesson.id+'_'+date}).find(l=>l.id===lesson.id+'_'+date);
   async function save(e:FormEvent) {
     e.preventDefault();if(busy || (source!=='ozel'&&!event))return;
@@ -68,7 +75,7 @@ function SeasonLesson({lesson,staff,child,students}:{lesson:Lesson;staff:boolean
     try {
       const linked=source==='ozel'?null:event;
       const id=linked?lesson.id+'_'+source+'_'+linked.id:newId();
-      await db.put('seasonTargets',id,{clubId:lesson.clubId,lessonId:lesson.id,title:linked?.title??title.trim(),start:linked?.startDate??start,end:linked?.endDate??end,source,eventId:linked?.id??'',priority,time});
+      await db.put('seasonTargets',id,{clubId:lesson.clubId,lessonId:lesson.id,title:linked?.title??title.trim(),start:linked?.startDate??start,end:linked?.endDate??end,source,eventId:linked?.id??'',priority,time,finish,raceDayId:link});
       setChosen(id);setMessage('Sezon hedefi kaydedildi.');
     } catch {setMessage('Hedef kaydedilemedi. Ders yetkisini ve tarihleri kontrol edin.');} finally {setBusy(false);}
   }
@@ -78,14 +85,18 @@ function SeasonLesson({lesson,staff,child,students}:{lesson:Lesson;staff:boolean
       <label>Önem<select value={priority} onChange={e=>setPriority(e.target.value as Priority)}><option value="A">A · Ana hedef</option><option value="B">B · Baraj / seçme</option><option value="C">C · Hazırlık / test</option></select></label></div>
       {source==='ozel'?<div className="form-grid"><label>Yarış adı<input required maxLength={200} value={title} onChange={e=>setTitle(e.target.value)}/></label><label>Başlangıç<input required type="date" value={start} onChange={e=>{setStart(e.target.value);if(end<e.target.value)setEnd(e.target.value);}}/></label><label>Bitiş<input required type="date" min={start} value={end} onChange={e=>setEnd(e.target.value)}/></label></div>:
         <label>Yarış<select required value={event?.id??''} onChange={e=>setRef(e.target.value)}>{!available.length&&<option value="">Uygun yarış yok</option>}{available.map(r=><option key={r.id} value={r.id}>{dateTr(r.startDate)} · {r.title}</option>)}</select></label>}
-      <label>Seans başlangıcı<input required type="time" value={time} onChange={e=>setTime(e.target.value)}/></label><button className="primary" disabled={busy}>Hedefi kaydet</button></form></details>}
+      <label>Seans başlangıcı<input required type="time" value={time} onChange={e=>setTime(e.target.value)}/></label><label>Son gün yarış bitiş saati<input required type="time" value={finish} onChange={e=>setFinish(e.target.value)}/></label>
+      <label>Bağlı start programı<select value={link} onChange={e=>setLink(e.target.value)}><option value="">Yarış adı ve tarihinden eşleştir</option>{programs.map(e=><option key={e.raceDayId} value={e.raceDayId}>{e.meetTitle} · {dateTr(e.startDate)} · {e.raceDayId}</option>)}</select></label><button className="primary" disabled={busy}>Hedefi kaydet</button></form></details>}
     {message&&<p role="status">{message}</p>}
     <section className="card stack"><h2>Yarışa hazırlık</h2><label>Plan günü<input type="date" value={date} onChange={e=>{if(e.target.value)setDate(e.target.value);}}/></label>
+    <label>Plan saati (Türkiye)<input type="time" value={hour} onChange={e=>setPreviewHour(e.target.value)}/></label>
     {target&&phase?<><label>Sezon hedefi<select value={target.id} onChange={e=>setChosen(e.target.value)}>{targets.map(t=><option key={t.id} value={t.id}>{t.priority} · {dateTr(t.start)} · {t.title}</option>)}</select></label>
       <strong>{phaseNames[phase]} · {date<target.start?dayDiff(target.start,date)+' gün kaldı':date<=target.end?'Yarış sürüyor':dayDiff(date,target.end)+' gün önce bitti'}</strong>
       {target.missing&&<p role="status">Yarış kaynak takvimde bulunamadı. Son kaydedilen tarih gösteriliyor.</p>}
-      <p>{phaseTip[phase]}</p><small>Faz tarihleri planlama varsayımıdır. <RefLink url={phase==='taper'?SOURCES.taper:SOURCES.period}>Yüzücülerde yük ve periyotlama araştırması</RefLink></small>
+      <p>{phaseTip[phase]}</p>{!target.finish&&<p>Eski yarış kaydında bitiş saati yok. Tam 48 saatlik toparlanma için {staff?'bitiş saatini kaydedin.':'antrenörden bitiş saatini isteyin.'}</p>}
+      {staff&&<form onSubmit={async e=>{e.preventDefault();const data=new FormData(e.currentTarget);try{await db.update('seasonTargets',target.id,{finish:String(data.get('finish')),raceDayId:String(data.get('raceDayId'))});setMessage('Yarış programı güncellendi.');}catch{setMessage('Güncelleme kaydedilemedi.');}}} key={target.id}><label>Bitiş saati<input type="time" name="finish" defaultValue={target.finish??''} required/></label><label>Start programı<select name="raceDayId" defaultValue={target.raceDayId??''}><option value="">Ad ve tarihle eşleştir</option>{programs.map(e=><option key={e.raceDayId} value={e.raceDayId}>{e.meetTitle} · {dateTr(e.startDate)} · {e.raceDayId}</option>)}</select></label><button>Yarış bilgilerini güncelle</button></form>}<small>Faz tarihleri planlama varsayımıdır. <RefLink url={phase==='taper'?SOURCES.taper:SOURCES.period}>Yüzücülerde yük ve periyotlama araştırması</RefLink></small>
       {staff&&<button type="button" onClick={async()=>{if(window.confirm('Bu sezon hedefi kaldırılsın mı?'))try{await db.remove('seasonTargets',target.id);}catch{setMessage('Hedef kaldırılamadı.');}}}>Hedefi kaldır</button>}</>:<p className="muted">Ders için yarış hedefi henüz seçilmedi.</p>}</section>
+    {staff&&<CyclePlanner lesson={lesson} targets={targets} date={date}/>}
     {staff&&<SeasonTraining key={[lesson.id,date,target?.id,phase,child?.id].join('/')} lesson={lesson} date={date} phase={phase} load={load} events={sessionEvents} taperDay={target?14-dayDiff(target.start,date):0}/>}
     {child&&<><SeasonPerformance key={child.id} child={child} students={students} staff={staff} date={date}/>
     <FamilySeason key={child.id+'_'+date+'_'+target?.id} child={child} lesson={lesson} date={date} phase={phase} time={target?.time??lesson.startTime} load={load}/></>}

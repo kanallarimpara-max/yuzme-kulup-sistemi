@@ -116,6 +116,9 @@ const entry = (extra = {}) => ({ clubId: 'c1', raceDayId: 'c1_2026-9_coach1', co
 const target = {clubId:'c1',lessonId:'l1',title:'Test',priority:'A',source:'ozel',eventId:'',start:'2026-12-11',end:'2026-12-12',time:'09:00'};
 const load = {clubId:'c1',lessonId:'l1',date:'2026-12-01',minutes:45,effort:4};
 const checks = [
+  ok('Veli iki branşta ayrı hedef saklar',async()=>{for(const event of ['serbest_50_25m','sirt_100_50m'])await setDoc(doc(A,'seasonFamily','s1','goals',event),{time:'32.00'});return getDoc(doc(A,'seasonFamily','s1','goals','serbest_50_25m'));}),
+  no('Başka veli branş hedefini okuyamaz',()=>getDoc(doc(as('parentB'),'seasonFamily','s1','goals','serbest_50_25m'))),
+  no('Başka kulüp yük geçmişini okuyamaz',()=>getDocs(q(X,'seasonLoads',['clubId','c1'],['lessonId','l1']))),
   ok('Antrenör kendi dersine sezon hedefi ekler',()=>setDoc(doc(C,'seasonTargets','t1'),target)),
   no('Diğer antrenör sezon hedefini değiştiremez',()=>setDoc(doc(as('coach2'),'seasonTargets','t1'),target)),
   no('Diğer kulüp hedefi okuyamaz',()=>getDoc(doc(X,'seasonTargets','t1'))),

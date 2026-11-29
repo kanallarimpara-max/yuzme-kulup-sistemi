@@ -81,7 +81,10 @@ export function SeasonPerformance({child,students,staff,date}:{child:Student;stu
   const current=races.find(r=>r.date.startsWith(month)&&eventKey(r)===key);
   const training=own.filter(r=>!isRaceResult(r)&&eventKey(r)===key).sort((a,b)=>a.timeMs-b.timeMs)[0];
   const pb=Boolean(current&&previous&&current.timeMs<previous.timeMs);
-  const goalValue=goal??(family&&family.goalEvent===key?family.goal??'':'');
+  const goalPath='seasonFamily/'+child.id+'/goals';
+  const goalId=best?[best.stroke,best.distance,best.pool??'eski'].join('_'):'';
+  const savedGoal=useCollection<Row & {time:string}>(goalPath,goalId?{id:goalId}:{skip:true}).find(g=>g.id===goalId);
+  const goalValue=goal??savedGoal?.time??(family&&family.goalEvent===key?family.goal??'':'');
   const summary=child.firstName+' bu ay '+attended+' derse katıldı. '+(current?'Seçili branşta ayın en iyi yarış derecesi '+formatSwimTime(current.timeMs)+'. ':'Seçili branşta bu ay yarış kaydı bulunmuyor. ')+(pb?'Önceki kişisel rekorunu geliştirdi.':'');
   const split=races.filter(r=>eventKey(r)===key&&r.lapsMs?.length).sort((a,b)=>b.date.localeCompare(a.date))[0];
   return <><section className="card stack"><h2>Aylık gelişim ve kişisel hedef</h2><p>{month} · {attended} katılım · Son {streak} kayıtlı derse art arda katılım</p>
@@ -90,7 +93,7 @@ export function SeasonPerformance({child,students,staff,date}:{child:Student;stu
       <p>Yarış en iyisi {formatSwimTime(best.timeMs)} · {dateTr(best.date)}{current&&' · Ayın en iyisi '+formatSwimTime(current.timeMs)}{previous&&current&&' · Önceki rekora göre '+((current.timeMs-previous.timeMs)/1000).toFixed(2)+' sn'}</p>
       {training&&best.pool&&<p>Antrenman en iyisi {formatSwimTime(training.timeMs)}. Yarışta süre farkı %{((best.timeMs-training.timeMs)/training.timeMs*100).toFixed(1)} (eksi değer daha hızlı).</p>}
       {split&&<p>Son ara dereceler · {dateTr(split.date)} · {split.lapsMs!.map((ms,i)=>(i+1)*(split.lapEvery??split.distance/split.lapsMs!.length)+' m '+formatSwimTime(ms-(split.lapsMs![i-1]??0))).join(' · ')}</p>}
-      <form onSubmit={async e=>{e.preventDefault();const t=parseSwimTime(goalValue);if(!t||t<=0){setMsg('Geçerli bir hedef süresi girin.');return;}try{await familyUpdate(child.id,{goal:formatSwimTime(t),goalEvent:key});setGoal(null);setMsg('Hedef kaydedildi.');}catch{setMsg('Hedef kaydedilemedi.');}}}>
+      <form onSubmit={async e=>{e.preventDefault();const t=parseSwimTime(goalValue);if(!t||t<=0){setMsg('Geçerli bir hedef süresi girin.');return;}try{await db.put(goalPath,goalId,{time:formatSwimTime(t)});setGoal(null);setMsg('Hedef kaydedildi.');}catch{setMsg('Hedef kaydedilemedi.');}}}>
         <label>Kişisel derece hedefi<input required maxLength={12} placeholder="1:02.34" value={goalValue} onChange={e=>setGoal(e.target.value)}/></label><button>Hedef süreyi kaydet</button></form>{msg&&<p role="status">{msg}</p>}</>:<p>Kişisel rekor için bir yarış derecesi gerekli.</p>}
     {staff&&<details><summary>Veli değerlendirme taslağı</summary><p>{summary}</p></details>}
   </section>{staff&&<Relay students={students.filter(s=>s.gender===child.gender)} results={all}/>}</>;

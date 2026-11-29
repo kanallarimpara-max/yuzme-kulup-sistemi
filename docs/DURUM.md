@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-28-29 Kas sonuclari gelince 3-4. gun ve genel sampiyonlar gonderisi (ayni betik)
+Çoklu branş ısınması, beslenme, kişisel yük ve telafi rezervasyonunu tamamla.
 
 ## Modüller
 
@@ -39,6 +39,7 @@
 
 ## Son kayıtlar
 
+- 2026-11-29: Sezon setleri, ölçülen tempo, kademeli yük, yarış kimliği ve branş hedefleri eklendi
 - 2026-11-29: Sezon planı yayında; günlük tarama, 25 CC BY makale ve Android/Windows sürüm dosyaları doğrulandı
 - 2026-11-29: Uygun makalelerin yöntem paragrafı araştırma bağlamına eklendi
 - 2026-11-29: Set taslaklarının dayanağı yayındaki numaralı cümleden doğrulandı ve canlı modelle sınandı
