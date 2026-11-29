@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-İlk bilimsel yayın taraması ve uygulama paketlerinin teslimini doğrula.
+28-29 Kas sonuclari gelince 3-4. gun ve genel sampiyonlar gonderisi (ayni betik)
 
 ## Modüller
 
@@ -39,6 +39,7 @@
 
 ## Son kayıtlar
 
+- 2026-11-29: Sezon planı yayında; günlük tarama, 25 CC BY makale ve Android/Windows sürüm dosyaları doğrulandı
 - 2026-11-29: Uygun makalelerin yöntem paragrafı araştırma bağlamına eklendi
 - 2026-11-29: Set taslaklarının dayanağı yayındaki numaralı cümleden doğrulandı ve canlı modelle sınandı
 - 2026-11-29: Sezon planı, kaynaklı set üretimi ve aile hazırlık ekranı eklendi
