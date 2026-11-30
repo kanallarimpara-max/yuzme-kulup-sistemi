@@ -45,7 +45,7 @@ export function AthleteRank({studentId}:{studentId:string}) {
   const places:PersonalPlace[]=doc ? JSON.parse(doc.payload) : [];
   return <section className="card"><h2>Türkiye sıralaması</h2>
     <RankStatus />
-    {places.length ? <ul className="simple-list">{places.map(p=><li key={label(p.group)}><span>{label(p.group)}</span><strong>{p.ms ? formatSwimTime(p.ms)+' · ' : ''}{p.rank}. sıra{p.rank>TOP ? ' (ilk '+TOP+' dışında)' : ''}</strong></li>)}</ul>
+    {places.length ? <ul className="simple-list">{places.map(p=><li key={label(p.group)}><span>{label(p.group)}</span><strong style={{flexShrink:0,textAlign:'right',whiteSpace:'nowrap'}}>{p.ms ? <>{formatSwimTime(p.ms)}<br/></> : null}{p.rank}. sıra{p.rank>TOP && <small style={{display:'block'}}>İlk {TOP} dışında</small>}</strong></li>)}</ul>
       : <p className="muted">Bu sporcu için eşleşen Türkiye sıralaması henüz yok.</p>}</section>;
 }
 export default function NationalRanks() {
