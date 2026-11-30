@@ -1,6 +1,7 @@
 // GitHub'daki günlük "TYF Sonuçları" işi için iki uç: eşleştirme verisini verir ve bulunan dereceleri kaydeder.
 // Kimlik GitHub'ın imzalı kısa ömürlü belgesidir; başka hiçbir istek bu uçlara erişemez.
 import { firestoreToken } from './push.js';
+import { saveRankStatus } from './rankRefresh.js';
 import { verifyGithub } from './standards.js';
 import { validLaps } from '../src/lib/splits.ts';
 
@@ -92,6 +93,7 @@ export async function handleResults(request, env, json, path) {
   }
 
   const body = await request.json().catch(() => null);
+  if (path === '/results/rank-status') return saveRankStatus(env, auth, body, json);
   if (path === '/results/rank-cache') {
     if (!/^\d{4}-(current|[ab]-\d{1,5})$/.test(body?.id ?? '')) return json({error:'Geçersiz arşiv anahtarı.'},400);
     const url = api+'/'+base(env)+'/rankSourceCache/'+body.id;

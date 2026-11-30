@@ -37,8 +37,9 @@ export function liveRankMarks(pages: PdfItem[][], event: LiveEvent, pool: Pool):
   }));
 }
 
-export function archiveRankMarks(pages: PdfItem[][], pool: Pool): RaceMark[] {
-  const marks: RaceMark[] = parseTopluPages(pages).flatMap(e => e.rows.flatMap(r => r.timeMs ? [{name:r.name, club:r.club, year:r.birthYear, gender:e.gender, distance:e.distance, stroke:e.stroke, legs:1, date:e.date, pool, ms:r.timeMs}] : []));
+/** Toplu PDF'te havuz boyu yazmaz; havuz, yarış tarihleri okunduktan sonra ayrıca bulunur. */
+export function archiveMarks(pages: PdfItem[][]): Omit<RaceMark, 'pool'>[] {
+  const marks: Omit<RaceMark, 'pool'>[] = parseTopluPages(pages).flatMap(e => e.rows.flatMap(r => r.timeMs ? [{name:r.name, club:r.club, year:r.birthYear, gender:e.gender, distance:e.distance, stroke:e.stroke, legs:1, date:e.date, ms:r.timeMs}] : []));
   let team: ReturnType<typeof relay> = null;
   let date = '';
   for (const page of pages) {
@@ -63,7 +64,7 @@ export function archiveRankMarks(pages: PdfItem[][], pool: Pool): RaceMark[] {
       const name = cells[first].text.trim();
       const club = time>first+1 ? cells[time-1].text.trim() : name;
       const ms = parseSwimTime(cells[time].text);
-      if (ms) marks.push({...team,name,club,year:0,date,pool,ms});
+      if (ms) marks.push({...team,name,club,year:0,date,ms});
     }
   }
   return marks;

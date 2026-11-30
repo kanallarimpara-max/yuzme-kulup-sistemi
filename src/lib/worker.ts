@@ -14,6 +14,12 @@ async function call(path: string, init: RequestInit = {}) {
   return res;
 }
 
+export type RankRefreshState = 'running' | 'fresh' | 'started' | 'queued';
+/** Türkiye sıralaması için sunucudan yenileme kontrolü ister. Tekrarları sunucu eler. */
+export async function refreshRanks(): Promise<RankRefreshState> {
+  return (await (await call('/ranks/refresh', { method: 'POST' })).json()).state;
+}
+
 export async function seasonMeal(body:{phase:string;load:string;plant:boolean;junior:boolean}):Promise<{menu:number;reason:string;quote:string;source:import('./season').Study}> {
   return (await call('/season/meal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json();
 }

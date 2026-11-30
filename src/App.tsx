@@ -5,6 +5,7 @@ import { NavLink, Navigate, Outlet, Route, Routes, useLocation } from 'react-rou
 import { isRinging } from './lib/call';
 import { useSession } from './lib/session';
 import { useLiveImport } from './lib/useLiveImport';
+import { useRankRefresh } from './lib/rankRefresh';
 import { useCollection } from './lib/store';
 import { AdSlot, useAppDesign } from './lib/design';
 import { ROLE_LABEL, type CallDoc, type Role } from './lib/types';
@@ -155,6 +156,7 @@ function Shell() {
 export default function App() {
   const { ready, user } = useSession();
   useAppDesign();
+  useRankRefresh(user?.id);
   const { pathname } = useLocation();
   // Ön kayıt sırasında hesap açılıp kapanır; form yeniden yüklenirse başarı mesajı kaybolur.
   if (!ready && !pathname.startsWith('/on-kayit/')) return <div className="center-screen">Yükleniyor…</div>;

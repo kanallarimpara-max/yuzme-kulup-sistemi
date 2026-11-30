@@ -104,6 +104,11 @@ describe('TYF sonuçlar sayfası', () => {
     const meets = [{ title: 'UGL', info: 'Niğde | 03.07.2026 - 05.07.2026 | 50 Metre Havuz', startDate: '2026-07-03', endDate: '2026-07-05' }];
     expect(poolFor('KURGU MÜSABAKASI NİĞDE, 3. - 5.7.2026', ['2026-07-04'], meets)).toBe('50m');
     expect(poolFor('KURGU MÜSABAKASI SİVAS', ['2026-07-04'], meets)).toBeUndefined();
+    const other = { ...meets[0], title: 'Diğer', info: 'Niğde | 04.07.2026 | 25 Metre Havuz' };
+    expect(poolFor('KURGU MÜSABAKASI NİĞDE', ['2026-07-04'], [...meets, other])).toBeUndefined();
+    expect(poolFor('KURGU MÜSABAKASI NİĞDE', ['2026-07-04', '2026-07-09'], meets)).toBeUndefined();
+    expect(poolFor('KURGU MÜSABAKASI NİĞDE', [], meets)).toBeUndefined();
+    expect(poolFor('KISA KULVAR VE UZUN KULVAR KURGU', [], [])).toBeUndefined();
   });
 });
 

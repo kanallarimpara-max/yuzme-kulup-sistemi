@@ -6,6 +6,7 @@ import { saveMeet, syncMeets } from './tyfMeets.js';
 import { handleStandards } from './standards.js';
 import { handleResults } from './results.js';
 import { handleCalendar } from './calendar.js';
+import { refreshRanks } from './rankRefresh.js';
 import { seasonSync } from './seasonSync.js';
 import { publishLibrary, draftSeason,mealEvidence } from './season.js';
 import { sendMonthlyReportNotices, sendPaymentReminders } from './reminders.js';
@@ -157,7 +158,7 @@ export default {
     if (request.method === 'POST' && url.pathname === '/calendar/publish') {
       return handleCalendar(request, env, json).catch(() => json({ error: 'İşlem tamamlanamadı.' }, 502));
     }
-    if (request.method === 'POST' && ['/results/athletes', '/results/publish', '/results/ranks', '/results/rank-cache', '/results/rank-version'].includes(url.pathname)) {
+    if (request.method === 'POST' && ['/results/athletes', '/results/publish', '/results/ranks', '/results/rank-cache', '/results/rank-version', '/results/rank-status'].includes(url.pathname)) {
       return handleResults(request, env, json, url.pathname).catch(() => json({ error: 'İşlem tamamlanamadı.' }, 502));
     }
     if (request.method === 'POST' && url.pathname === '/season/job-sync') return seasonSync(request,env,json).catch(()=>json({error:'Sezon eşitlemesi tamamlanamadı.'},502));
@@ -167,6 +168,7 @@ export default {
     try {
       if (request.method === 'POST' && url.pathname === '/push/notify') return await handlePush(request, env, uid, json);
       if (request.method === 'POST' && url.pathname === '/files/upload') return await handleUpload(request, env, uid, json);
+      if (request.method === 'POST' && url.pathname === '/ranks/refresh') return await refreshRanks(env, json);
       if (request.method === 'GET' && url.pathname === '/tyf/meet') return await meet(url.searchParams.get('url'));
       if (request.method === 'GET' && url.pathname === '/tyf/meet-detail') return await meetDetail(url.searchParams.get('url'), env);
       if (request.method === 'GET' && url.pathname === '/tyf/pdf') return await pdf(url.searchParams.get('url'));

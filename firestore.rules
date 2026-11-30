@@ -98,6 +98,8 @@ service cloud.firestore {
     }
 
     match /rankCatalog/{id} { allow read: if isSuper(); }
+    // Yalnız son güncelleme zamanı ve durumu. Yazma ve kilit belgesi (rankRefresh) istemciye kapalıdır.
+    match /rankStatus/{id} { allow get: if id == 'current' && signedIn() && me().role in ['super', 'admin', 'coach', 'parent']; }
     match /rankPages/{id} { allow read: if isSuper(); }
     match /studentRanks/{id} {
       function athlete() { return get(path('students', id)).data; }

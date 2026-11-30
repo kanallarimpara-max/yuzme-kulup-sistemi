@@ -10,6 +10,10 @@ on:
         description: 'Dakika döngüsünü üç dakika çalıştırıp doğrula'
         type: boolean
         default: false
+      tek_tarama:
+        description: 'Yalnız Türkiye sıralamasını bir kez kontrol et (uygulama açılışı kullanır)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -17,7 +21,7 @@ permissions:
 
 jobs:
   aktar:
-    if: github.event.schedule != '13,43 * * * *'
+    if: github.event.schedule != '13,43 * * * *' && !inputs.tek_tarama
     concurrency:
       group: tyf-sonuclari
       cancel-in-progress: false
@@ -48,8 +52,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Türkiye sıralamasını dakikada bir kontrol et
-        run: node scripts/tyf-siralama.mjs --watch
+      - name: Türkiye sıralamasını kontrol et
+        run: node scripts/tyf-siralama.mjs ${{ !inputs.tek_tarama && '--watch' || '' }}
         timeout-minutes: 40
         env:
           WORKER_URL: ${{ vars.VITE_WORKER_URL }}

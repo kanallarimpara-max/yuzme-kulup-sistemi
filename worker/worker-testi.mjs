@@ -4,6 +4,7 @@ import worker, { REMINDER_CRON, REPORT_CRON } from './index.js';
 import { previousMonth, sendMonthlyReportNotices, sendPaymentReminders, trToday } from './reminders.js';
 import { sameClubRecipients } from './push.js';
 import { pickWrites, validResult } from './results.js';
+import { MIN_GAP, refreshRanks, refreshState, saveRankStatus } from './rankRefresh.js';
 import { activeMeets, listedMeets, meetCandidates } from './tyfMeets.js';
 
 const PROJECT = 'test-projesi';
@@ -384,6 +385,46 @@ const checks = [
       assert.deepEqual(written.map((w) => w.name.split('/').pop()), ['rapor-p1-2026-11']);
       assert.equal(written[0].fields.title.stringValue, 'Kasım 2026 aylık raporu hazır');
       assert.equal(out.written, 1);
+    } finally { globalThis.fetch = real; }
+  }],
+  ['Sıralama kontrolü: yakın zamanda yapıldıysa başlamaz, aynı anda gelen isteklerden yalnız biri başlatır', async () => {
+    const at = Date.parse('2026-12-01T10:00:00Z');
+    assert.equal(refreshState(at - 60000, 0, at), 'running');
+    assert.equal(refreshState(at - MIN_GAP + 1, 0, at), 'fresh');
+    assert.equal(refreshState(0, at - 60000, at), 'queued');
+    assert.equal(refreshState(at - MIN_GAP, at - MIN_GAP, at), 'start');
+    const real = globalThis.fetch;
+    const reply = (body, status = 200) => Response.json(body, { status });
+    const ask = async (extra = {}) => (await refreshRanks({ ...env, ...extra }, reply, at)).json();
+    let claimed = false; let dispatched = 0; let stored = null; const writes = [];
+    globalThis.fetch = async (url, init = {}) => {
+      const u = String(url);
+      if (u === 'https://oauth2.googleapis.com/token') return Response.json({ access_token: 't', expires_in: 3600 });
+      if (u.startsWith('https://api.github.com/')) { dispatched += 1; return new Response(null, { status: 204 }); }
+      if (u.endsWith('/rankRefresh/current')) return stored ? Response.json(stored) : new Response('{}', { status: 404 });
+      if (u.endsWith(':commit')) {
+        writes.push(JSON.parse(init.body).writes[0]);
+        if (claimed) return Response.json({ error: { status: 'ALREADY_EXISTS' } }, { status: 409 });
+        claimed = true;
+        return Response.json({});
+      }
+      if (init.method === 'PATCH') { writes.push(u); return Response.json({}); }
+      throw new Error('beklenmeyen istek ' + u);
+    };
+    try {
+      const key = { GITHUB_DISPATCH_TOKEN: 'deneme', GITHUB_REPOSITORY: 'ornek/depo' };
+      const states = (await Promise.all([ask(key), ask(key), ask(key)])).map((r) => r.state).sort();
+      assert.deepEqual(states, ['queued', 'queued', 'started']);
+      assert.equal(dispatched, 1);
+      assert.deepEqual(writes[0].currentDocument, { exists: false });
+      claimed = false;
+      stored = { updateTime: 'v1', fields: {} };
+      assert.deepEqual(await ask(), { state: 'queued' });
+      assert.deepEqual(writes.at(-1).currentDocument, { updateTime: 'v1' });
+      assert.equal(dispatched, 1);
+      assert.equal((await saveRankStatus(env, {}, { phase: 'error', updated: at }, reply, at)).status, 400);
+      assert.equal((await saveRankStatus(env, {}, { phase: 'error' }, reply, at)).status, 200);
+      assert.ok(writes.at(-1).endsWith('/rankStatus/current?updateMask.fieldPaths=state'));
     } finally { globalThis.fetch = real; }
   }],
 ];

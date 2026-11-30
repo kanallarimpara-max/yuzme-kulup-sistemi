@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest';
 import { nationalRanks, type RaceMark } from './nationalRanking';
-import { archiveRankMarks, liveRankMarks } from './rankingSources';
+import { archiveMarks, liveRankMarks } from './rankingSources';
 
 const base: RaceMark={ name:'Ada Kurgu',club:'Kurgu SK',date:'2026-11-20',year:2014,gender:'K',pool:'25m',distance:50,legs:1,stroke:'serbest',ms:30000 };
 it('en iyi dereceyi tek sayar, eşit dereceleri aynı sıraya koyar ve havuzları ayırır',()=>{
@@ -8,6 +8,18 @@ it('en iyi dereceyi tek sayar, eşit dereceleri aynı sıraya koyar ve havuzlar�
   const {boards,personal}=nationalRanks(marks,[{id:'s',clubId:'c',firstName:'Son',lastName:'Sporcu',birthYear:2014,gender:'K'}],{c:'Kurgu SK'});
   expect(boards.map(b=>b.rows.map(r=>r.rank))).toEqual([[1,1,3],[1]]);
   expect(personal.get('s')?.[0].rank).toBe(3);
+});
+it('doğum yıllarını ve sezonları ayırır, doğum yılı okunamayan dereceyi almaz',()=>{
+  const {boards}=nationalRanks([base,{...base,name:'Küçük Sporcu',year:2015,ms:29000},{...base,date:'2025-11-20'},{...base,year:0},{...base,year:NaN}],[],{});
+  expect(boards.map(b=>[b.group.year,b.group.ageGroup,b.rows.length])).toEqual([[2026,'2014 doğumlular',1],[2026,'2015 doğumlular',1],[2025,'2014 doğumlular',1]]);
+});
+it('ilk 100 sırayı ad ve kulüp olmadan saklar, 100. sıradaki eşitliği bölmez',()=>{
+  const marks=Array.from({length:103},(_,i)=>({...base,name:'Sporcu N'+i,ms:30000+Math.min(i,i===100?99:i)*10}));
+  const {boards,personal}=nationalRanks(marks,[{id:'s',clubId:'c',firstName:'Sporcu',lastName:'N102',birthYear:2014,gender:'K'}],{c:'Kurgu SK'});
+  expect(boards[0].rows).toHaveLength(101);
+  expect(boards[0].rows.slice(-2).map(r=>r.rank)).toEqual([100,100]);
+  expect(Object.keys(boards[0].rows[0])).toEqual(['rank','ms']);
+  expect(personal.get('s')?.[0]).toMatchObject({rank:103,ms:31020});
 });
 it('tekil olmayan kayıtlı sporcuya rozet vermez',()=>{
   const a={id:'s',clubId:'c',firstName:'Ada',lastName:'Kurgu',birthYear:2014,gender:'K' as const};
@@ -26,6 +38,6 @@ it('canlı bayrakta takım derecesini alır, bireysel ara süreyi almaz',()=>{
 it('toplu dosyada bayrak takımını okur',()=>{
   const p=[[{x:40,y:750,text:'Yarış 2, Erkekler 4 x 50m Serbest'},{x:40,y:730,text:'5.07.2026'},{x:40,y:690,text:'1.'},{x:75,y:690,text:'Kurgu 1'},{x:270,y:690,text:'Kurgu'},{x:450,y:690,text:'2:11.15'}]];
   for (const pages of [p,[p[0].filter(c=>c.text!=='1.')]]) {
-    expect(archiveRankMarks(pages,'25m')).toEqual([expect.objectContaining({name:'Kurgu 1',ms:131150,legs:4,stroke:'serbest'})]);
+    expect(archiveMarks(pages)).toEqual([expect.objectContaining({name:'Kurgu 1',ms:131150,legs:4,stroke:'serbest'})]);
   }
 });

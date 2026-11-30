@@ -166,19 +166,30 @@ export function matchTopluEvents(events: TopluEvent[], athletes: TopluAthlete[],
 
 export type MeetHint = { title: string; info: string; startDate: string; endDate?: string };
 
-/** Havuz boyu PDF'te yazmaz: başlıktaki "uzun/kısa kulvar" ya da aynı şehir ve tarihteki canlı sonuç kaydı kullanılır. Bulunamazsa boş kalır. */
+/** "Ankara | ... | 50 Metre Havuz" bilgisindeki havuz boyu. Yoksa ya da iki farklı boy geçiyorsa boş kalır. */
+export function poolOfInfo(info: string): '25m' | '50m' | undefined {
+  const found = new Set([...info.matchAll(/\b(25|50)\s*Metre/gi)].map((m) => m[1]));
+  return found.size === 1 ? (found.has('25') ? '25m' : '50m') : undefined;
+}
+
+/**
+ * Havuz boyu PDF'te yazmaz: başlıktaki "uzun/kısa kulvar" ya da aynı şehirdeki, PDF'in bütün günlerini kapsayan canlı sonuç kaydı kullanılır.
+ * Bilgi yoksa ya da uyan kayıtlar çelişiyorsa tahmin edilmez, boş kalır.
+ */
 export function poolFor(title: string, dates: string[], meets: MeetHint[]): '25m' | '50m' | undefined {
   const t = normalizeName(title);
-  if (/\bkisa kulvar\b/.test(t)) return '25m';
-  if (/\buzun kulvar\b/.test(t)) return '50m';
+  const short = /\bkisa kulvar\b/.test(t);
+  const long = /\buzun kulvar\b/.test(t);
+  if (short && long) return undefined;
+  if (short || long) return short ? '25m' : '50m';
+  const found = new Set<'25m' | '50m' | undefined>();
   for (const m of meets) {
     const city = normalizeName(m.info.split('|')[0] ?? '');
-    const sameDay = dates.some((d) => m.startDate <= d && d <= (m.endDate || m.startDate));
-    if (!city || !sameDay || !` ${t} `.includes(` ${city} `)) continue;
-    const pool = m.info.match(/(25|50)\s*Metre/i)?.[1];
-    if (pool) return pool === '25' ? '25m' : '50m';
+    const sameDays = dates.length > 0 && dates.every((d) => m.startDate <= d && d <= (m.endDate || m.startDate));
+    if (!city || !sameDays || !` ${t} `.includes(` ${city} `)) continue;
+    found.add(poolOfInfo(m.info));
   }
-  return undefined;
+  return found.size === 1 ? [...found][0] : undefined;
 }
 
 /** Yarış adını ilk sayfanın en üstündeki satırlardan ("... MÜSABAKASI" + "NİĞDE, 3. - 5.7.2026") alır. */

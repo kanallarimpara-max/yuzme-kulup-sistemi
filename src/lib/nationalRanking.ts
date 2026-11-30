@@ -4,8 +4,11 @@ import type { TopluAthlete } from './tyfToplu.ts';
 
 export type RaceMark = { name: string; club: string; year: number; gender: 'K' | 'E' | 'Karma'; legs: number; distance: number; stroke: Stroke; pool: '25m' | '50m'; date: string; ms: number; ageGroup?: string };
 export type RankGroup = Pick<RaceMark, 'gender' | 'legs' | 'distance' | 'stroke' | 'pool'> & { year: number; ageGroup: string };
-export type RankLine = { rank: number; name: string; club: string; ms: number };
-export type PersonalPlace = { group: RankGroup; rank: number };
+/** Yayımlanan satırda sporcu adı ve kulübü yoktur; yalnız bayrakta takım adı bulunur. */
+export type RankLine = { rank: number; ms: number; team?: string };
+export type AgeBoard = { ageGroup: string; rows: RankLine[] };
+export type PersonalPlace = { group: RankGroup; rank: number; ms?: number };
+export const TOP = 100;
 const tokens = (s: string) => normalizeName(s).split(' ').sort().join(' ');
 const clubKey = (s: string) => normalizeName(s).replace(/\bs k\b|\bspor kulubu\b/g, 'sk');
 const personKey = (r: RaceMark) => [r.gender, r.year, clubKey(r.club)].join('|');
@@ -28,7 +31,10 @@ export function nationalRanks(marks: RaceMark[], athletes: TopluAthlete[], clubs
       if (matches.length > 1) continue;
       if (matches.length === 1) name = matches[0];
     }
-    const group: RankGroup = { year: Number(r.date.slice(0, 4)), gender: r.gender, pool: r.pool, legs: r.legs, distance: r.distance, stroke: r.stroke, ageGroup: r.ageGroup ?? '' };
+    const season = Number(r.date.slice(0, 4));
+    // Doğum yılı okunamayan bireysel derece hiçbir yaş grubuna konmaz.
+    if (!(season > 2000) || (r.legs === 1 && !(Number.isInteger(r.year) && r.year > 1900 && r.year < season))) continue;
+    const group: RankGroup = { year: season, gender: r.gender, pool: r.pool, legs: r.legs, distance: r.distance, stroke: r.stroke, ageGroup: r.legs === 1 ? r.year+' doğumlular' : r.ageGroup ?? '' };
     const key = JSON.stringify(group);
     if (!buckets.has(key)) buckets.set(key, { group, best: new Map() });
     const best = buckets.get(key)!.best;
@@ -47,13 +53,15 @@ export function nationalRanks(marks: RaceMark[], athletes: TopluAthlete[], clubs
         if (matching.length === 1) {
           const id = matching[0].id;
           const places = personal.get(id) ?? [];
-          if (!places.some(p => p.group === group)) places.push({ group, rank });
+          if (!places.some(p => p.group === group)) places.push({ group, rank, ms: r.ms });
           personal.set(id, places);
         }
       }
-      return {rank, name:r.name, club:r.club, ms:r.ms};
+      const line: RankLine = r.legs === 1 ? {rank, ms:r.ms} : {rank, ms:r.ms, team:r.name};
+      return line;
     });
-    return {group, rows};
+    // 100. sırada eşitlik varsa eşit derecelerin hepsi kalır.
+    return {group, rows: rows.filter(r => r.rank <= TOP)};
   });
   return {boards, personal};
 }
