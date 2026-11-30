@@ -9,10 +9,21 @@ const topics = [
   '(TITLE_ABS:adolescent* OR TITLE_ABS:youth OR TITLE_ABS:junior OR TITLE_ABS:"young swimmers") AND (TITLE_ABS:nutrition OR TITLE_ABS:dietary OR TITLE_ABS:hydration OR TITLE_ABS:carbohydrate)',
   'TITLE_ABS:shoulder OR TITLE_ABS:biomechanics OR TITLE_ABS:"lactate threshold"',
 ];
+// Europe PMC bazen çok yavaştır. Zaman aşımı gövde okunurken de olabildiği için metin burada okunur ve geçici hatada yeniden denenir.
 async function read(url) {
-  const res=await fetch(url,{signal:AbortSignal.timeout(45000)});
-  if (!res.ok) throw Error('Europe PMC yanıtı '+res.status);
-  return res;
+  for (let attempt=1;;attempt++) {
+    let permanent=false;
+    try {
+      const res=await fetch(url,{signal:AbortSignal.timeout(60000)});
+      if (res.ok) return await res.text();
+      permanent=res.status<500&&res.status!==429;
+      throw Error('Europe PMC yanıtı '+res.status);
+    } catch (error) {
+      if (permanent||attempt>=4) throw error;
+      console.log('Yeniden deneniyor ('+attempt+'/3): '+(error.name==='TimeoutError'?'zaman aşımı':error.message));
+      await new Promise(resolve=>setTimeout(resolve,attempt*5000));
+    }
+  }
 }
 const plain = s=>s.replace(/<\/?[a-z][\w:.-]*(?:\s+[^<>]*?)?\s*\/?>/gi,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g,' ').trim();
 // Makalenin yöntem bölümünden yalnız düz metin bir paragraf al. Tablo, şekil ve alıntılar kapsam dışıdır.
@@ -33,7 +44,7 @@ for (const topic of topics) {
   const query='(TITLE:swimmers OR TITLE:"competitive swimming") AND ('+topic+') AND OPEN_ACCESS:Y AND LICENSE:"cc by" AND SRC:MED NOT (PUB_TYPE:"Retracted Publication" OR PUB_TYPE:"Retraction of Publication" OR PUB_TYPE:Preprint)';
   const url=new URL('search',api);
   url.search=new URLSearchParams({query,resultType:'core',format:'json',pageSize:'15',sort:'P_PDATE_D desc'}).toString();
-  const hits=(await (await read(url)).json()).resultList.result;
+  const hits=JSON.parse(await read(url)).resultList.result;
   let used=0;
   for (const h of hits) {
     if (used>=5) break;
@@ -41,7 +52,7 @@ for (const topic of topics) {
         h.pubTypeList.pubType.some(t=>/review|editorial|comment|meta.analysis/i.test(t)) ||
         /retract|review|opportunities, challenges|protocol for|artistic swim|para.swim|open.water|caffeine|diabetes|supplement|water polo|hypoxi|animal|apnea|breath.hold/i.test(h.title)) continue;
     if (studies.has(h.pmcid)) {used++;continue;}
-    const xml=await (await read(new URL(h.pmcid+'/fullTextXML',api))).text();
+    const xml=await read(new URL(h.pmcid+'/fullTextXML',api));
     const permissions=xml.match(/<permissions\b[^>]*>([\s\S]*?)<\/permissions>/i)?.[1] ?? '';
     const license=permissions.match(/https?:\/\/creativecommons\.org\/licenses\/by\/(\d\.\d)\//i);
     if (!license || /<related-article[^>]+(?:retraction-forward|expression-of-concern-forward)/i.test(xml)) continue;
