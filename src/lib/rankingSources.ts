@@ -1,5 +1,5 @@
 import { parseEventTitle, parseResultPages, withoutCode, type PdfItem } from './tyf.ts';
-import { parseTopluPages } from './tyfToplu.ts';
+import { isPenaltyLine, parseTopluPages } from './tyfToplu.ts';
 import { parseSwimTime } from './rules.ts';
 import type { RaceMark } from './nationalRanking.ts';
 import type { LiveEvent } from './tyfLinks.ts';
@@ -49,6 +49,8 @@ export function archiveMarks(pages: PdfItem[][]): Omit<RaceMark, 'pool'>[] {
   const marks: Omit<RaceMark, 'pool'>[] = parseTopluPages(pages).flatMap(e => e.rows.flatMap(r => r.timeMs ? [{name:r.name, club:r.club, year:r.birthYear, gender:e.gender, distance:e.distance, stroke:e.stroke, legs:1, date:e.date, ms:r.timeMs}] : []));
   let team: ReturnType<typeof relay> = null;
   let date = '';
+  // Takım satırının hemen altındaki diskalifiye gerekçesi o takımın derecesini geçersiz kılar.
+  let teamAbove = false;
   for (const page of pages) {
     const lines = new Map<number,PdfItem[]>();
     for (const c of page) {
@@ -60,6 +62,8 @@ export function archiveMarks(pages: PdfItem[][]): Omit<RaceMark, 'pool'>[] {
     for (const [,cells] of [...lines].sort((a,b)=>b[0]-a[0])) {
       cells.sort((a,b)=>a.x-b.x);
       const text = cells.map(c=>c.text.trim()).join(' ');
+      if (teamAbove && isPenaltyLine(text)) marks.pop();
+      teamAbove = false;
       if (/^Yarış\s+\d+/i.test(text)) { team = relay(text); continue; }
       if (!team) continue;
       if (/^\d{1,2}\.\d{1,2}\.\d{4}/.test(text)) { date=dateOf(text); continue; }
@@ -71,7 +75,7 @@ export function archiveMarks(pages: PdfItem[][]): Omit<RaceMark, 'pool'>[] {
       const name = cells[first].text.trim();
       const club = time>first+1 ? cells[time-1].text.trim() : name;
       const ms = parseSwimTime(cells[time].text);
-      if (ms) marks.push({...team,name,club,year:0,date,ms});
+      if (ms) { marks.push({...team,name,club,year:0,date,ms}); teamAbove = true; }
     }
   }
   return marks;

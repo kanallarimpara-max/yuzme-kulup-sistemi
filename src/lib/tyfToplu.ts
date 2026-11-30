@@ -45,6 +45,10 @@ const linesOf = (page: PdfItem[]): Line[] => {
 
 const TIME = /^(?:\d+:)?\d{1,2}[.,]\d{2}$/;
 
+/** Üstündeki sporcunun ya da takımın diskalifiye gerekçesi: "SW 4.4 - Başlama işareti verilmeden ...". */
+export const isPenaltyLine = (text: string) => /^\(?SW\s*\d/i.test(text);
+const OUT = /^(?:disk\p{L}*\.?|DSQ|DSK|DNS|DNF|DQ|SW\s*\d.*)$/iu;
+
 /** "16" gibi iki haneli doğum yılını tam yıla çevirir. */
 export function fullBirthYear(text: string, now = new Date()) {
   const n = Number(text);
@@ -102,6 +106,14 @@ export function parseTopluPages(pages: PdfItem[][], now = new Date()): TopluEven
         }
         continue;
       }
+      // Diskalifiye olan sporcunun süresi basılmış olabilir; geçerli derece sayılmaz.
+      if (isPenaltyLine(line.text)) {
+        if (last) {
+          last.timeMs = null;
+          delete last.splits;
+        }
+        continue;
+      }
       const year = line.cells.find((c) => Math.abs(c.x - ybX) <= 8 && (ageColumn ? /^\d{1,2}$/ : /^(\d{2}|\d{4})$/).test(c.text.trim()));
       if (!year) continue;
       const name = line.cells.filter((c) => c.x < ybX - 4 && !/^\d+\.?$/.test(c.text.trim())).map((c) => c.text.trim()).join(' ').replace(/,/g, ' ').replace(/\s+/g, ' ').trim()
@@ -111,8 +123,8 @@ export function parseTopluPages(pages: PdfItem[][], now = new Date()): TopluEven
       const time = line.cells.find((c) => c.x >= timeX - 18 && c.x <= timeX + 25 && TIME.test(c.text.trim()));
       if (!name || !club) continue;
       const birthYear = ageColumn ? Number((current.date || now.toISOString()).slice(0, 4)) - Number(year.text) : fullBirthYear(year.text.trim(), now);
-      const row: TopluRow & { splits?: Split[] } = { name, birthYear, club, timeMs: time ? parseSwimTime(time.text) : null };
-      if (splitHead.length) {
+      const row: TopluRow & { splits?: Split[] } = { name, birthYear, club, timeMs: time && !line.cells.some((c) => OUT.test(c.text.trim())) ? parseSwimTime(time.text) : null };
+      if (splitHead.length && row.timeMs) {
         const parts = line.cells.filter((c) => c.x >= splitHead[0].x - 20 && TIME.test(c.text.trim())).map((c) => parseSwimTime(c.text) ?? 0);
         if (parts.length === splitHead.length && parts.every((ms) => ms > 0)) {
           let sum = 0;

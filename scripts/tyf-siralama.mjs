@@ -32,8 +32,8 @@ try {
   cache = manifest ? JSON.parse(gunzipSync(Buffer.concat(chunks)).toString()) : {};
 } catch(error) { await report({phase:'error'}); throw error; }
 // Okuma kuralı değişince ilgili sürüm artırılır; bütün dosyalar bir kez yeniden okunur, bitene kadar yayın değişmez.
-// archive-4: havuz boyu hesap anında bulunur, ada yapışan sıra numarası atılır. live-4: eski sütun düzeni, bayraklar, kısaltmalar, uzun bloklar.
-const archiveVersion = 'archive-4';
+// archive-5: diskalifiye süreler alınmaz, havuz boyu hesap anında bulunur, ada yapışan sıra numarası atılır. live-4: eski sütun düzeni, bayraklar, kısaltmalar, uzun bloklar.
+const archiveVersion = 'archive-5';
 const liveVersion = 'live-4';
 // Dakikada TYF'ye sorulacak en çok dosya sayısı. Değişmeyen dosya 304 yanıtıyla geçilir, indirilmez.
 const LIMIT = {revised:40, active:10, archive:2, old:10};

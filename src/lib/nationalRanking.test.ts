@@ -51,6 +51,16 @@ it('toplu dosyada ada yapışan sıra numarasını atar',()=>{
   const p=[[{x:40,y:750,text:'Yarış 1, Kadınlar, 100m Serbest'},{x:40,y:730,text:'27.06.2026'},{x:175,y:700,text:'YB'},{x:319,y:700,text:'Zaman'},{x:56,y:680,text:'1. Ada KURGU'},{x:175,y:680,text:'12'},{x:201,y:680,text:'Kurgu SK'},{x:313,y:680,text:'1:10.07'}]];
   expect(archiveMarks(p)).toEqual([expect.objectContaining({name:'Ada KURGU',year:2012,ms:70070})]);
 });
+it('toplu dosyada süresi basılmış diskalifiye sporcuyu ve takımı almaz',()=>{
+  const row=(y:number,name:string,time:string,extra:{x:number;y:number;text:string}[]=[])=>[{x:76,y,text:name},{x:249,y,text:'14'},{x:275,y,text:'Kurgu SK'},{x:452,y,text:time},...extra];
+  const head=[{x:40,y:750,text:'Yarış 1, Kadınlar, 100m Serbest'},{x:40,y:730,text:'03.07.2026'},{x:249,y:700,text:'YB'},{x:459,y:700,text:'Zaman'}];
+  const penalty=(y:number)=>({x:76,y,text:'SW 4.4 - Başlama işareti verilmeden (çıkış) yapılması'});
+  const p=[[...head,...row(680,'Ada KURGU','1:10.07'),...row(660,'Ece KURGU','1:11.00'),penalty(650),...row(640,'Su KURGU','1:12.00',[{x:44,y:640,text:'disk.'}]),...row(620,'Ela KURGU','1:13.00',[{x:522,y:620,text:'SW8.3'}]),...row(600,'Naz KURGU','1:14.00')]];
+  expect(archiveMarks(p).map(m=>m.name)).toEqual(['Ada KURGU','Naz KURGU']);
+  const team=(y:number,name:string,time?:string)=>[{x:76,y,text:name},{x:275,y,text:name},...(time?[{x:452,y,text:time}]:[])];
+  const relay=[[{x:40,y:750,text:'Yarış 2, Kadınlar 4 x 50m Serbest'},{x:40,y:730,text:'03.07.2026'},...team(700,'Kurgu SK','2:11.15'),...team(680,'Deneme SK'),penalty(670),...team(650,'Örnek SK','2:20.00'),penalty(640),...team(620,'Son SK','2:30.00')]];
+  expect(archiveMarks(relay).map(m=>m.name)).toEqual(['Kurgu SK','Son SK']);
+});
 it('toplu dosyada bayrak takımını okur',()=>{
   const p=[[{x:40,y:750,text:'Yarış 2, Erkekler 4 x 50m Serbest'},{x:40,y:730,text:'5.07.2026'},{x:40,y:690,text:'1.'},{x:75,y:690,text:'Kurgu 1'},{x:270,y:690,text:'Kurgu'},{x:450,y:690,text:'2:11.15'}]];
   for (const pages of [p,[p[0].filter(c=>c.text!=='1.')]]) {
