@@ -10,7 +10,7 @@ import { useSession } from '../../lib/session';
 import { useCollection } from '../../lib/store';
 import { athleteRecordScope, enrollmentScope, noticeScope, studentScope } from '../../lib/access';
 import { paymentSummary, toIso } from '../../lib/rules';
-import { dateTr, dayNames, money } from '../../lib/format';
+import { dateTr, dayNames, money, setSummary, upcomingFirst } from '../../lib/format';
 import { useAttendance } from '../../lib/useAttendance';
 import { usePeople } from '../../lib/people';
 import type { Branch, CoachComment, Enrollment, Lesson, Notice, RaceEntry, Renewal, Student, SwimResult, Workout } from '../../lib/types';
@@ -86,7 +86,7 @@ export default function ParentHome() {
         const plan = enrollments.find((e) => e.studentId === s.id);
         const sum = plan ? paymentSummary(plan.installments, today) : null;
         const marks = attendance.filter((a) => a.marks[s.id]).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
-        const assigned = workouts.filter((w) => w.lessonId === s.lessonId).sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')).slice(0, 5);
+        const assigned = upcomingFirst(workouts.filter((w) => w.lessonId === s.lessonId), today).slice(0, 5);
         return (
           <section className="card stack" key={s.id}>
             <div className="page-head"><div><h2>{s.firstName} {s.lastName}</h2>{lesson && <p className="muted">{lesson.name} · {branches.find((b) => b.id === lesson.branchId)?.name} · {dayNames(lesson.weekdays)} {lesson.startTime} · {users.find((u) => u.id === s.coachId)?.name}</p>}</div></div>
@@ -108,7 +108,7 @@ export default function ParentHome() {
               attendance={attendance} results={results} comments={comments} skills={skills.find((k) => k.studentId === s.id)} enrollment={plan} />
             <div><h2>Beceri karnesi</h2><SkillSummary marks={skills.find((k) => k.studentId === s.id)?.marks} /></div>
             <div className="two-col">
-              <div><h2>Antrenmanlar</h2>{assigned.length === 0 ? <p className="muted">Atanmış antrenman yok.</p> : <ul className="simple-list">{assigned.map((w) => <li key={w.id}><span>{w.title}<small>{w.date ? dateTr(w.date) : ''} · {w.sets.map((x) => `${x.reps}×${x.distance} ${x.stroke}`).join(', ')}</small></span></li>)}</ul>}</div>
+              <div><h2>Antrenmanlar</h2>{assigned.length === 0 ? <p className="muted">Atanmış antrenman yok.</p> : <ul className="simple-list">{assigned.map((w) => <li key={w.id}><span>{w.title}<small>{w.date ? dateTr(w.date) : ''} · {setSummary(w.sets)}</small></span></li>)}</ul>}</div>
               <div><h2>Devam durumu</h2>{marks.length === 0 ? <p className="muted">Henüz yoklama yok.</p> : <ul className="simple-list">{marks.map((a) => <li key={a.id}><span>{dateTr(a.date)}</span><em className={`badge ${MARK[a.marks[s.id]][1]}`}>{MARK[a.marks[s.id]][0]}</em></li>)}</ul>}</div>
             </div>
           </section>

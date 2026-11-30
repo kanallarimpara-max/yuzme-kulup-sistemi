@@ -232,6 +232,20 @@ service cloud.firestore {
       let course = get(path('lessons', lesson)).data;
       return course.clubId == club && (hasRole(club,['admin']) || (hasRole(club,['coach']) && request.auth.uid in course.coachIds));
     }
+    match /seasonPlans/{lesson} {
+      function p() {return request.resource.data;}
+      function course() {return get(path('lessons',lesson)).data;}
+      allow get: if seasonEditor(course().clubId,lesson);
+      allow create, update: if hasRole(p().clubId,['coach']) && seasonEditor(p().clubId,lesson) && p().coachId == request.auth.uid
+        && (resource == null || resource.data.coachId == request.auth.uid || !(resource.data.coachId in course().coachIds))
+        && p().keys().hasOnly(['clubId','coachId','lessonId','active','from','base','css','race','sprint50','sprint25','pool','stroke'])
+        && p().lessonId == lesson && p().active is bool && p().from.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && p().pool in [25,50] && p().base is int && p().base >= p().pool*4 && p().base <= 10000
+        && p().css is number && p().css >= 30 && p().css <= 600 && p().race is number && p().race >= 30 && p().race <= p().css
+        && p().sprint50 is number && p().sprint50 >= 0 && p().sprint50*2 <= p().race
+        && p().sprint25 is number && p().sprint25 >= 0 && p().sprint25*4 <= p().race
+        && p().stroke in ['Serbest','Sırt','Kurbağalama','Kelebek'];
+    }
     match /seasonTargets/{id} {
       function t() { return request.resource.data; }
       allow read: if inClub(resource.data.clubId);
@@ -252,13 +266,64 @@ service cloud.firestore {
       allow get: if signedIn() && (resource == null || inClub(resource.data.clubId));
       allow create, update: if canWrite(['coach','admin']) && seasonEditor(d().clubId,d().lessonId)
         && id == d().lessonId+'_'+d().date && d().date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
-        && d().keys().hasOnly(['clubId','lessonId','date','effort','minutes','createdAt'])
+        && d().keys().hasOnly(['clubId','lessonId','date','effort','minutes','createdAt','source']) && d().get('source','sezon') == 'sezon'
         && d().effort is int && d().effort >= 1 && d().effort <= 10 && d().minutes is int && d().minutes >= 1 && d().minutes <= 240;
+    }
+    match /seasonMakeupSlots/{slot} {
+      function s() {return request.resource.data;}
+      function after() {return getAfter(/databases/$(database)/documents/seasonFamily/$(s().studentId)/makeups/$(s().date)).data;}
+      allow create, update: if signedIn() && (hasRole(s().clubId,['admin']) || (hasRole(s().clubId,['coach']) && request.auth.uid == s().coachId))
+        && s().keys().hasOnly(['studentId','coachId','clubId','time','date','active']) && s().active is bool
+        && slot == s().coachId+'_'+s().date+'_'+s().time && s().time.matches('([01][0-9]|2[01]):00')
+        && get(path('students',s().studentId)).data.clubId == s().clubId
+        // Antrenör değişmişse eski saat yalnız boşaltılabilir, yeniden ayrılamaz.
+        && (get(path('students',s().studentId)).data.coachId == s().coachId || (resource != null && !s().active))
+        && (resource == null || (resource.data.clubId == s().clubId && (!resource.data.active || resource.data.studentId == s().studentId)))
+        && after().time == s().time && after().coachId == s().coachId && after().status == (s().active ? 'onay' : 'iptal');
     }
     match /seasonFamily/{id} {
       function child() { return get(path('students',id)).data; }
       function family() { return signedIn() && inClub(child().clubId) && child().parentId == request.auth.uid; }
       function staff() { return hasRole(child().clubId,['admin']) || (hasRole(child().clubId,['coach']) && child().coachId == request.auth.uid); }
+      match /makeups/{day} {
+        function b() {return request.resource.data;}
+        function slotAfter() {
+          let key=b().coachId+'_'+day+'_'+b().time;
+          return getAfter(path('seasonMakeupSlots',key)).data;
+        }
+        function linked(active) {return slotAfter().studentId == id && slotAfter().active == active;}
+        function valid() {return day.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && b().date == day && b().clubId == child().clubId
+          && b().coachId == child().coachId && b().time.matches('([01][0-9]|2[01]):00')
+          && b().keys().hasOnly(['date','time','clubId','coachId','status']);}
+        allow read: if family() || staff();
+        allow create: if (family() || staff()) && valid() && b().status == 'talep';
+        allow update: if (family() || staff()) && valid() && (
+          (resource.data.status != 'onay' && b().status in ['talep','iptal'])
+          || (staff() && onlyChanges(['status']) && (
+            (resource.data.status == 'talep' && b().status == 'onay' && linked(true)) ||
+            (resource.data.status == 'onay' && b().status == 'iptal' && linked(false)))))
+          // Antrenör değiştikten sonra: bekleyen talebi aile veya kulüp, onaylı randevuyu yalnız yönetici iptal eder.
+          || (onlyChanges(['status']) && b().status == 'iptal' && (
+            (resource.data.status == 'talep' && (family() || staff()))
+            || (resource.data.status == 'onay' && hasRole(child().clubId,['admin']) && linked(false))));
+      }
+      match /settings/{setting} {
+        allow get: if setting == 'meals' && (family() || staff());
+        allow create, update: if setting == 'meals' && (family() || staff()) && request.resource.data.keys().hasOnly(['plant','special','heavy','taper','preRace','afterRace'])
+          && request.resource.data.get('heavy','') is string && request.resource.data.get('heavy','').size()<=800
+          && request.resource.data.get('taper','') is string && request.resource.data.get('taper','').size()<=800
+          && request.resource.data.get('preRace','') is string && request.resource.data.get('preRace','').size()<=800
+          && request.resource.data.get('afterRace','') is string && request.resource.data.get('afterRace','').size()<=800
+          && request.resource.data.plant is bool && request.resource.data.special is string && request.resource.data.special.size() <= 1000;
+      }
+      match /diary/{day} {
+        allow read: if family() || staff();
+        allow create, update: if (family() || staff()) && day.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && day == request.resource.data.date
+          && request.resource.data.keys().hasOnly(['date','minutes','effort','recovery'])
+          && request.resource.data.minutes is int && request.resource.data.minutes >= 1 && request.resource.data.minutes <= 360
+          && request.resource.data.effort is int && request.resource.data.effort >= 1 && request.resource.data.effort <= 10
+          && request.resource.data.recovery in ['iyi','yorgun','agri'];
+      }
       match /goals/{event} {
         allow get: if family() || staff();
         allow create, update: if (family() || staff()) && request.resource.data.keys().hasOnly(['time'])

@@ -8,6 +8,25 @@ export const WEEKDAYS = [
   { value: 0, short: 'Paz', long: 'Pazar' },
 ];
 
+/** Art arda gelen aynı setleri birleştirir: on iki ayrı 1×25 yerine 12×25 yazılır. */
+export function setSummary(sets: Array<{ reps: number; distance: number; stroke: string }>) {
+  const out: Array<{ reps: number; distance: number; stroke: string }> = [];
+  for (const s of sets) {
+    const last = out[out.length - 1];
+    if (last && last.distance === s.distance && last.stroke === s.stroke) last.reps += s.reps;
+    else out.push({ reps: s.reps, distance: s.distance, stroke: s.stroke });
+  }
+  return out.map((x) => `${x.reps}×${x.distance} ${x.stroke}`).join(', ');
+}
+
+/** Bugünkü ve yaklaşan kayıtlar önce (yakından uzağa), sonra geçmiş (yeniden eskiye). */
+export function upcomingFirst<T extends { date?: string }>(rows: T[], today: string) {
+  const day = (r: T) => r.date ?? '';
+  const next = rows.filter((r) => day(r) >= today).sort((a, b) => day(a).localeCompare(day(b)));
+  const past = rows.filter((r) => day(r) < today).sort((a, b) => day(b).localeCompare(day(a)));
+  return [...next, ...past];
+}
+
 export const STROKE_LABEL = { serbest: 'Serbest', kelebek: 'Kelebek', sirt: 'Sırt', kurbaga: 'Kurbağa', karisik: 'Karışık' } as const;
 
 export const money =(kurus: number) =>

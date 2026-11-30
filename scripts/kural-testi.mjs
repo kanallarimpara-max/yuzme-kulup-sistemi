@@ -24,6 +24,8 @@ const seed = {
   students: {
     s1: { clubId: 'c1', parentId: 'parentA', coachId: 'coach1', lessonId: 'l1' },
     s2: { clubId: 'c1', parentId: 'parentB', coachId: 'coach2', lessonId: 'l1' },
+    // Antrenörü coach1'den coach2'ye geçmiş sporcu: eski antrenörle onaylı ve bekleyen telafisi duruyor.
+    sGecen: { clubId: 'c1', parentId: 'parentA', coachId: 'coach2', lessonId: 'l1' },
   },
   enrollments: {
     e1: { clubId: 'c1', parentId: 'parentA', studentId: 's1' },
@@ -83,6 +85,9 @@ await env.withSecurityRulesDisabled(async (ctx) => {
   for (const [name, rows] of Object.entries(seed)) {
     for (const [id, row] of Object.entries(rows)) await setDoc(doc(f, name, id), row);
   }
+  // sGecen: eski antrenörü coach1 ile biri onaylı, biri bekleyen iki telafi.
+  for (const [date, status] of [['2027-02-01', 'onay'], ['2027-02-02', 'talep']]) await setDoc(doc(f, 'seasonFamily', 'sGecen', 'makeups', date), { date, time: '10:00', clubId: 'c1', coachId: 'coach1', status });
+  await setDoc(doc(f, 'seasonMakeupSlots', 'coach1_2027-02-01_10:00'), { date: '2027-02-01', time: '10:00', clubId: 'c1', coachId: 'coach1', studentId: 'sGecen', active: true });
 });
 
 const as = (uid) => (uid ? env.authenticatedContext(uid) : env.unauthenticatedContext()).firestore();
@@ -115,7 +120,48 @@ const paid = [{ no: 1, amountKurus: 100, dueDate: '2026-11-01', paidAt: '2026-11
 const entry = (extra = {}) => ({ clubId: 'c1', raceDayId: 'c1_2026-9_coach1', coachId: 'coach1', studentId: 's1', parentId: 'parentA', studentName: 'x', meetTitle: 'Yarış', startDate: '2026-11-26', endDate: '2026-11-29', meetTime: '', meetPlace: '', events: [{ no: '1', name: '50 m', heat: 1, heats: 2, lane: 3, entryTime: '', date: '2026-11-26' }], rsvp: 'bekliyor', ...extra });
 const target = {clubId:'c1',lessonId:'l1',title:'Test',priority:'A',source:'ozel',eventId:'',start:'2026-12-11',end:'2026-12-12',time:'09:00'};
 const load = {clubId:'c1',lessonId:'l1',date:'2026-12-01',minutes:45,effort:4};
+const makeDay='2027-01-07';
+const booking={date:makeDay,time:'16:00',clubId:'c1',coachId:'coach1',status:'talep'};
+const makeRef=f=>doc(f,'seasonFamily','s1','makeups',makeDay);
+const slotRef=f=>doc(f,'seasonMakeupSlots','coach1_'+makeDay+'_16:00');
+const pairBooking=(f,active)=>{
+  const batch=writeBatch(f);
+  batch.update(makeRef(f),{status:active?'onay':'iptal'});
+  batch.set(slotRef(f),{date:makeDay,time:'16:00',clubId:'c1',coachId:'coach1',studentId:'s1',active});
+  return batch.commit();
+};
+const moved=(f,active,day='2027-02-01')=>{
+  const batch=writeBatch(f);
+  batch.update(doc(f,'seasonFamily','sGecen','makeups',day),{status:active?'onay':'iptal'});
+  batch.set(doc(f,'seasonMakeupSlots','coach1_'+day+'_10:00'),{date:day,time:'10:00',clubId:'c1',coachId:'coach1',studentId:'sGecen',active});
+  return batch.commit();
+};
+const seasonConfig={clubId:'c1',lessonId:'l1',coachId:'coach1',active:true,from:makeDay,base:1000,pool:25,css:90,race:75,sprint50:0,sprint25:0,stroke:'Serbest'};
 const checks = [
+  ok('Atanan antrenör takvim eşitlemesini açar',()=>setDoc(doc(C,'seasonPlans','l1'),seasonConfig)),
+  no('Veli arka plan sezon planını etkinleştiremez',()=>setDoc(doc(A,'seasonPlans','l1'),seasonConfig)),
+  ok('Veli telafi talebi açar',()=>setDoc(makeRef(A),booking)),
+  no('Veli kendi telafisini onaylayamaz',()=>pairBooking(A,true)),
+  no('Saatsiz telafi onaylanamaz',()=>updateDoc(makeRef(C),{status:'onay'})),
+  ok('Antrenör telafiyi ve zaman dilimini beraber kaydeder',()=>pairBooking(C,true)),
+  no('Veli onaylanmış saati değiştiremez',()=>updateDoc(makeRef(A),{time:'17:00',status:'talep'})),
+  ok('Antrenör rezervasyonu ve saati beraber serbest bırakır',()=>pairBooking(C,false)),
+  no('Yeni antrenör eski antrenörün randevusunu boşaltamaz',()=>moved(as('coach2'),false)),
+  no('Eski antrenör artık kendi sporcusu olmayan randevuyu değiştiremez',()=>moved(C,false)),
+  no('Veli onaylı eski randevuyu iptal edemez',()=>updateDoc(doc(A,'seasonFamily','sGecen','makeups','2027-02-01'),{status:'iptal'})),
+  no('Yönetici saati boşaltmadan eski randevuyu iptal edemez',()=>updateDoc(doc(M,'seasonFamily','sGecen','makeups','2027-02-01'),{status:'iptal'})),
+  no('Başka kulübün yöneticisi eski randevuyu iptal edemez',()=>moved(X,false)),
+  ok('Yönetici eski randevuyu ve saati beraber iptal eder',()=>moved(M,false)),
+  no('Eski antrenörün saati o sporcu için yeniden ayrılamaz',()=>moved(M,true)),
+  no('Eski antrenöre bekleyen talep onaylanamaz',()=>moved(M,true,'2027-02-02')),
+  ok('Veli eski antrenöre bekleyen talebini iptal eder',()=>updateDoc(doc(A,'seasonFamily','sGecen','makeups','2027-02-02'),{status:'iptal'})),
+  ok('Veli gerçekleşen eforu bildirir',()=>setDoc(doc(A,'seasonFamily','s1','diary',makeDay),{date:makeDay,effort:6,minutes:55,recovery:'iyi'})),
+  ok('Sporcunun antrenörü yük günlüğünü görür',()=>getDocs(collection(C,'seasonFamily','s1','diary'))),
+  no('Aynı kulüpteki başka antrenör yük günlüğünü göremez',()=>getDocs(collection(as('coach2'),'seasonFamily','s1','diary'))),
+  no('Sekreter yük ve ağrı bilgisini göremez',()=>getDocs(collection(S,'seasonFamily','s1','diary'))),
+  no('Sekreter beslenme planını göremez',()=>getDoc(doc(S,'seasonFamily','s1','settings','meals'))),
+  no('Başka veli yük günlüğünü listeleyemez',()=>getDocs(collection(as('parentB'),'seasonFamily','s1','diary'))),
+  no('Kişisel beslenme planı başka kulüpten okunamaz',()=>getDoc(doc(X,'seasonFamily','s1','settings','meals'))),
   ok('Veli iki branşta ayrı hedef saklar',async()=>{for(const event of ['serbest_50_25m','sirt_100_50m'])await setDoc(doc(A,'seasonFamily','s1','goals',event),{time:'32.00'});return getDoc(doc(A,'seasonFamily','s1','goals','serbest_50_25m'));}),
   no('Başka veli branş hedefini okuyamaz',()=>getDoc(doc(as('parentB'),'seasonFamily','s1','goals','serbest_50_25m'))),
   no('Başka kulüp yük geçmişini okuyamaz',()=>getDocs(q(X,'seasonLoads',['clubId','c1'],['lessonId','l1']))),

@@ -11,7 +11,7 @@ export function phaseAt(start:string,end:string,date:string,priority:Priority):P
   if(left<=(priority==='C'?7:28)) return 'specific';
   return 'base';
 }
-export type Study={id:string;title:string;authors:string;year:string;journal:string;license:string;notice:string;abstract:string};
+export type Study={id:string;title:string;authors:string;year:string;journal:string;license:string;notice:string;abstract:string;method?:string};
 export type Library={checkedAt:string;studies:Study[]};
 export const zones=['EN1','EN2','EN3','SP1','SP2','SP3'] as const;
 export const zoneLabels=['Kolay aerobik','Sürdürülebilir aerobik tempo','Yoğun aerobik tempo','Hız dayanıklılığı','Yüksek hız','Kısa hız ve teknik'];
@@ -20,20 +20,31 @@ const terms=(s:string)=>s.toLowerCase().match(/[a-z]{3,}/g)??[];
 const queries:Record<Phase,string>={
   base:'aerobic endurance technique training volume swimming efficiency',specific:'race pace sprint interval training performance',taper:'taper tapering training load fatigue competition',race:'warm warmup sprint race performance starts turns',recovery:'recovery fatigue training load wellness',past:'recovery performance'
 };
-/** Seyrek TF-IDF vektörleri; yeni dizin geldiğinde sözcük ağırlıkları da güncellenir. */
-export function retrieve(studies:Study[],phase:Phase,stroke:string) {
-  const docs=studies.map(s=>terms(s.title+' '+s.title+' '+s.abstract));
+type Vector=Record<string,number>;
+export type StudyIndex={idf:Vector;documents:Record<string,Vector>};
+function vector(words:string[],idf:Vector):Vector {
+  const counts=new Map<string,number>();
+  for(const word of words)if(Object.hasOwn(idf,word))counts.set(word,(counts.get(word)??0)+1);
+  const values=[...counts].map(([word,n])=>[word,(1+Math.log(n))*idf[word]] as const);
+  const norm=Math.hypot(...values.map(([,weight])=>weight))||1;
+  return Object.fromEntries(values.map(([word,w])=>[word,Math.round(w/norm*100000)/100000]));
+}
+export function indexStudies(studies:Study[]):StudyIndex {
+  const docs=studies.map(s=>terms([s.title,s.title,s.abstract,s.method??''].join(' ')));
   const freq=new Map<string,number>();
-  docs.forEach(d=>new Set(d).forEach(t=>freq.set(t,(freq.get(t)??0)+1)));
-  const vector=(words:string[])=>{
-    const counts=new Map<string,number>();
-    words.forEach(t=>counts.set(t,(counts.get(t)??0)+1));
-    const v=new Map([...counts].map(([t,n])=>[t,(1+Math.log(n))*(1+Math.log((1+docs.length)/(1+(freq.get(t)??0))))]));
-    const norm=Math.sqrt([...v.values()].reduce((a,b)=>a+b*b,0))||1;
-    v.forEach((w,t)=>v.set(t,w/norm));return v;
-  };
-  const q=vector(terms(queries[phase]+' '+stroke));
-  return docs.map((d,i)=>{const v=vector(d);return {study:studies[i],score:[...q].reduce((sum,[t,w])=>sum+w*(v.get(t)??0),0)};})
+  for(const words of docs)for(const t of new Set(words))freq.set(t,1+(freq.get(t)??0));
+  const idf=Object.fromEntries([...freq].map(([word,n])=>[word,1+Math.log((docs.length+1)/(n+1))]));
+  return {idf,documents:Object.fromEntries(studies.map((s,i)=>[s.id,vector(docs[i],idf)]))};
+}
+export function retrieve(studies:Study[],phase:Phase,stroke:string,index=indexStudies(studies),zone='') {
+  const extra:Record<string,string>={EN1:'technique aerobic recovery',EN2:'endurance critical swimming speed',EN3:'threshold oxygen uptake',SP1:'lactate tolerance race pace',SP2:'sprint lactate production',SP3:'peak speed start turn sprint'};
+  const q=Object.entries(vector(terms(queries[phase]+' '+stroke+' '+(extra[zone]??'')),index.idf));
+  const eligible=studies.filter(study=>{
+    if(!zone)return true;
+    if(/nutrition|nutrient|legume|airway|clinical assessment/i.test(study.title))return false;
+    return !(['EN1','EN2'].includes(zone)&&/sprint interval|high.intensity|highly.intense|plyometric|heavy resistance|post.activation|potentiation/i.test(study.title));
+  });
+  return eligible.map(study=>({study,score:q.reduce((n,[t,w])=>n+w*(index.documents[study.id]?.[t]??0),0)}))
     .filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,3).map(x=>x.study);
 }
 export function sendOff(distance:number,pace100:number,rest:number) {

@@ -18,7 +18,7 @@ const decode = (f) => {
   if ('mapValue' in f) return Object.fromEntries(Object.entries(f.mapValue.fields ?? {}).map(([k, v]) => [k, decode(v)]));
   return undefined;
 };
-const docFields = (doc) => Object.fromEntries(Object.entries(doc.fields ?? {}).map(([k, v]) => [k, decode(v)]));
+export const docFields = (doc) => Object.fromEntries(Object.entries(doc.fields ?? {}).map(([k, v]) => [k, decode(v)]));
 const idOf = (name) => name.split('/').pop();
 
 /** Türkiye saatine göre bugünün tarihi (UTC+3, yaz saati yok). */

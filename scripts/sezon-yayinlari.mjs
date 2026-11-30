@@ -6,6 +6,7 @@ const topics = [
   'TITLE_ABS:"race pace" OR TITLE_ABS:"interval training" OR TITLE_ABS:"sprint training"',
   'TITLE_ABS:"training load" OR TITLE_ABS:"stroke technique"',
   'TITLE_ABS:nutrition OR TITLE_ABS:hydration',
+  '(TITLE_ABS:adolescent* OR TITLE_ABS:youth OR TITLE_ABS:junior OR TITLE_ABS:"young swimmers") AND (TITLE_ABS:nutrition OR TITLE_ABS:dietary OR TITLE_ABS:hydration OR TITLE_ABS:carbohydrate)',
   'TITLE_ABS:shoulder OR TITLE_ABS:biomechanics OR TITLE_ABS:"lactate threshold"',
 ];
 async function read(url) {
@@ -13,7 +14,7 @@ async function read(url) {
   if (!res.ok) throw Error('Europe PMC yanıtı '+res.status);
   return res;
 }
-const plain = s=>s.replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g,' ').trim();
+const plain = s=>s.replace(/<\/?[a-z][\w:.-]*(?:\s+[^<>]*?)?\s*\/?>/gi,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g,' ').trim();
 // Makalenin yöntem bölümünden yalnız düz metin bir paragraf al. Tablo, şekil ve alıntılar kapsam dışıdır.
 function methodExcerpt(xml) {
   const body=xml.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1]??'';

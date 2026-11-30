@@ -119,6 +119,9 @@ const upload = async (type, size = 10, t = valid) => {
 
 const seasonRequest = {method:'POST',body:JSON.stringify({phase:'specific',stroke:'freestyle',zone:'EN2',reps:6,distance:50,rest:20})};
 const checks = [
+  ['Oturumsuz sezon görevleri ve öğün isteği reddedilir',async()=>{
+    for(const path of ['/season/job-sync','/season/sync','/season/meal'])assert.equal((await call(path,null,{method:'POST',body:'{}'})).status,401);
+  }],
   ['Sezon taslağı yalnız koça veya yöneticiye ve doğrulanmış alıntıyla döner', async () => {
     const key='users/u1?mask.fieldPaths=role';
     const quote='Swimmers performed better after race pace training.';
@@ -127,7 +130,7 @@ const checks = [
     firestore[key]={role:str('coach')};
     firestore['seasonLibrary/current']={payload:str(JSON.stringify([{id:'PMC123',title:'Race pace training',abstract:quote}]))};
     const oldRun=env.AI.run;
-    const answer={id:'PMC123',sentence:0,option:1,focus:'tempo',cue:'Tempoyu izle.',reason:'Kısa seti grubun deneyimine göre uygula.'};
+    const answer={id:'PMC123',sentence:0,set:{distance:50,reps:3,rest:20},design:'Teknik için tasarım tercihi.',focus:'tempo',cue:'Tempoyu izle.',reason:'Kısa seti grubun deneyimine göre uygula.'};
     try {
       env.AI.run=async()=>({response:JSON.stringify(answer)});
       const response=await call('/season/draft',valid,seasonRequest);

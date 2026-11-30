@@ -11,6 +11,8 @@
 | Veri katmanı (demo + Firestore) | `src/lib/store.ts` |
 | Oturum ve roller | `src/lib/session.tsx`, `src/lib/types.ts` |
 | Menü ve sayfa yolları | `src/App.tsx` |
+| Sezon programı ve otomatik takvim eşitlemesi | `src/lib/seasonCycle.ts`, `src/pages/SeasonCycle.tsx`, `worker/seasonSync.js`, `scripts/sezon-esitle.mjs` |
+| Sporcu yük günlüğü, öğün planı, ısınma ve telafi | `src/pages/SeasonDaily.tsx`, `src/lib/seasonMeals.ts`, `src/pages/SeasonRaceGuide.tsx`, `src/pages/SeasonMakeup.tsx` |
 | Ekranlar | `src/pages/` |
 | Sezon planı, aile rehberi ve bilimsel yayın dizini | `src/pages/SeasonPlan.tsx`, `src/pages/SeasonTraining.tsx`, `src/pages/SeasonAthlete.tsx`, `src/lib/season.ts`, `worker/season.js`, `scripts/sezon-yayinlari.mjs` |
 

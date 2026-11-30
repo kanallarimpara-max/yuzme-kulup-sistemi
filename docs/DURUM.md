@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Çoklu branş ısınması, beslenme, kişisel yük ve telafi rezervasyonunu tamamla.
+Türkiye Finali birincileri gönderisi (hazır, paylaşılmadı) ve kulüp etiketlerinin profilden doğrulanması
 
 ## Modüller
 
@@ -39,6 +39,7 @@
 
 ## Son kayıtlar
 
+- 2026-11-30: Sezon planı tamamlandı ve web, kurallar, Worker yayında: çok branşlı yarış ısınması, öğün planı, kişisel yük günlüğü, telafi randevusu, takvime bağlı antrenman eşitlemesi. Eşitleme 14 günlük pencereyle çalışır (ücretsiz Worker işlemci sınırı), veli listesinde bugünkü ders önce ve setler birleşik, antrenör değişince eski telafiyi yönetici iptal eder, eşitleme gecikirse doğru mesaj çıkar. 108 birim, 47 Worker, 388 kural ve eşitleme testi geçti; antrenör ve veli emülatörde denendi, yönetici ekranı elle denenmedi
 - 2026-11-30: Instagram: Türkiye Finali dört günün birincileri gönderisi hazır, PAYLAŞILMADI (Claude in Chrome bağlı değil). 42 TYF sonuç PDF'i, 71 birincilik, 23 kulüp, 8 görsel (scripts/tanitim/final-genel.mjs, final-genel-veri.json; sporcu adı yok). Paylaşmadan önce kulüp hesapları profilden doğrulanmalı. Çalışma kopyasındaki sezon değişiklikleri başka bir çalışmaya aittir, bu kayda alınmadı.
 - 2026-11-29: Sezon setleri, ölçülen tempo, kademeli yük, yarış kimliği ve branş hedefleri eklendi
 - 2026-11-29: Sezon planı yayında; günlük tarama, 25 CC BY makale ve Android/Windows sürüm dosyaları doğrulandı

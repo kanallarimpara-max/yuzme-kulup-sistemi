@@ -26,11 +26,12 @@ export function SeasonTraining({lesson,date,phase,load,events,taperDay}:{lesson:
   const [zone,setZone]=useState(phase==='specific'?'EN2':'EN1'),[volume,setVolume]=useState(0),[reduction,setReduction]=useState(Math.min(60,Math.max(40,40+Math.round(taperDay*20/7))));
   const [draft,setDraft]=useState<{result:Awaited<ReturnType<typeof seasonDraft>>;key:string;id:string}|null>(null);
   const [busy,setBusy]=useState(false),[note,setNote]=useState(''),[saved,setSaved]=useState('');
-  const input={phase,stroke,distance,reps,rest,zone};
+  const [pool,setPool]=useState(25);
+  const input={phase,stroke,distance,reps,rest,zone,pool};
   const key=JSON.stringify([input,pace]);
   const current=draft?.key===key?draft:null;
-  const sources=phase?retrieve(studies,phase,stroke):[];
-  const valid=Number.isInteger(reps)&&reps>=1&&reps<=24&&Number.isInteger(rest)&&rest>=5&&rest<=300&&pace>=30&&pace<=600;
+  const sources=phase?retrieve(studies,phase,stroke,undefined,zone):[];
+  const valid=distance>=pool&&Number.isInteger(reps)&&reps>=1&&reps<=24&&Number.isInteger(rest)&&rest>=5&&rest<=300&&pace>=30&&pace<=600;
   async function generate() {
     setBusy(true);setNote('');setDraft(null);
     try{setDraft({result:await seasonDraft(input),key,id:newId()});}catch(e){setNote((e as Error).message);}finally{setBusy(false);}
@@ -58,9 +59,10 @@ export function SeasonTraining({lesson,date,phase,load,events,taperDay}:{lesson:
     {phase&&phase!=='past'&&<section className="card stack"><h2>Kaynaklı set taslağı</h2>
       {events.length>0&&<p>Yarış programındaki branşlar · {[...new Set(events)].join(' · ')}</p>}
       <div className="form-grid"><label>Stil<select value={stroke} onChange={e=>setStroke(e.target.value as Style)}>{Object.entries(strokes).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
+      <label>Havuz<select value={pool} onChange={e=>{const n=+e.target.value;setPool(n);setDistance(Math.max(n,distance));}}><option value={25}>25 m</option><option value={50}>50 m</option></select></label>
       <label>Antrenörün bölge etiketi<select value={zone} onChange={e=>setZone(e.target.value)}>{zones.map((z,i)=><option key={z} value={z}>{z} · {zoneLabels[i]}</option>)}</select></label>
       <label>Tekrar<input type="number" min={1} max={24} value={reps} onChange={e=>setReps(Number(e.target.value))}/></label>
-      <label>Tekrar mesafesi<select value={distance} onChange={e=>setDistance(Number(e.target.value))}>{[25,50,100,200].map(m=><option key={m} value={m}>{m} m</option>)}</select></label>
+      <label>Tekrar mesafesi<select value={distance} onChange={e=>setDistance(Number(e.target.value))}>{[25,50,100,200].filter(n=>n>=pool).map(m=><option key={m} value={m}>{m} m</option>)}</select></label>
       <label>Hedef tempo (sn / 100 m)<input type="number" min={30} max={600} value={pace} onChange={e=>setPace(Number(e.target.value))}/></label>
       <label>Dinlenme (sn)<input type="number" min={5} max={300} value={rest} onChange={e=>setRest(Number(e.target.value))}/></label></div>
       {valid&&<p><strong>{reps} × {distance} m {strokes[stroke]}</strong> · toplam {reps*distance} m · her {sendOff(distance,pace,rest)} sn’de bir çıkış.</p>}
@@ -70,14 +72,12 @@ export function SeasonTraining({lesson,date,phase,load,events,taperDay}:{lesson:
       {current&&<article className="stack"><h3>{current.result.set.reps} × {current.result.set.distance} m {strokes[stroke]} · {zone}</h3>
       <p>{current.result.set.rest} sn dinlenme · her {sendOff(current.result.set.distance,pace,current.result.set.rest)} sn’de çıkış · {current.result.focus}</p>
       <p>{current.result.cue}</p><p>{current.result.reason}</p>
-      <details><summary>Dayanak ve özgün ifade</summary><p lang="en">{current.result.quote}</p><Citation s={current.result.source}/></details>
+      <details open><summary>Dayanak ve özgün ifade</summary><p lang="en">{current.result.quote}</p><Citation s={current.result.source}/></details>
       <small>Taslak Türkçe uyarlamadır. Antrenör grubun yaşını, deneyimini ve toparlanmasını değerlendirerek onaylar.</small>
       {user?.role==='coach'&&<button disabled={busy||saved===current.id} onClick={approve}>Onayla ve derse ekle</button>}</article>}
       <details><summary>Bu faz için bilimsel yayınlar ({sources.length})</summary><p>Dizin kontrolü {new Date(library?.checkedAt??bundled.checkedAt).toLocaleDateString('tr-TR')}. Özetlerdeki sözcükler faz ve stille eşleştirilir.</p>
       <ul>{sources.map(s=><li key={s.id}><Citation s={s}/></li>)}</ul></details></section>}
-    {(phase==='race'||phase==='specific')&&<section className="card stack"><h2>{strokes[stroke]} için yarış ısınması</h2><p>Karada alışılmış hafif dinamik hareketlerle başla. Havuzda rahat yüzüşten yarış stiline geç.</p>
-      <p>{stroke==='breaststroke'?'Kurbağalama çekişi ve dönüş çıkışını':stroke==='backstroke'?'Sırtüstü çıkışı ve bayraklardan duvara yaklaşmayı':stroke==='medley'?'Stil geçişleri ve dönüş sırasını':stroke==='butterfly'?'Kelebek ritmini ve çift el dönüşünü':'Serbestte nefes ritmi ve dönüşü'} antrenör gözetiminde prova et. Çağrı saatine göre ısınmayı bitir.</p>
-      <small>100 m serbest araştırması alışılmış ısınmayı destekler. Diğer stillerin teknik ipuçları antrenör uyarlamasıdır. <RefLink url={SOURCES.warm}>Isınma çalışması</RefLink></small></section>}
+
     {note&&<p role="status">{note}</p>}
   </>;
 }

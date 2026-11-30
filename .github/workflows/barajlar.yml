@@ -30,3 +30,7 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           WORKER_URL: ${{ vars.VITE_WORKER_URL }}
+      - run: node scripts/sezon-esitle.mjs
+        if: ${{ !cancelled() }}
+        env:
+          WORKER_URL: ${{ vars.VITE_WORKER_URL }}

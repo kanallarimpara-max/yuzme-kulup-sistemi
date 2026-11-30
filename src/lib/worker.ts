@@ -14,6 +14,14 @@ async function call(path: string, init: RequestInit = {}) {
   return res;
 }
 
+export async function seasonMeal(body:{phase:string;load:string;plant:boolean;junior:boolean}):Promise<{menu:number;reason:string;quote:string;source:import('./season').Study}> {
+  return (await call('/season/meal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json();
+}
+
+export async function syncSeasonPlan(lessonId:string):Promise<{count:number}> {
+  return (await call('/season/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lessonId})})).json();
+}
+
 export async function seasonDraft(body: object):Promise<{set:{reps:number;distance:number;rest:number};focus:string;cue:string;reason:string;quote:string;source:import('./season').Study}> {
   return (await call('/season/draft',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json();
 }
