@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Türkiye Finali birincileri gönderisi (hazır, paylaşılmadı) ve kulüp etiketlerinin profilden doğrulanması
+Türkiye ilk 100: canlı ilk tam okumanın bittiğini ve APK/exe sürümünü doğrula. Girişte işi hemen başlatmak için isteğe bağlı GITHUB_DISPATCH_TOKEN anahtarını kullanıcı Worker'a ekler
 
 ## Modüller
 
@@ -39,6 +39,7 @@ Türkiye Finali birincileri gönderisi (hazır, paylaşılmadı) ve kulüp etike
 
 ## Son kayıtlar
 
+- 2026-12-01: Türkiye ilk 100 tamamlandı, kurallar, Worker ve web yayında: doğum yılına göre gruplar, girişte tekil kontrol ve 30 dakika sınırı, adsız listeler, değişmeyen PDF'in indirilmemesi, %20 azalma ve boş veri koruması, resmî takvimden havuz boyu. TYF okuyucu: eski sütun düzeni, bayraklar, (Fd)/(Tk) kısaltmaları, diskalifiye notu ve süreleri, uzun yarış blokları. 1.611 PDF'te tam denetim: 46.100 resmî bireysel sıra ve 67.466 derece doğrulandı. 119 birim, 48 Worker, 395 kural ve sezon eşitleme testi geçti
 - 2026-11-30: Sezon yayın taraması Europe PMC yavaşlığında geçici hataları üç kez yeniden dener, görev sınırı 30 dakika
 - 2026-11-30: Sezon planı tamamlandı ve web, kurallar, Worker yayında: çok branşlı yarış ısınması, öğün planı, kişisel yük günlüğü, telafi randevusu, takvime bağlı antrenman eşitlemesi. Eşitleme 14 günlük pencereyle çalışır (ücretsiz Worker işlemci sınırı), veli listesinde bugünkü ders önce ve setler birleşik, antrenör değişince eski telafiyi yönetici iptal eder, eşitleme gecikirse doğru mesaj çıkar. 108 birim, 47 Worker, 388 kural ve eşitleme testi geçti; antrenör ve veli emülatörde denendi, yönetici ekranı elle denenmedi
 - 2026-11-30: Instagram: Türkiye Finali dört günün birincileri gönderisi hazır, PAYLAŞILMADI (Claude in Chrome bağlı değil). 42 TYF sonuç PDF'i, 71 birincilik, 23 kulüp, 8 görsel (scripts/tanitim/final-genel.mjs, final-genel-veri.json; sporcu adı yok). Paylaşmadan önce kulüp hesapları profilden doğrulanmalı. Çalışma kopyasındaki sezon değişiklikleri başka bir çalışmaya aittir, bu kayda alınmadı.
