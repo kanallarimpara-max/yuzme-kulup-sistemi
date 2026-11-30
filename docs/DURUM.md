@@ -39,6 +39,7 @@
 
 ## Son kayıtlar
 
+- 2026-11-30: Instagram: Türkiye Finali dört günün birincileri gönderisi hazır, PAYLAŞILMADI (Claude in Chrome bağlı değil). 42 TYF sonuç PDF'i, 71 birincilik, 23 kulüp, 8 görsel (scripts/tanitim/final-genel.mjs, final-genel-veri.json; sporcu adı yok). Paylaşmadan önce kulüp hesapları profilden doğrulanmalı. Çalışma kopyasındaki sezon değişiklikleri başka bir çalışmaya aittir, bu kayda alınmadı.
 - 2026-11-29: Sezon setleri, ölçülen tempo, kademeli yük, yarış kimliği ve branş hedefleri eklendi
 - 2026-11-29: Sezon planı yayında; günlük tarama, 25 CC BY makale ve Android/Windows sürüm dosyaları doğrulandı
 - 2026-11-29: Uygun makalelerin yöntem paragrafı araştırma bağlamına eklendi
