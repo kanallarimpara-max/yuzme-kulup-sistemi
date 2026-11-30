@@ -110,6 +110,22 @@ describe('TYF sonuçlar sayfası', () => {
     expect(poolFor('KURGU MÜSABAKASI NİĞDE', [], meets)).toBeUndefined();
     expect(poolFor('KISA KULVAR VE UZUN KULVAR KURGU', [], [])).toBeUndefined();
   });
+
+  it('havuz boyunu resmî takvimden yalnız ad, gün ve şehir birlikte tutarsa alır', () => {
+    const row = { title: 'KURGU 10 - 11 - 12 YAŞ LİGİ MÜSABAKASI', startDate: '2026-07-03', endDate: '2026-07-05', pool: '50M', place: 'BALIKESİR – BOLU ÇORUM - NİĞDE' };
+    const title = 'KURGU 10-11-12 YAŞ LİGİ MÜSABAKASI NİĞDE , 3. - 5.7.2026';
+    const days = ['2026-07-03', '2026-07-05'];
+    expect(poolFor(title, days, [], [row])).toBe('50m');
+    expect(poolFor(title.replace('NİĞDE', 'SİVAS'), days, [], [row])).toBeUndefined();
+    expect(poolFor(title.replace('LİGİ', 'KUPASI'), days, [], [row])).toBeUndefined();
+    expect(poolFor('KURGU 10-11-12 YAŞ LİGİ MÜSABAKASI, 3. - 5.7.2026', days, [], [row])).toBeUndefined();
+    expect(poolFor(title, ['2026-07-03', '2026-07-06'], [], [row])).toBeUndefined();
+    expect(poolFor(title, [], [], [row])).toBeUndefined();
+    expect(poolFor(title, days, [], [{ ...row, pool: '25M / 50M' }])).toBeUndefined();
+    expect(poolFor(title, days, [], [row, { ...row, pool: '25M' }])).toBeUndefined();
+    const live = { title: '', info: 'Niğde | 03.07.2026 | 25 Metre Havuz', startDate: '2026-07-03', endDate: '2026-07-05' };
+    expect(poolFor(title, days, [live], [row])).toBeUndefined();
+  });
 });
 
 describe('Yüklenen PDF yarış adı', () => {

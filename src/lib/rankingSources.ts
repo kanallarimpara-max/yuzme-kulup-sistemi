@@ -1,4 +1,4 @@
-import { parseEventTitle, parseResultPages, type PdfItem } from './tyf.ts';
+import { parseEventTitle, parseResultPages, withoutCode, type PdfItem } from './tyf.ts';
 import { parseTopluPages } from './tyfToplu.ts';
 import { parseSwimTime } from './rules.ts';
 import type { RaceMark } from './nationalRanking.ts';
@@ -26,12 +26,19 @@ export function liveRankMarks(pages: PdfItem[][], event: LiveEvent, pool: Pool):
     if (!parseEventTitle(title)) return [];
     const parsed = parseResultPages(pages);
     if (!parsed) return [];
-    return parsed.rows.flatMap(r => r.rank && r.timeMs && r.club ? [{ name:r.maskedName, club:r.club, year:r.birthYear, gender:parsed.gender, distance:parsed.distance, stroke:parsed.stroke, legs:1, date, pool, ms:r.timeMs }] : []);
+    // Kulüp sütunu hiç basılmayan dosyada sporcular güvenle ayırt edilemez. Tek tük kulüpsüz sporcu ferdidir.
+    const rows = parsed.rows.filter(r => r.rank && r.timeMs);
+    if (rows.filter(r => r.club).length*2 < rows.length) return [];
+    return rows.flatMap(r => r.timeMs ? [{ name:r.maskedName, club:r.club || 'Ferdi', year:r.birthYear, gender:parsed.gender, distance:parsed.distance, stroke:parsed.stroke, legs:1, date, pool, ms:r.timeMs }] : []);
   }
+  // Derece sütununun yeri PDF düzenine göre değişir; bireysel ara süreler sıra numarasıyla aynı satırda değildir.
+  const head = pages.flat().find(c => /^Derece$/i.test(c.text.trim()))?.x ?? 456;
+  const timeFrom = Math.min(420, head-26);
   return pages.flatMap(page => page.flatMap(cell => {
-    if (cell.x < 420 || !duration.test(cell.text.trim())) return [];
+    if (cell.x < timeFrom || !duration.test(cell.text.trim())) return [];
     const ranked = page.some(c => c.x < 70 && Math.abs(c.y-cell.y)<2 && /^\d+$/.test(c.text.trim()));
-    const club = page.filter(c => c.x>100 && c.x<320 && c.y >=cell.y-1 && c.y<cell.y+10 && c.text.trim()).sort((a,b)=>b.y-a.y)[0]?.text.trim();
+    const found = page.filter(c => c.x>100 && c.x<320 && c.y >=cell.y-1 && c.y<cell.y+10 && c.text.trim()).sort((a,b)=>b.y-a.y)[0];
+    const club = found && withoutCode(found.text);
     const ms = parseSwimTime(cell.text);
     return ranked && club && ms ? [{...team, name:club, club, year:0, date, pool, ms}] : [];
   }));

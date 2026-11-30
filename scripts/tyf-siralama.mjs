@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 
 import { gzipSync, gunzipSync } from 'node:zlib';
-import { pagesOf, jobClient } from './tyf-is.mjs';
+import { pagesOf, jobClient, calendarOf } from './tyf-is.mjs';
 import { parseResultList, RESULT_LIST_URL, poolFor, poolOfInfo } from '../src/lib/tyfToplu.ts';
 import { normalizeMeetUrl, parseMeetPage } from '../src/lib/tyfLinks.ts';
 import { liveRankMarks, archiveMarks } from '../src/lib/rankingSources.ts';
@@ -31,9 +31,10 @@ try {
   }
   cache = manifest ? JSON.parse(gunzipSync(Buffer.concat(chunks)).toString()) : {};
 } catch(error) { await report({phase:'error'}); throw error; }
-// Okuma kuralı değişince ilgili sürüm artırılır. 3: toplu dosyada havuz boyu saklanmaz, hesap anında bulunur.
-const archiveVersion = 'archive-3';
-const liveVersion = 'archive-2';
+// Okuma kuralı değişince ilgili sürüm artırılır; bütün dosyalar bir kez yeniden okunur, bitene kadar yayın değişmez.
+// archive-4: havuz boyu hesap anında bulunur, ada yapışan sıra numarası atılır. live-4: eski sütun düzeni, bayraklar, kısaltmalar, uzun bloklar.
+const archiveVersion = 'archive-4';
+const liveVersion = 'live-4';
 // Dakikada TYF'ye sorulacak en çok dosya sayısı. Değişmeyen dosya 304 yanıtıyla geçilir, indirilmez.
 const LIMIT = {revised:40, active:10, archive:2, old:10};
 const RETRY_MS = 5*60000;
@@ -42,6 +43,15 @@ const MAX_BYTES = 80_000_000;
 const MIN_KEEP = 0.8;
 const retryAt = new Map();
 let learned = false;
+
+// Toplu PDF'lerin havuz boyu için resmî takvim. Yıl iki sezona yayılır. Okunamazsa son okunan takvim kullanılır.
+async function refreshCalendar() {
+  cache.calendar ??= {};
+  for (const season of [(year-1)+'-'+year, year+'-'+(year+1)]) {
+    try { cache.calendar[season] = (await calendarOf(season)).events.map(({title,startDate,endDate,pool,place})=>({title,startDate,endDate,pool,place})); }
+    catch(error) { console.error('Takvim okunamadı ('+season+'), '+(cache.calendar[season] ? 'son kayıt kullanılıyor' : 'kayıt yok')+':',error.message); }
+  }
+}
 
 /** Arşivi pasif yuvaya yazar. Yuva, 'current' kaydı değişince etkinleşir. */
 async function storeCache() {
@@ -102,7 +112,7 @@ async function scan() {
   if (!sources.size && !failedMeets) return;
   const now=Date.now();
   const all = [...sources.entries()];
-  const poolOf=(key,s)=>s.pool ?? poolFor(s.archive.title,[...new Set((cache[key]?.rows ?? []).map(r=>r.date))],meets);
+  const poolOf=(key,s)=>s.pool ?? poolFor(s.archive.title,[...new Set((cache[key]?.rows ?? []).map(r=>r.date))],meets,Object.values(cache.calendar).flat());
   const signatureOf = () => digest(JSON.stringify(all.map(([key,s])=>[key,poolOf(key,s),s.archive?.title]).sort((a,b)=>a[0].localeCompare(b[0]))));
   if (sourceSignature !== signatureOf()) publishPending=true;
   const minute = Math.floor(now / 60000);
@@ -110,7 +120,8 @@ async function scan() {
   const old = all.filter(([,s])=>!s.active && !s.archive).sort(([a],[b])=>a.localeCompare(b));
   const archives = all.filter(([,s])=>s.archive).sort(([a],[b])=>a.localeCompare(b));
   const rotating = (list,count) => Array.from({length:Math.min(count,list.length)},(_,i)=>list[(minute*count+i)%list.length]);
-  const revised = all.filter(([key,s])=>cache[key]?.version!==(s.event?.resultUrl ?? archiveVersion));
+  const parsingOf=s=>s.event ? digest(JSON.stringify([s.pool,s.event.gender,s.event.name])+liveVersion) : digest(archiveVersion);
+  const revised = all.filter(([key,s])=>cache[key]?.version!==(s.event?.resultUrl ?? archiveVersion) || cache[key].parsing!==parsingOf(s));
   const ready = ([key])=>!(retryAt.get(key)>now);
   const queue = [...new Map([...revised.filter(ready).slice(0,LIMIT.revised),...rotating(active,LIMIT.active),...rotating(archives,LIMIT.archive),...rotating(old,LIMIT.old)].filter(ready)).entries()];
   let failures=0;
@@ -120,7 +131,7 @@ async function scan() {
       try {
         const url=s.event?.resultUrl ?? key;
         const version=s.event?.resultUrl ?? archiveVersion;
-        const parsing=s.event ? digest(JSON.stringify([s.pool,s.event.gender,s.event.name])+liveVersion) : digest(archiveVersion);
+        const parsing=parsingOf(s);
         const old=cache[key]?.parsing===parsing ? cache[key] : null;
         // Aynı kurallarla okunmuş dosya yalnız değiştiyse indirilir.
         const response=await get(url,{...(old?.etag && {'If-None-Match':old.etag}),...(old?.modified && {'If-Modified-Since':old.modified})});
@@ -143,7 +154,8 @@ async function scan() {
         const pages=await pagesOf(data);
         const rows=s.event ? liveRankMarks(pages,s.event,s.pool) : archiveMarks(pages);
         // Derecesi olan dosya birden boş okunursa biçimi değişmiş ya da dosya bozulmuştur; eski dereceler kalır.
-        if(!rows.length && cache[key]?.rows?.length) throw Error('PDF boş okundu');
+        // Dosya aynı, yalnız okuma kuralı yeniyse yeni sonuç geçerlidir.
+        if(!rows.length && cache[key]?.rows?.length && cache[key].hash!==hash) throw Error('PDF boş okundu');
         cache[key]={checked:now,version,hash,parsing,etag,modified,rows};
         changed++;
         publishPending=true;
@@ -153,6 +165,15 @@ async function scan() {
   console.log(new Date().toISOString()+' PDF kontrolü: '+queue.length+' adres, '+changed+' yeni veya değişmiş, '+failures+' geçici hata.');
   if (queue.length>=5 && failures===queue.length) throw Error('TYF dosyalarına ulaşılamadı; mevcut yayın korundu.');
   if (!publishPending) return;
+  // Eski ve yeni kuralla okunan dosyalar karışırsa aynı sporcu iki kez sayılabilir. Okunamayan dosyalar yayını bekletmez.
+  const waiting=manifest ? all.filter(([key,s])=>cache[key]?.rows && cache[key].parsing!==parsingOf(s) && !retryAt.has(key)).length : 0;
+  if (waiting) {
+    console.log('Yeni okuma kuralı: '+waiting+' dosya bekliyor; mevcut yayın korunuyor.');
+    const next={...manifest,...await storeCache()};
+    await cacheCall('current',JSON.stringify(next));
+    manifest=next;
+    return;
+  }
   // Havuz boyu bilinmeyen dosyanın dereceleri hiçbir listeye girmez.
   const marks=all.flatMap(([key,s])=>{
     const pool=poolOf(key,s);
@@ -205,6 +226,7 @@ async function scan() {
   return updated;
 }
 
+await refreshCalendar();
 const CHECK_REPORT_MS = 5*60000;
 let published;
 let reported = 0;

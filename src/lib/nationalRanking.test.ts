@@ -35,6 +35,22 @@ it('canlı bayrakta takım derecesini alır, bireysel ara süreyi almaz',()=>{
   const p=[[{x:220,y:800,text:'26.11.2026'},{x:42,y:679,text:'1'},{x:119,y:683,text:'Kurgu SK'},{x:454,y:679,text:'2:14.48'},{x:454,y:655,text:'33.22'}]];
   expect(liveRankMarks(p,{gender:'Karma',name:'4 x 50m Karışık',no:'1',age:'Açık',round:'Final',startUrl:'',resultUrl:''},'50m')).toEqual([expect.objectContaining({name:'Kurgu SK',ms:134480,legs:4,gender:'Karma'})]);
 });
+it('derece sütunu solda olan bayrakta kısaltmasız takım adını okur',()=>{
+  const p=[[{x:299,y:786,text:'24.11.2026'},{x:415,y:716,text:'Derece'},{x:119,y:700,text:'(Tk) Kurgu SK'},{x:47,y:696,text:'1'},{x:89,y:696,text:'4'},{x:413,y:696,text:'4:34.89'},{x:119,y:691,text:'A** K***u (1:08.35)'}]];
+  expect(liveRankMarks(p,{gender:'Kadınlar',name:'4 x 100m Karışık',no:'1',age:'Açık',round:'Final',startUrl:'',resultUrl:''},'50m')).toEqual([expect.objectContaining({name:'Kurgu SK',club:'Kurgu SK',ms:274890,legs:4,gender:'K'})]);
+});
+it('kulüpsüz tek sporcuyu ferdi sayar, kulübü hiç basılmayan dosyayı almaz',()=>{
+  const event={gender:'Kadınlar',name:'50m Serbest',no:'1',age:'Açık',round:'Final',startUrl:'',resultUrl:''};
+  const row=(y:number,rank:string,name:string,club:string)=>[{x:119,y:y+2,text:name},{x:452,y:y+2,text:'30.0'+rank},{x:42,y,text:rank},{x:381,y,text:'2014'},...(club?[{x:119,y:y-8,text:club}]:[])];
+  const head=[{x:220,y:740,text:'Kadınlar 50m Serbest'},{x:299,y:786,text:'24.11.2026'},{x:35,y:716,text:'Sıra'},{x:381,y:716,text:'D.Yılı'}];
+  const read=(clubs:string[])=>liveRankMarks([[...head,...clubs.flatMap((c,i)=>row(698-i*24,String(i+1),'A** K***u',c))]],event,'50m').map(m=>m.club);
+  expect(read(['Kurgu SK','Deneme SK',''])).toEqual(['Kurgu SK','Deneme SK','Ferdi']);
+  expect(read(['','','(Hatalı çıkış)'])).toEqual([]);
+});
+it('toplu dosyada ada yapışan sıra numarasını atar',()=>{
+  const p=[[{x:40,y:750,text:'Yarış 1, Kadınlar, 100m Serbest'},{x:40,y:730,text:'27.06.2026'},{x:175,y:700,text:'YB'},{x:319,y:700,text:'Zaman'},{x:56,y:680,text:'1. Ada KURGU'},{x:175,y:680,text:'12'},{x:201,y:680,text:'Kurgu SK'},{x:313,y:680,text:'1:10.07'}]];
+  expect(archiveMarks(p)).toEqual([expect.objectContaining({name:'Ada KURGU',year:2012,ms:70070})]);
+});
 it('toplu dosyada bayrak takımını okur',()=>{
   const p=[[{x:40,y:750,text:'Yarış 2, Erkekler 4 x 50m Serbest'},{x:40,y:730,text:'5.07.2026'},{x:40,y:690,text:'1.'},{x:75,y:690,text:'Kurgu 1'},{x:270,y:690,text:'Kurgu'},{x:450,y:690,text:'2:11.15'}]];
   for (const pages of [p,[p[0].filter(c=>c.text!=='1.')]]) {

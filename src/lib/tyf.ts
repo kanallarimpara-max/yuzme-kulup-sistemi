@@ -15,6 +15,9 @@ const STROKES: Array<[RegExp, Stroke]> = [
 const TIME = /^(?:\d+:)?\d{1,2}[.,]\d{2}$/;
 const STATUS = /^(DSQ|DNS|DNF|DQ|SW|KTL|GİRMEDİ|DİSKALİFİYE)/i;
 
+/** Ad ve kulüp başındaki "(Fd)", "(Tk)" gibi katılım kısaltmaları kimliğin parçası değildir. */
+export const withoutCode = (text: string) => text.trim().replace(/^\((?:Fd|Tk|Td)\)\s*/i, '');
+
 /** "Kadınlar 100m Serbest" başlığını çözer. Bayrak yarışları bireysel derece olmadığı için atlanır. */
 export function parseEventTitle(title: string) {
   if (/\d\s*x\s*\d/i.test(title)) return null;
@@ -37,10 +40,14 @@ export function parseResultPages(pages: PdfItem[][]): TyfEvent | null {
   let date = '';
   let meet = '';
   const rows: TyfRow[] = [];
+  // Temmuz 2026 ve öncesindeki PDF'lerde doğum yılı ve derece sütunları daha soldadır.
+  let yearX = 381;
 
   for (const page of pages) {
     const items = page.filter((i) => i.text.trim()).sort((a, b) => b.y - a.y || a.x - b.x);
     const tableTop = items.find((i) => /^Sıra$/i.test(i.text.trim()))?.y ?? Infinity;
+    yearX = items.find((i) => Math.abs(i.y - tableTop) < 3 && /^D\.\s*Yılı$/i.test(i.text.trim()))?.x ?? yearX;
+    const [yearFrom, yearTo, timeFrom] = yearX < 360 ? [yearX - 14, yearX + 25, yearX + 40] : [360, 420, 430];
     for (const item of items) {
       if (item.y <= tableTop) continue;
       if (!meet && item.y > tableTop + 40) meet = item.text.trim();
@@ -49,27 +56,40 @@ export function parseResultPages(pages: PdfItem[][]): TyfEvent | null {
       header ??= parseEventTitle(item.text);
     }
     const body = items.filter((i) => i.y < tableTop);
-    const anchors = body.filter((i) => i.x > 360 && i.x < 420 && /^(19|20)\d{2}$/.test(i.text.trim()));
+    const anchors = body.filter((i) => i.x > yearFrom && i.x < yearTo && /^(19|20)\d{2}$/.test(i.text.trim()));
     // Doğum yılı sporcu bloğunun ortasına yazılır; uzun yarışlarda ad ve derece bloğun en üstünde, ara süreler altındadır.
-    // Bu yüzden her blok komşu doğum yıllarının orta noktalarına kadar uzanır.
+    // Blok, adla derecenin aynı satırda olduğu yerde başlar. Derecesi olmayan sporcuda komşu doğum yıllarının orta noktası kullanılır.
+    const times = body.filter((i) => i.x >= timeFrom && TIME.test(i.text.trim()));
+    const starts = body.filter((i) => i.x > 100 && i.x < 340 && times.some((t) => i.y >= t.y - 2 && i.y <= t.y + 5)).map((i) => i.y);
+    const startOf = (index: number) => {
+      const [above, own] = [anchors[index - 1]?.y ?? Infinity, anchors[index]?.y ?? Infinity];
+      const found = starts.filter((y) => y >= own - 2 && y < above);
+      return found.length ? Math.max(...found) : undefined;
+    };
     anchors.forEach((anchor, index) => {
       const prev = anchors[index - 1];
       const next = anchors[index + 1];
-      const top = prev ? (prev.y + anchor.y) / 2 : Math.min(tableTop, anchor.y + 200);
-      const bottom = next ? (anchor.y + next.y) / 2 : anchor.y - Math.max(30, Math.min(top - anchor.y, 200));
+      const start = startOf(index);
+      const nextStart = startOf(index + 1);
+      const middle = prev ? (prev.y + anchor.y) / 2 : Math.min(tableTop, anchor.y + 200);
+      const top = start !== undefined ? start + 1 : middle;
+      const bottom = nextStart !== undefined ? nextStart + 1 : next ? (anchor.y + next.y) / 2 : anchor.y - Math.max(30, Math.min(Math.max(top, middle) - anchor.y, 200));
       const band = body.filter((i) => i.y < top && i.y > bottom);
       const nameCells = band.filter((i) => i.x > 100 && i.x < 340).sort((a, b) => b.y - a.y);
       if (!nameCells.length) return;
       // Derece ad satırındadır; aşağıdaki satırlara kayan ara süre değerleri derece sanılmasın diye en üstteki alınır.
-      const timeCell = band.filter((i) => i.x >= 430 && TIME.test(i.text.trim())).sort((a, b) => b.y - a.y)[0];
+      const timeCell = band.filter((i) => i.x >= timeFrom && TIME.test(i.text.trim())).sort((a, b) => b.y - a.y)[0];
       // TYF diskalifiyeleri sayfa sonunda ayrı listeler; o listedeki DSQ üstteki sporcunun derecesini silmemeli.
-      const statusCell = band.find((i) => i.x >= 430 && STATUS.test(i.text.trim()));
+      const statusCell = band.find((i) => i.x >= timeFrom && STATUS.test(i.text.trim()));
       const rankCell = band.find((i) => i.x < 70 && /^\d+$/.test(i.text.trim()));
+      // Ad derece satırında ya da hemen üstündedir. Önceki grubun diskalifiye notu bloğun üstüne düşerse ad sanılmaz.
+      const nameY = timeCell && nameCells.filter((i) => i.y >= timeCell.y - 2 && i.y <= timeCell.y + 8).at(-1)?.y;
+      const at = Math.max(0, nameCells.findIndex((i) => i.y === nameY));
       rows.push({
         rank: rankCell ? Number(rankCell.text) : null,
-        maskedName: nameCells[0].text.trim(),
+        maskedName: withoutCode(nameCells[at].text),
         birthYear: Number(anchor.text),
-        club: nameCells[1]?.text.trim() ?? '',
+        club: withoutCode(nameCells[at + 1]?.text ?? ''),
         timeMs: timeCell ? parseSwimTime(timeCell.text) : null,
         status: statusCell?.text.trim() ?? '',
         lapsMs: [],

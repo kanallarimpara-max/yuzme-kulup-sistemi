@@ -33,6 +33,39 @@ describe('TYF sonuç PDF ayrıştırma', () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ timeMs: 81860, status: '' });
   });
+  it('önceki grubun diskalifiye notunu ad sanmaz', () => {
+    const items = [...page.slice(0, 5), { x: 133, y: 688, text: '(15:16 - SW 4.4 - Hatalı çıkış)' }, ...row(660, '1', 'Ze**ep Ş***n', 'Mavi Dalga Spor Kulübü', '1:21.86', '')];
+    expect(parseResultPages([items])!.rows[0]).toMatchObject({ maskedName: 'Ze**ep Ş***n', club: 'Mavi Dalga Spor Kulübü', timeMs: 81860 });
+  });
+  it('farklı uzunluktaki uzun yarış bloklarını ve son satırdaki ara süreyi kaybetmez', () => {
+    const head: PdfItem[] = [{ x: 220, y: 740, text: 'Kadınlar 400m Serbest' }, { x: 299, y: 786, text: '22.11.2026' }, { x: 35, y: 716, text: 'Sıra' }, { x: 381, y: 716, text: 'D.Yılı' }];
+    // Kısa blok: ad 700, doğum yılı 693. Uzun blok: ad 680, doğum yılı 643; orta nokta (668) adın altında kalır.
+    const items: PdfItem[] = [...head,
+      { x: 119, y: 700, text: 'Ad* K***u' }, { x: 452, y: 700, text: '5:00.00' }, { x: 42, y: 693, text: '1' }, { x: 381, y: 693, text: '2012' }, { x: 119, y: 691, text: 'Kurgu SK' },
+      { x: 119, y: 680, text: 'Ec* K***u' }, { x: 452, y: 680, text: '6:00.00' }, { x: 119, y: 671, text: 'Kurgu SK' }, { x: 426, y: 671, text: '100m 1:20.00' }, { x: 426, y: 662, text: '200m 2:50.00' },
+      { x: 42, y: 643, text: '2' }, { x: 381, y: 643, text: '2012' }, { x: 426, y: 630, text: '300m 4:25.00' }, { x: 426, y: 615, text: '400m 6:00.00' }];
+    const { rows } = parseResultPages([items])!;
+    expect(rows.map((r) => [r.rank, r.maskedName, r.timeMs])).toEqual([[1, 'Ad* K***u', 300000], [2, 'Ec* K***u', 360000]]);
+    expect(rows[1].lapsMs).toEqual([80000, 170000, 265000, 360000]);
+    // Tek sporculu sayfada son ara süre, adın doğum yılına uzaklığından daha aşağıdadır.
+    const single: PdfItem[] = [...head, { x: 119, y: 640, text: 'Ad* K***u' }, { x: 452, y: 640, text: '6:00.00' }, { x: 119, y: 631, text: 'Kurgu SK' }, { x: 426, y: 631, text: '100m 1:20.00' },
+      { x: 42, y: 604, text: '1' }, { x: 381, y: 604, text: '2012' }, { x: 426, y: 598, text: '200m 2:50.00' }, { x: 426, y: 581, text: '300m 4:25.00' }, { x: 426, y: 564, text: '400m 6:00.00' }];
+    expect(parseResultPages([single])!.rows[0].lapsMs).toEqual([80000, 170000, 265000, 360000]);
+  });
+  it('ad ve kulüp başındaki katılım kısaltmasını atar', () => {
+    const items = [...page.slice(0, 5), ...row(698, '1', '(Fd) Ze**ep Ş***n', '(Tk) Mavi Dalga Spor Kulübü', '1:21.86', '')];
+    expect(parseResultPages([items])!.rows[0]).toMatchObject({ maskedName: 'Ze**ep Ş***n', club: 'Mavi Dalga Spor Kulübü' });
+  });
+  it('sütunları solda olan eski PDF düzenini okur', () => {
+    const old = (y: number, rank: string, name: string, time: string): PdfItem[] => [
+      { x: 111, y: y + 4, text: name }, { x: 42, y, text: rank }, { x: 80, y, text: '4' }, { x: 354, y, text: '2015' }, { x: 417, y, text: time }, { x: 111, y: y - 5, text: 'Kurgu SK' },
+    ];
+    const items: PdfItem[] = [{ x: 219, y: 783, text: 'Kadınlar 100m Serbest' }, { x: 299, y: 767, text: '17.07.2026' }, { x: 35, y: 744, text: 'Sıra' }, { x: 354, y: 744, text: 'D.Yılı' }, { x: 420, y: 744, text: 'Derece' },
+      ...old(724, '1', 'Ada Kurgu', '1:13.38'), ...old(699, '2', 'Ece Kurgu', '1:14.69')];
+    // Sütun yeri başlığı olmayan sonraki sayfada da geçerlidir.
+    expect(parseResultPages([items, old(780, '3', 'Su Kurgu', '1:15.25')])!.rows.map((r) => [r.rank, r.maskedName, r.birthYear, r.club, r.timeMs])).toEqual([
+      [1, 'Ada Kurgu', 2015, 'Kurgu SK', 73380], [2, 'Ece Kurgu', 2015, 'Kurgu SK', 74690], [3, 'Su Kurgu', 2015, 'Kurgu SK', 75250]]);
+  });
   it('yıldızlı adı harf harf eşleştirir', () => {
     expect(maskedNameMatches('Ze**ep Ş***n', 'Zeynep Şahin')).toBe(true);
     expect(maskedNameMatches('Ze**ep Ş***n', 'Zeynep Şahinoğlu')).toBe(false);

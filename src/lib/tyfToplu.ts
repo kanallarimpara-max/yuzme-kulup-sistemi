@@ -104,7 +104,9 @@ export function parseTopluPages(pages: PdfItem[][], now = new Date()): TopluEven
       }
       const year = line.cells.find((c) => Math.abs(c.x - ybX) <= 8 && (ageColumn ? /^\d{1,2}$/ : /^(\d{2}|\d{4})$/).test(c.text.trim()));
       if (!year) continue;
-      const name = line.cells.filter((c) => c.x < ybX - 4 && !/^\d+\.?$/.test(c.text.trim())).map((c) => c.text.trim()).join(' ').replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+      const name = line.cells.filter((c) => c.x < ybX - 4 && !/^\d+\.?$/.test(c.text.trim())).map((c) => c.text.trim()).join(' ').replace(/,/g, ' ').replace(/\s+/g, ' ').trim()
+        // Bazı dosyalarda sıra numarası adla aynı hücrededir: "1. Ad Soyad".
+        .replace(/^\d+\.\s*/, '');
       const club = line.cells.filter((c) => c.x > ybX + 6 && c.x < timeX - 15).map((c) => c.text.trim()).join(' ').trim();
       const time = line.cells.find((c) => c.x >= timeX - 18 && c.x <= timeX + 25 && TIME.test(c.text.trim()));
       if (!name || !club) continue;
@@ -166,6 +168,17 @@ export function matchTopluEvents(events: TopluEvent[], athletes: TopluAthlete[],
 
 export type MeetHint = { title: string; info: string; startDate: string; endDate?: string };
 
+export type CalendarHint = { title: string; startDate: string; endDate: string; pool: string; place: string };
+
+/** Takvimdeki yarış: adı başlıkta tam geçmeli, başlığın kalan sözcükleri (şehir) takvimin yer sütununda bulunmalı. */
+function calendarMatches(title: string, dates: string[], e: CalendarHint) {
+  const name = normalizeName(e.title);
+  if (!name || !dates.length || !dates.every((d) => e.startDate <= d && d <= e.endDate) || !title.startsWith(`${name} `)) return false;
+  const places = new Set(normalizeName(e.place).split(' '));
+  const city = title.slice(name.length).split(' ').filter((w) => w && !/^\d+$/.test(w));
+  return city.length > 0 && city.every((w) => places.has(w));
+}
+
 /** "Ankara | ... | 50 Metre Havuz" bilgisindeki havuz boyu. Yoksa ya da iki farklı boy geçiyorsa boş kalır. */
 export function poolOfInfo(info: string): '25m' | '50m' | undefined {
   const found = new Set([...info.matchAll(/\b(25|50)\s*Metre/gi)].map((m) => m[1]));
@@ -173,10 +186,11 @@ export function poolOfInfo(info: string): '25m' | '50m' | undefined {
 }
 
 /**
- * Havuz boyu PDF'te yazmaz: başlıktaki "uzun/kısa kulvar" ya da aynı şehirdeki, PDF'in bütün günlerini kapsayan canlı sonuç kaydı kullanılır.
+ * Havuz boyu PDF'te yazmaz: başlıktaki "uzun/kısa kulvar" ya da PDF'in bütün günlerini kapsayan
+ * aynı şehirdeki canlı sonuç kaydı ve adı, şehri tutan resmî faaliyet takvimi satırı kullanılır.
  * Bilgi yoksa ya da uyan kayıtlar çelişiyorsa tahmin edilmez, boş kalır.
  */
-export function poolFor(title: string, dates: string[], meets: MeetHint[]): '25m' | '50m' | undefined {
+export function poolFor(title: string, dates: string[], meets: MeetHint[], calendar: CalendarHint[] = []): '25m' | '50m' | undefined {
   const t = normalizeName(title);
   const short = /\bkisa kulvar\b/.test(t);
   const long = /\buzun kulvar\b/.test(t);
@@ -188,6 +202,9 @@ export function poolFor(title: string, dates: string[], meets: MeetHint[]): '25m
     const sameDays = dates.length > 0 && dates.every((d) => m.startDate <= d && d <= (m.endDate || m.startDate));
     if (!city || !sameDays || !` ${t} `.includes(` ${city} `)) continue;
     found.add(poolOfInfo(m.info));
+  }
+  for (const e of calendar) {
+    if (calendarMatches(t, dates, e)) found.add(/^25\s*M$/i.test(e.pool) ? '25m' : /^50\s*M$/i.test(e.pool) ? '50m' : undefined);
   }
   return found.size === 1 ? [...found][0] : undefined;
 }
