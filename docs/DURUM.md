@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Türkiye ilk 100: canlı ilk tam okumanın bittiğini ve APK/exe sürümünü doğrula. Girişte işi hemen başlatmak için isteğe bağlı GITHUB_DISPATCH_TOKEN anahtarını kullanıcı Worker'a ekler
+İsteğe bağlı: kullanıcı Worker'a GITHUB_DISPATCH_TOKEN eklerse girişte sıralama işinin hemen başladığını doğrula. Eski rankPages kayıtlarındaki adların silinmesi ayrı onay ister
 
 ## Modüller
 
@@ -39,6 +39,7 @@ Türkiye ilk 100: canlı ilk tam okumanın bittiğini ve APK/exe sürümünü do
 
 ## Son kayıtlar
 
+- 2026-12-01: Türkiye ilk 100 canlı geçişi doğrulandı: 86 yarış, 838 kategori, 1686/1749 kaynak, 0 hata; geçiş boyunca eski yayın korundu. APK ve exe surum-2026-12-01-ilk100 sürümünde, özetleri ve açılışları doğrulandı
 - 2026-12-01: Türkiye ilk 100 tamamlandı, kurallar, Worker ve web yayında: doğum yılına göre gruplar, girişte tekil kontrol ve 30 dakika sınırı, adsız listeler, değişmeyen PDF'in indirilmemesi, %20 azalma ve boş veri koruması, resmî takvimden havuz boyu. TYF okuyucu: eski sütun düzeni, bayraklar, (Fd)/(Tk) kısaltmaları, diskalifiye notu ve süreleri, uzun yarış blokları. 1.611 PDF'te tam denetim: 46.100 resmî bireysel sıra ve 67.466 derece doğrulandı. 119 birim, 48 Worker, 395 kural ve sezon eşitleme testi geçti
 - 2026-11-30: Sezon yayın taraması Europe PMC yavaşlığında geçici hataları üç kez yeniden dener, görev sınırı 30 dakika
 - 2026-11-30: Sezon planı tamamlandı ve web, kurallar, Worker yayında: çok branşlı yarış ısınması, öğün planı, kişisel yük günlüğü, telafi randevusu, takvime bağlı antrenman eşitlemesi. Eşitleme 14 günlük pencereyle çalışır (ücretsiz Worker işlemci sınırı), veli listesinde bugünkü ders önce ve setler birleşik, antrenör değişince eski telafiyi yönetici iptal eder, eşitleme gecikirse doğru mesaj çıkar. 108 birim, 47 Worker, 388 kural ve eşitleme testi geçti; antrenör ve veli emülatörde denendi, yönetici ekranı elle denenmedi
