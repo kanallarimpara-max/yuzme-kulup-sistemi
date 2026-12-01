@@ -2,14 +2,13 @@ import { useState, type FormEvent } from 'react';
 import { athleteRecordScope, enrollmentScope } from '../lib/access';
 import { dateTr, money, STROKE_LABEL } from '../lib/format';
 import { formatSwimTime, parseSwimTime, paymentSummary } from '../lib/rules';
-import { dayDiff, mealClock, SOURCES, type Phase } from '../lib/season';
+import { mealClock, SOURCES, type Phase } from '../lib/season';
 import { bestRelay } from '../lib/seasonRelay';
 import { useSession } from '../lib/session';
 import { db, useCollection, type Row } from '../lib/store';
 import { isRaceResult, type Enrollment, type Lesson, type Student, type SwimResult } from '../lib/types';
 import { useAttendance } from '../lib/useAttendance';
-import { SeasonMakeup } from './SeasonMakeup';
-import { AthleteLoad,MealPlan } from './SeasonDaily';
+import { MealPlan } from './SeasonDaily';
 import { RefLink, type Load } from './SeasonPlan';
 
 const bag = ['Mayo', 'Bone', 'Gözlük', 'Havlu', 'Terlik', 'Matara', 'Atıştırmalık', 'Lisans'];
@@ -56,14 +55,11 @@ export function FamilySeason({child,lesson,date,phase,time,load,raceStart,raceTi
       <small><RefLink url="https://pubmed.ncbi.nlm.nih.gov/31185808/">Genç yüzücülerde iç konuşma ve hedef belirleme çalışması</RefLink>. Diğer ipuçları genel öneridir. Kaygı günlük yaşamı etkiliyorsa çocuk psikoloğuna danışın.</small>
     </section>
     <MealPlan restDay={!scheduled&&!load&&!raceDay} child={child} date={date} time={time} phase={phase} actualRace={actualRace} raceStart={raceStart} raceTime={raceTime} load={load}/>
-    <SeasonMakeup child={child} lesson={lesson} legacy={record?.makeup}/>
-    <AthleteLoad child={child} date={date}/>
     <details className="card"><summary>Çanta, okul, telafi ve evrak</summary><form onSubmit={save} className="stack">
       <fieldset><legend>Yarış çantası</legend>{bag.map(item=><label key={item}><input type="checkbox" checked={kit.includes(item)} onChange={e=>setChange({...change,kit:e.target.checked?[...kit,item]:kit.filter(x=>x!==item)})}/>{item}</label>)}</fieldset>
       <label>Okul çıkışı<input type="time" value={prefs.school??''} onChange={e=>setChange({...change,school:e.target.value})}/></label>
       <p>{scheduled?'Ders '+lesson.startTime+'–'+lesson.endTime+(prefs.school&&prefs.school>=lesson.startTime?' · Okul çıkışıyla çakışıyor.':''):'Seçilen gün olağan ders programı dışında.'}</p>
 
-      {(['license','paper'] as const).map(k=><label key={k}>{k==='license'?'Lisans bitişi':'Evrak yenileme günü'}<input type="date" value={prefs[k]??''} onChange={e=>setChange({...change,[k]:e.target.value})}/>{prefs[k]&&(prefs[k]!<date?<strong>Süre doldu</strong>:dayDiff(prefs[k]!,date)<=30&&<strong>{prefs[k]===date?'Son gün bugün':dayDiff(prefs[k]!,date)+' gün kaldı, yenilemeyi planlayın'}</strong>)}</label>)}
       <button disabled={busy||!Object.keys(change).length}>Aile planını kaydet</button>{message&&<p role="status">{message}</p>}
       </form>{user?.role!=='coach'&&<><h3>Aidat</h3>{plans.length?plans.map(p=>{
         const sum=paymentSummary(p.installments,date);
@@ -104,8 +100,8 @@ export function SeasonPerformance({child,students,staff,date}:{child:Student;stu
       <p>Yarış en iyisi {formatSwimTime(best.timeMs)} · {dateTr(best.date)}{current&&' · Ayın en iyisi '+formatSwimTime(current.timeMs)}{previous&&current&&' · Önceki rekora göre '+((current.timeMs-previous.timeMs)/1000).toFixed(2)+' sn'}</p>
       {training&&best.pool&&<p>Antrenman en iyisi {formatSwimTime(training.timeMs)}. Yarışta süre farkı %{((best.timeMs-training.timeMs)/training.timeMs*100).toFixed(1)} (eksi değer daha hızlı).</p>}
       {split&&<p>Son ara dereceler · {dateTr(split.date)} · {split.lapsMs!.map((ms,i)=>(i+1)*(split.lapEvery??split.distance/split.lapsMs!.length)+' m '+formatSwimTime(ms-(split.lapsMs![i-1]??0))).join(' · ')}</p>}
-      <form onSubmit={async e=>{e.preventDefault();const t=parseSwimTime(goalValue);if(!t||t<=0){setMsg('Geçerli bir hedef süresi girin.');return;}try{await db.put(goalPath,goalId,{time:formatSwimTime(t)});setGoal(null);setMsg('Hedef kaydedildi.');}catch{setMsg('Hedef kaydedilemedi.');}}}>
-        <label>Kişisel derece hedefi<input required maxLength={12} placeholder="1:02.34" value={goalValue} onChange={e=>setGoal(e.target.value)}/></label><button>Hedef süreyi kaydet</button></form>{msg&&<p role="status">{msg}</p>}</>:<p>Kişisel rekor için bir yarış derecesi gerekli.</p>}
+      {staff?<form onSubmit={async e=>{e.preventDefault();const t=parseSwimTime(goalValue);if(!t||t<=0){setMsg('Geçerli bir hedef süresi girin.');return;}try{await db.put(goalPath,goalId,{time:formatSwimTime(t)});setGoal(null);setMsg('Hedef kaydedildi.');}catch{setMsg('Hedef kaydedilemedi.');}}}>
+        <label>Kişisel derece hedefi<input required maxLength={12} placeholder="1:02.34" value={goalValue} onChange={e=>setGoal(e.target.value)}/></label><button>Hedef süreyi kaydet</button></form>:<p><strong>Kişisel hedef</strong> · {goalValue||'Antrenör henüz hedef girmedi.'}</p>}{msg&&<p role="status">{msg}</p>}</>:<p>Kişisel rekor için bir yarış derecesi gerekli.</p>}
     {staff&&<details><summary>Veli değerlendirme taslağı</summary><p>{summary}</p></details>}
   </section>{staff&&<Relay students={students.filter(s=>s.gender===child.gender)} results={all}/>}</>;
 }

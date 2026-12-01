@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adaptMeals, blockReason, dietPlan, FOOD_ALLERGENS, type Allergen, type Nutrition } from './nutrition';
+import { adaptMeals, blockReason, dietPlan, emptyNutrition, expiring, FOOD_ALLERGENS, type Allergen, type Nutrition } from './nutrition';
 import { dailyMeals, restMeals } from './seasonMeals';
 
 const n = (x: Partial<Nutrition> = {}): Nutrition => ({ clubId: 'c1', allergens: [], plant: false, general: '', heavy: '', taper: '', preRace: '', afterRace: '', checkedAt: '2026-12-01', consentAt: '2026-12-01', ...x });
@@ -67,4 +67,15 @@ describe('beslenme kaydı', () => {
     expect(dietPlan(n({ general: 'genel', taper: '  ' }), 'taper', false, false)).toBe('genel');
     expect(dietPlan(n(), 'taper', false, false)).toBe('');
   });
+});
+
+it('bitmiş ve 30 gün içindeki belgeleri listeler', () => {
+  expect(expiring({ license: '2026-11-30', paper: '2026-12-31' }, '2026-12-01')).toEqual([{ kind: 'license', date: '2026-11-30', left: -1 }, { kind: 'paper', date: '2026-12-31', left: 30 }]);
+  expect(expiring({ license: '2027-01-01' }, '2026-12-01')).toEqual([]);
+  expect(expiring({ license: '', paper: '2026-12-01' }, '2026-12-01')).toEqual([{ kind: 'paper', date: '2026-12-01', left: 0 }]);
+  expect(expiring({}, '2026-12-01')).toEqual([]);
+});
+
+it('rıza geri alınınca bütün sağlık bilgisi boşalır', () => {
+  expect(emptyNutrition('c1', '2026-12-05')).toEqual({ clubId: 'c1', allergens: [], plant: false, general: '', heavy: '', taper: '', preRace: '', afterRace: '', checkedAt: '2026-12-05', consentAt: '' });
 });

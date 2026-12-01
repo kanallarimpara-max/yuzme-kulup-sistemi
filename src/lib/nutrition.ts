@@ -1,4 +1,4 @@
-import type { Phase } from './season';
+import { dayDiff, type Phase } from './season.ts';
 
 /** Menü veya alerjen kuralı değişince artırılır; önceki onaylar düşer. */
 export const MENU_RULES = 1;
@@ -75,6 +75,19 @@ export function adaptMeals(meals: Meal[], n: Nutrition, easy: boolean): { meals:
     adapted.push({ ...meal, foods: [...foods] });
   }
   return { meals: adapted, changes: [...changes] };
+}
+
+/** Rıza yokken tutulabilecek kayıt: hiçbir sağlık bilgisi içermez. */
+export const emptyNutrition = (clubId: string, checkedAt: string): Nutrition =>
+  ({ clubId, allergens: [], plant: false, general: '', heavy: '', taper: '', preRace: '', afterRace: '', checkedAt, consentAt: '' });
+
+/** Süresi dolan veya 30 gün içinde dolacak lisans ve evrak. */
+export function expiring(dates: { license?: string; paper?: string }, today: string) {
+  return (['license', 'paper'] as const).flatMap((kind) => {
+    const date = dates[kind];
+    const left = date ? dayDiff(date, today) : Infinity;
+    return date && left <= 30 ? [{ kind, date, left }] : [];
+  });
 }
 
 /** Diyetisyenin o döneme özgü planı, yoksa genel planı. */
