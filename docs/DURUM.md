@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Yorumları, DENEME mesajlarını ve film izlenmesini kontrol et, yanıtları kullanıcı onayına sun. TikTok/YouTube ve ücretli reklam kullanıcı kararını bekliyor. Veli sayfası düzeltmeleri veli-sayfasi dalında bekliyor
+Kullanıcının günde en fazla 10 kulübe tek tek gönderim ve ücretli reklam kararını bekle. Film izlenmesini kontrol et. Veli sayfası düzeltmeleri veli-sayfasi dalında bekliyor
 
 ## Modüller
 
@@ -39,6 +39,7 @@ Yorumları, DENEME mesajlarını ve film izlenmesini kontrol et, yanıtları kul
 
 ## Son kayıtlar
 
+- 2026-12-01: Yarış filmi yalnız Kayseri Su Sporları'na gönderildi. 200-300 kulübe toplu gönderim spam olacağı için yapılmadı
 - 2026-12-01: Instagram: 'Yüzme tarihinin en garip finali' karakterli tanıtım filmi paylaşıldı ve profilde doğrulandı (DgaabsrzUi-, 17 gönderi, 30 takipçi). İlk izlenmeler ve profil notu docs/instagram-veri-plani.md içinde
 - 2026-12-01: Instagram: 'Kulübün bu listede mi?' kaydırmalı gönderisi paylaşıldı ve profilde doğrulandı (DgaWEYVjfiC, 20 gönderi, 24 takipçi). 245 satırlık liste TYF duyurusundan; kulüplere mesaj gönderilmedi
 - 2026-12-01: Instagram: 'Yüzme kulübü grubu, saat 23.58' uygulama tanıtım Reels'i paylaşıldı ve profilde doğrulandı (DgaT3QkztvK). Ekranlar kurgusal demo verisiyle çekildi

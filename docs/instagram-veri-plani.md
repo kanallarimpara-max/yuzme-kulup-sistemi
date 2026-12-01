@@ -55,6 +55,10 @@ Kulüp listesi TYF'nin 20.09.2024 tarihli genel kurul delege duyurusundan alınd
 
 Toplu DM, e-posta ve SMS gönderilmez. Tanıtım e-postası ve SMS'i için İYS kaydı ve alıcıya göre önceden onay gerekebilir. Instagram mesajlarının kapsama girip girmediği doğrulanmadı. Yazan kulüplere, metin ve alıcı kullanıcı tarafından onaylandıktan sonra yanıt verilir.
 
+### Yarış filminin kulüplere gönderimi (1.12.2026)
+
+Kullanıcı filmin tüm kulüplere, konuşulmamış olanlara da ilk mesaj olarak ve en az 200-300 kulübe gönderilmesini istedi. Ek metin yazmadan yalnız Kayseri Su Sporları'na gönderildi (Instagram "Gönderildi" gösterdi, sohbet listesinde görüldü). Heybeliada araması yapıldı, gönderim yapılmadı. Toplu gönderim yapılmadı: aynı reklamın bu kadar kulübe otomatik gönderilmesi spam olur. Kullanıcıya günde en fazla 10 resmî kulüp hesabına tek tek gönderim önerildi, yanıt bekleniyor. Önce mesaj atılan kulüpler docs/sosyal-medya-profili.md içinde; bu liste gönderimden önce kontrol edilir. Erciyes Yıldız mesaj kabul etmiyor.
+
 ## Sıradaki öneriler
 
 Yarış saatleri World Aquatics programından, Türkiye saatiyle alındı. Paylaşım günü yeniden kontrol edilir.
