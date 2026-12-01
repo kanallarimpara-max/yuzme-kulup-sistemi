@@ -26,6 +26,7 @@ Bu yetki kişilere mesaj, başka hesaplara yorum, toplu takip, para harcama ve h
 | 1.12.2026 | Reels: Kim kazandı? A mı, B mi? (0,06 saniye) | https://www.instagram.com/kulvar.360/reel/DgaQ4_Czv-1/ | `camia-reels.mjs kim-kazandi` |
 | 1.12.2026 | Reels: Antrenör "son set" deyince (mizah) | https://www.instagram.com/kulvar.360/reel/DgaRE2FTYCn/ | `camia-reels.mjs son-set` |
 | 1.12.2026 | Reels: Yüzme kulübü grubu, saat 23.58 (uygulama tanıtımı, mizah) | https://www.instagram.com/kulvar.360/reel/DgaT3QkztvK/ | `grup-ekran.mjs`, `camia-reels.mjs grup` |
+| 1.12.2026 | Kaydırmalı, 8 görsel: Kulübün bu listede mi? | https://www.instagram.com/kulvar.360/p/DgaWEYVjfiC/ | `kulup-listesi.mjs`, `kulup-listesi.json` |
 
 Biyografi 1.12.2026'da değişti: "Yüzmenin verisi, yarışları ve havuz halleri / Yüzücü, veli ve antrenörler için / Kulüplere yönetim sistemi: 2 hafta ücretsiz dene".
 
@@ -34,6 +35,14 @@ Kapak notu: Instagram web'de ilk kare kapak oluyor, başka kare seçilemedi. Yen
 Tanıtım Reels'indeki ekranlar yayındaki sürümün koduyla, yerel demo kulübünün kurgusal verileriyle çekildi. Yayınlanmamış veli sayfası gösterilmedi.
 
 Doğrulama: 24,95 rekoru World Aquatics dünya rekorları listesinde (25 m, erkekler) 1.12.2026'da günceldi. Salise verisi TYF'nin 1005890 numaralı yarışındaki 54 bireysel yarıştan hesaplandı; altın derecelerinin 54'ü de önceki listeyle aynıydı.
+
+## Kulüplere ulaşma
+
+Kulüp listesi TYF'nin 20.09.2024 tarihli genel kurul delege duyurusundan alındı (https://www.tyf.gov.tr/haber/turkiye-yuzme-federasyonu-mali-ve-6-olagan-genel-kuruluda-oy-kullanacak-kuluplerin-delege-belirleme-kura-cekilisi-sonuc-duyurusu.html). Kaynakta 250 satır var. Aynı ad ve il için yinelenenler çıkınca 42 ilde 245 satır kaldı. Kocaeli'deki iki "Yıldızlar Yüzme Kulübü" kaydının aynı kulüp olup olmadığı bilinmediği için "240'tan fazla" denir. Liste tüm kulüpleri içermez, kulüpler müşteri gibi gösterilmez, hakem adları alınmadı.
+
+İletişim takibi yalnız bu bilgisayarda: `tanitim-videolari/kulup-takip.csv` (repoya girmez).
+
+Toplu DM, e-posta ve SMS gönderilmez. Tanıtım e-postası ve SMS'i için İYS kaydı ve alıcıya göre önceden onay gerekebilir. Instagram mesajlarının kapsama girip girmediği doğrulanmadı. Yazan kulüplere, metin ve alıcı kullanıcı tarafından onaylandıktan sonra yanıt verilir.
 
 ## Sıradaki öneriler
 

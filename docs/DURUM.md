@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Yeni Reels'lerin izlenme ve paylaşım sayılarını docs/instagram-veri-plani.md içindeki başlangıç değerleriyle karşılaştır. Veli sayfası yerel veli-sayfasi dalında, inceleme düzeltmeleri kullanıcı onayı bekliyor
+Yeni gönderilere gelen yorum ve DENEME mesajlarını kontrol et, yanıtları kullanıcı onayına sun. Kayseri ve Heybeliada mesajları onay bekliyor. Veli sayfası düzeltmeleri veli-sayfasi dalında bekliyor
 
 ## Modüller
 
@@ -39,6 +39,7 @@ Yeni Reels'lerin izlenme ve paylaşım sayılarını docs/instagram-veri-plani.m
 
 ## Son kayıtlar
 
+- 2026-12-01: Instagram: 'Kulübün bu listede mi?' kaydırmalı gönderisi paylaşıldı ve profilde doğrulandı (DgaWEYVjfiC, 20 gönderi, 24 takipçi). 245 satırlık liste TYF duyurusundan; kulüplere mesaj gönderilmedi
 - 2026-12-01: Instagram: 'Yüzme kulübü grubu, saat 23.58' uygulama tanıtım Reels'i paylaşıldı ve profilde doğrulandı (DgaT3QkztvK). Ekranlar kurgusal demo verisiyle çekildi
 - 2026-12-01: Instagram: üç yeni Reels (veli mizahı, Kim kazandı, son set) paylaşıldı ve profilde doğrulandı, biyografi yenilendi. Dört kulübün takip durumu docs/instagram-veri-plani.md içinde (telefon numarası yok)
 - 2026-12-01: Instagram: 'Dünya rekorunu gerçek sürede izle' Reels'i ve 'Altınla gümüş arası 0,06 saniye' gönderisi paylaşıldı, profilde doğrulandı. Yeni içerik yönü ve takvim docs/instagram-veri-plani.md içinde. Eski günlük görev açık, kullanıcı durdurmalı
