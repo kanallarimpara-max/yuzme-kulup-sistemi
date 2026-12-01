@@ -1,56 +1,35 @@
-import {firestoreToken} from './push.js';
 import {verifyGithub} from './standards.js';
 import {docFields,trToday} from './reminders.js';
+import {linkedTargets,safeId,seasonStore,typed,typedFields as fields} from './seasonData.js';
 import {NOTE_VERSION,seasonSessions,sessionNote,syncUntil} from '../src/lib/seasonCycle.ts';
 import {phaseNames} from '../src/lib/season.ts';
-
-const fields=row=>Object.fromEntries(Object.entries(row).map(([k,v])=>[k,typed(v)]));
-function typed(v){
-  if(Array.isArray(v))return {arrayValue:{values:v.map(typed)}};
-  if(typeof v==='object')return {mapValue:{fields:fields(v)}};
-  if(typeof v==='number')return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};
-  return typeof v==='boolean'?{booleanValue:v}:{stringValue:v};
-}
-const safeId=id=>typeof id==='string'&&/^[\w-]{1,180}$/.test(id);
 
 export async function seasonSync(request,env,json,uid){
   const job=!uid;
   if(job&&!await verifyGithub(request,env,'barajlar.yml'))return json({error:'Yetkisiz.'},401);
   const b=await request.json();
-  const base='projects/'+env.FIREBASE_PROJECT_ID+'/databases/(default)/documents';
-  const url='https://firestore.googleapis.com/v1/'+base,headers={Authorization:'Bearer '+await firestoreToken(env),'Content-Type':'application/json'};
-  async function api(path,data){
-    const r=await fetch(url+path,{headers,...(data?{method:'POST',body:JSON.stringify(data)}:{})});
-    if(!r.ok){if(r.status===404&&!data)return null;throw Error('Firestore '+r.status);}
-    return r.json();
-  }
+  const store=await seasonStore(env),{base,raw}=store;
   if(job&&!b.lessonId){
     const query=new URLSearchParams({pageSize:'50','mask.fieldPaths':'active'});
     if(b.page)query.set('pageToken',b.page);
-    const page=await api('/seasonPlans?'+query);
+    const page=await raw('seasonPlans?'+query);
     return json({ids:(page.documents??[]).filter(d=>d.fields?.active?.booleanValue).map(d=>d.name.split('/').pop()),page:page.nextPageToken??''});
   }
   if(!safeId(b.lessonId))return json({error:'Geçersiz ders.'},400);
-  const doc=await api('/seasonPlans/'+b.lessonId);
+  const doc=await raw('seasonPlans/'+b.lessonId);
   if(!doc)return json({count:0});
   const p=docFields(doc);
   if(!p.active)return json({count:0});
   if(!safeId(p.coachId)||!safeId(p.clubId)||p.lessonId!==b.lessonId||(!job&&uid!==p.coachId))return json({error:'Yetkisiz.'},403);
-  const [rawLesson,profile]=await Promise.all([api('/lessons/'+b.lessonId),api('/users/'+p.coachId+'?mask.fieldPaths=role&mask.fieldPaths=clubId')]);
+  const [rawLesson,profile]=await Promise.all([raw('lessons/'+b.lessonId),raw('users/'+p.coachId+'?mask.fieldPaths=role&mask.fieldPaths=clubId')]);
   if(!rawLesson||!profile)return json({count:0});
   const lesson=docFields(rawLesson),who=docFields(profile);
   if(who.role!=='coach'||who.clubId!==p.clubId||lesson.clubId!==p.clubId||!lesson.coachIds.includes(p.coachId))return job?json({count:0}):json({error:'Ders yetkisi değişti.'},403);
-  async function rows(name,field,id,only){
-    // Antrenman setleri büyüktür; yalnız karşılaştırma için gereken alanlar okunur.
-    const q=await api(':runQuery',{structuredQuery:{...(only?{select:{fields:only.map(fieldPath=>({fieldPath}))}}:{}),from:[{collectionId:name}],where:{fieldFilter:{field:{fieldPath:field},op:'EQUAL',value:typed(id)}}}});
-    return q.filter(r=>r.document).map(({document:d})=>({...docFields(d),id:d.name.split('/').pop(),updated:d.updateTime})).filter(r=>r.clubId===p.clubId);
-  }
-  const [targets,club,calendar,old,loads]=await Promise.all([rows('seasonTargets','lessonId',p.lessonId),rows('clubRaces','clubId',p.clubId),api('/tyfCalendar/current'),rows('workouts','lessonId',p.lessonId,['clubId','coachId','date','seasonPlan','revision']),rows('seasonLoads','lessonId',p.lessonId)]);
+  // Antrenman setleri büyüktür; yalnız karşılaştırma için gereken alanlar okunur.
+  const rows=async(...query)=>(await store.rows(...query)).filter(r=>r.clubId===p.clubId);
+  const [targets,club,calendar,old,loads]=await Promise.all([rows('seasonTargets','lessonId',p.lessonId),rows('clubRaces','clubId',p.clubId),raw('tyfCalendar/current'),rows('workouts','lessonId',p.lessonId,['clubId','coachId','date','seasonPlan','revision']),rows('seasonLoads','lessonId',p.lessonId)]);
   const official=calendar?JSON.parse(docFields(calendar).payload):[];
-  const linked=targets.map(t=>{
-    const event=t.source==='tyf'?official.find(r=>r.id===t.eventId):t.source==='kulup'?club.find(r=>r.id===t.eventId):null;
-    return {...t,title:event?.title??t.title,start:event?.startDate??t.start,end:event?.endDate??t.end};
-  });
+  const linked=linkedTargets(targets,club,official);
   const today=trToday(Date.now()),from=today>p.from?today:p.from;
   const sessions=seasonSessions(lesson,linked,from,p.base,p.css,p.race,p.stroke,p.pool,p.sprint50,p.sprint25,syncUntil(from));
   const writes=[], keep=new Set();
@@ -76,7 +55,8 @@ export async function seasonSync(request,env,json,uid){
   for(let i=0;i<writes.length;i+=30){
     // Ayarlar başka bir oturumda durdurulmuşsa bütün parça reddedilir.
     const guard={update:{name:doc.name,fields:{active:typed(true)}},updateMask:{fieldPaths:['active']},currentDocument:{updateTime:version}};
-    const commit=await api(':commit',{writes:[guard,...writes.slice(i,i+30)]});
+    const commit=await store.commit([guard,...writes.slice(i,i+30)]);
+    if(!commit)throw Error('Sezon kaydı bu sırada değişti.');
     version=commit.writeResults[0].updateTime;
   }
   return json({count:keep.size,changed:writes.length});

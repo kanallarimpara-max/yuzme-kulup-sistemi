@@ -12,7 +12,10 @@
 | Oturum ve roller | `src/lib/session.tsx`, `src/lib/types.ts` |
 | Menü ve sayfa yolları | `src/App.tsx` |
 | Sezon programı ve otomatik takvim eşitlemesi | `src/lib/seasonCycle.ts`, `src/pages/SeasonCycle.tsx`, `worker/seasonSync.js`, `scripts/sezon-esitle.mjs` |
-| Sporcu yük günlüğü, öğün planı, ısınma ve telafi | `src/pages/SeasonDaily.tsx`, `src/lib/seasonMeals.ts`, `src/pages/SeasonRaceGuide.tsx`, `src/pages/SeasonMakeup.tsx` |
+| Onaylı menü: hazırlama, onay, veliye verme | `worker/seasonMenu.js`, `worker/seasonData.js`, `src/pages/SeasonMenuReview.tsx`, `src/lib/worker.ts`, test: `worker/season-menu-testi.mjs` |
+| Menü yiyecekleri, alerjenler ve belge uyarıları | `src/lib/seasonMeals.ts`, `src/lib/nutrition.ts` (menü kuralı değişirse `MENU_RULES` artırılır) |
+| Beslenme kaydı, sporcu yükü, lisans ve evrak takibi | `src/pages/SeasonStaffAthlete.tsx` |
+| Sade veli sezon sayfası, motivasyon ve ısınma | `src/pages/SeasonParent.tsx`, `src/lib/seasonMotivation.ts`, `src/pages/SeasonRaceGuide.tsx` |
 | Antrenman açıklaması ve kaynak bağlantıları | `src/pages/WorkoutNote.tsx`, `sessionNote` (`src/lib/seasonCycle.ts`) |
 | Makalelerde anlam araması | `worker/seasonVectors.js`, `embedLibrary` (`worker/season.js`) |
 | Ekranlar | `src/pages/` |

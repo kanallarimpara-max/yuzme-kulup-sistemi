@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-2 Aralık'ta yeni Reels'in paylaşım, yorum ve takip sayılarını 23.58 ile karşılaştır, en fazla 1-2 içerik paylaş. Müşteri yanıtlarını kullanıcı onayına sun. Veli sayfası düzeltmeleri veli-sayfasi dalında bekliyor
+Bireysel sporcu ve antrenör satışını ve paket yetkilerini tamamla.
 
 ## Modüller
 
@@ -39,6 +39,7 @@
 
 ## Son kayıtlar
 
+- 2026-12-02: Veli sezon ekranı ve antrenör onaylı menüler güncel ana sürüme birleştirildi
 - 2026-12-01: 'Yarış sabahı veli grubu' Reels'i paylaşıldı ve profilde doğrulandı (DgaxGYdzxo-, 19 gönderi, 32 takipçi)
 - 2026-12-01: Instagram analizi yazıldı: 23.58 Reels'i 51 paylaşım ve 10 takiple açık ara en iyi sonuç, takipçi 31
 - 2026-12-01: Film serisinin 2. bölümü 'Aidat günü finali' Instagram'da paylaşıldı ve doğrulandı (Dgae_RUzxOD). 5 kulüp mesajsız takip edildi, yeni mesaj gönderilmedi
@@ -49,6 +50,7 @@
 - 2026-12-01: Instagram: 'Yüzme kulübü grubu, saat 23.58' uygulama tanıtım Reels'i paylaşıldı ve profilde doğrulandı (DgaT3QkztvK). Ekranlar kurgusal demo verisiyle çekildi
 - 2026-12-01: Instagram: üç yeni Reels (veli mizahı, Kim kazandı, son set) paylaşıldı ve profilde doğrulandı, biyografi yenilendi. Dört kulübün takip durumu docs/instagram-veri-plani.md içinde (telefon numarası yok)
 - 2026-12-01: Instagram: 'Dünya rekorunu gerçek sürede izle' Reels'i ve 'Altınla gümüş arası 0,06 saniye' gönderisi paylaşıldı, profilde doğrulandı. Yeni içerik yönü ve takvim docs/instagram-veri-plani.md içinde. Eski günlük görev açık, kullanıcı durdurmalı
+- 2026-12-01: YEREL DAL veli-sayfasi, YAYINDA DEĞİL. Veli sezon sayfası sadeleşti. Antrenman kaydedilince menü hazırlanıyor, antrenör gerekçeyi görüp onaylıyor, veli yalnız bugünün onaylı ve güncel menüsünü görüyor. Alerji ve diyetisyen planı rızayla antrenör veya yöneticide; hedef, yük, lisans ve evrak kulüpte; telafi kapalı. 151 birim, 50 Worker, 35 menü, 456 kural ve sezon eşitleme testi geçti. Antrenör, veli, yönetici ve sekreter 375 pikselde yerelde denendi; yapay zekâ yanıtı taklitti. Demo aracı yeni düzene geçti (448 kayıt, ikinci çalıştırma 0), canlıda çalıştırılmadı. Gerçek yapay zekâ, canlı hesaplar ve APK/exe denenmedi. Yayın ayrı onay ister; önce etkin telafi randevuları kontrol edilir. Eski APK/exe güncellenene kadar onaysız menü gösterir
 - 2026-12-01: Veli sayfası tasarımı onaylandı, 7 görevlik uygulama planı yazıldı (docs/superpowers/plans/2026-12-01-veli-sayfasi.md). Uygulama kodu değişmedi
 - 2026-12-01: Veli sayfası ve onaylı menü tasarımı yazıldı, kullanıcı onayı bekliyor (docs/superpowers/specs/2026-12-01-veli-sayfasi-design.md). Kod değişmedi. Demo aracı canlıda hiç veri yazmadan kapatıldı
 - 2026-12-01: Makale dizini canlıda yenilendi: 46613280470 numaralı iş başarılı, 31 lisansı doğrulanmış çalışma, günlükte 'Anlam vektörleri hazır.' satırı var. Set taslağı canlı hesapla denenmedi

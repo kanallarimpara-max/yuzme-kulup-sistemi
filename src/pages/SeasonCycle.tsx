@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useSession } from '../lib/session';
-import { syncSeasonPlan,workerEnabled } from '../lib/worker';
+import { menuDays,prepareAfterSave,syncSeasonPlan,workerEnabled } from '../lib/worker';
 import { db,useCollection,firebaseEnabled,type Row } from '../lib/store';
 import type {Lesson,Workout,Student,SwimResult} from '../lib/types';
 import { criticalPace,measuredTimes,priorVolume,seasonSessions,sessionNote,SYNC_DAYS,syncUntil,weeklyLoad,zonePaces,type RaceTarget } from '../lib/seasonCycle';
 import { formatSwimTime, parseSwimTime,toIso } from '../lib/rules';
 import { phaseNames,SOURCES } from '../lib/season';
-import { dateTr } from '../lib/format';
+import { dateTr,istanbulDate } from '../lib/format';
 import { RefLink,type Load } from './SeasonPlan';
 import { WorkoutNote } from './WorkoutNote';
 
@@ -44,7 +44,10 @@ export function CyclePlanner({lesson,targets,date,child}:{lesson:Lesson;targets:
         // Ayar kaydedildi; eşitleme şimdi yapılamazsa zamanlanmış görev tamamlar.
         const result=await syncSeasonPlan(lesson.id).catch(()=>null);
         if(!result){setMessage(LATER);return;}
-        setMessage('Program etkinleştirildi. Önümüzdeki '+SYNC_DAYS+' gün için '+result.count+' ders hazır, sonraki dersler sırası gelince eklenir.');return;
+        const ready='Program etkinleştirildi. Önümüzdeki '+SYNC_DAYS+' gün için '+result.count+' ders hazır, sonraki dersler sırası gelince eklenir. ';
+        setMessage(ready);
+        const today=istanbulDate();
+        setMessage(ready+await prepareAfterSave(lesson.id,menuDays(today,today)));return;
       }
       for(let i=0;i<planned.length;i+=20)await db.batch(planned.slice(i,i+20).flatMap(s=>[{name:'workouts',id:idFor(s.date),data:{
         clubId:lesson.clubId,coachId:user.id,lessonId:lesson.id,date:s.date,sets:s.sets,title:phaseNames[s.phase]+' · '+s.target.title,

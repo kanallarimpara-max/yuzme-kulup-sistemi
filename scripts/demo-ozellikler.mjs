@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { initializeApp } from 'firebase/app';
 import { connectAuthEmulator, getAuth, signInWithEmailAndPassword } from 'firebase/auth';
-import { collection, connectFirestoreEmulator, doc, getDoc, getDocs, getFirestore, query, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
+import { collection, connectFirestoreEmulator, doc, getDoc, getDocs, getFirestore, query, setDoc, updateDoc, where } from 'firebase/firestore';
 
 const EMULATOR = process.argv.includes('--emulator');
 const CLUB = 'kulvar360-demo';
@@ -134,16 +134,22 @@ async function main() {
   // ---- Beceri karnesi, yorum, aile bilgileri, hedef, günlük ve dönem yanıtı ----
   const SKILLS = ['yuz-sokma', 'nefes-verme', 'yuzustu-suzulme', 'sirtustu-durma', 'kenardan-atlama', 'bacak-vurusu', 'yan-nefes', '25m-kesintisiz', '25m-sirt', '25m-kurbaga', '25m-kelebek', 'takla-donus', 'start-dalis', '100m-karisik', '400m-kesintisiz'];
   const NOTES = ['Dönüşten sonra duvardan daha güçlü itiyor.', 'Nefes ritmi daha düzenli, serbestte ilerleme var.', 'Derslere düzenli katılıyor, teknik çalışmaya dikkat ediyor.', 'Çıkışta tepki hızına çalışmaya devam edeceğiz.'];
+  // Dört ayrı beslenme durumu aynı derste görülsün diye takımın ilk dört sporcusuna dağıtılır.
+  const [milk, gluten, plant, unasked] = roster(takim).map((s) => s.id);
   await all(students.map((s, i) => [s, i]), async ([s, i]) => {
     const c = byUid[s.coachId]; const p = byUid[s.parentId];
     const done = { 'demo-l1': 6, 'demo-l2': 10, 'demo-l3': 13 }[s.lessonId];
     await ensure(c, `skillCards/${s.id}`, { ...own(s), coachId: c.uid, updatedAt: Date.now(), updatedBy: c.uid,
       marks: Object.fromEntries(SKILLS.slice(0, done + 2).map((k, n) => [k, n < done ? 'bagimsiz' : n === done ? 'destekle' : 'calisiyor'])) });
     await ensure(c, `comments/demo2-y-${s.id}`, { ...own(s), coachId: c.uid, text: NOTES[i % NOTES.length], date: day(-1) });
-    await ensure(p, `seasonFamily/${s.id}`, { kit: ['Mayo', 'Bone', 'Gözlük', 'Havlu'], school: i % 2 ? '15:30' : '16:15', license: i % 3 ? day(160) : day(12), paper: i % 4 ? day(90) : day(-2), createdAt: Date.now() });
-    await ensure(p, `seasonFamily/${s.id}/settings/meals`, { plant: i % 5 === 4, special: '' });
-    await ensure(p, `seasonFamily/${s.id}/goals/serbest_50_25m`, { time: (31 * 0.94 * base(s)).toFixed(2) });
-    for (const ago of [1, 3, 5]) await ensure(p, `seasonFamily/${s.id}/diary/${day(-ago)}`, { date: day(-ago), minutes: s.lessonId === takim.id ? 80 : 50, effort: s.lessonId === minik.id ? 3 : 5, recovery: ago === 3 && i % 3 === 0 ? 'yorgun' : 'iyi' });
+    // Veli yalnız çanta ve okul saatlerini yazar. Kulübün tarihleri, kayıt bu çalıştırmada açıldıysa eklenir.
+    if (await created(p, `seasonFamily/${s.id}`, { kit: ['Mayo', 'Bone', 'Gözlük', 'Havlu'], schoolStart: '08:30', school: i % 2 ? '15:30' : '16:15', createdAt: Date.now() })) {
+      await updateDoc(doc(A.db, 'seasonFamily', s.id), { license: i % 3 ? day(160) : day(12), paper: i % 4 ? day(90) : day(-2) });
+    }
+    // Kurgusal beslenme kayıtları: süt, gluten, bitkisel beslenme ve henüz sorulmamış çocuk. Menüyü antrenör uygulamada hazırlayıp onaylar.
+    if (s.id !== unasked) await ensure(A, `athleteNutrition/${s.id}`, { clubId: CLUB, allergens: s.id === milk ? ['sut'] : s.id === gluten ? ['gluten'] : [], plant: s.id === plant, general: '', heavy: '', taper: '', preRace: '', afterRace: '', checkedAt: today, consentAt: today });
+    await ensure(c, `seasonFamily/${s.id}/goals/serbest_50_25m`, { time: (31 * 0.94 * base(s)).toFixed(2) });
+    for (const ago of [1, 3, 5]) await ensure(c, `seasonFamily/${s.id}/diary/${day(-ago)}`, { date: day(-ago), minutes: s.lessonId === takim.id ? 80 : 50, effort: s.lessonId === minik.id ? 3 : 5, recovery: ago === 3 && i % 3 === 0 ? 'yorgun' : 'iyi' });
     if (i % 3 !== 2) await ensure(p, `renewals/${s.id}`, { ...own(s), lessonId: s.lessonId, status: i % 5 === 4 ? 'ayrilacak' : 'devam', updatedAt: Date.now(), updatedBy: p.uid });
   });
   console.log('Karne, yorum ve aile bilgileri tamam.');
@@ -190,20 +196,6 @@ async function main() {
   }
   console.log('Yarış ve sezon planı tamam.');
 
-  // ---- Telafi: bir bekleyen talep, bir onaylı randevu ----
-  const sunday = Array.from({ length: 7 }, (_, i) => day(i + 1)).find((d) => weekday(d) === 0);
-  for (const [i, s] of racers.slice(0, 2).entries()) {
-    const path = `seasonFamily/${s.id}/makeups`; const p = byUid[s.parentId];
-    if (!(await getDocs(collection(p.db, path))).empty) { kept += 1; continue; }
-    const time = `${11 + i}:00`;
-    await ensure(p, `${path}/${sunday}`, { date: sunday, time, clubId: CLUB, coachId: s.coachId, status: 'talep' });
-    if (!i) continue;
-    const b = writeBatch(C1.db);
-    b.update(doc(C1.db, path, sunday), { status: 'onay' });
-    b.set(doc(C1.db, 'seasonMakeupSlots', `${C1.uid}_${sunday}_${time}`), { clubId: CLUB, coachId: C1.uid, studentId: s.id, date: sunday, time, active: true });
-    await b.commit();
-  }
-
   // ---- Ön kayıt, ödeme geçmişi, gider, maaş ve duyurular ----
   for (const [key, firstName, lastName, gender] of [['veli6', 'Can', 'Polat', 'E'], ['veli7', 'Duru', 'Aydın', 'K']]) {
     await ensure(acc[key], `prereg/demo2-on-${key}`, { clubId: CLUB, modelId: 'demo-m1', branchId: 'demo-b1', firstName, lastName, birthYear: 2018, gender, studentPhone: '', parentName: acc[key].name, parentEmail: `${key}@kulvar360.test`, parentPhone: '0500 000 00 00', address: 'Demo adresi', paymentMethod: 'Nakit', parentId: acc[key].uid, status: 'yeni', createdAt: Date.now() }, S);
@@ -223,7 +215,7 @@ async function main() {
   await notice(C2, 'ders', { kind: 'ders', title: 'Ekipman hatırlatması', body: 'Yarınki ders için palet ve bone getirelim.', recipientIds: [...new Set(roster(gelisim).map((s) => s.parentId))] });
   if (racers.length) await notice(C1, 'yaris', { kind: 'yaris', title: cup.title, body: 'Start programı hazır. Katılım yanıtınızı verin.', date: cup.startDate, raceDayId: dayId, recipientIds: [...new Set(racers.map((s) => s.parentId))] });
   if (payer) await notice(S, 'odeme', { kind: 'odeme', title: 'Taksit hatırlatması', body: 'Yaklaşan bir taksitiniz var.', recipientIds: [payer.parentId] });
-  console.log('Telafi, ön kayıt, finans ve duyurular tamam.');
+  console.log('Ön kayıt, finans ve duyurular tamam.');
 
   // ---- Kişi istekleri, özel mesaj, antrenör grubu, sosyal akış ve kronometre ----
   const connect = async (from, to, accept) => {
