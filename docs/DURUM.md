@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Yeni gönderilere gelen yorum ve DENEME mesajlarını kontrol et, yanıtları kullanıcı onayına sun. Kayseri ve Heybeliada mesajları onay bekliyor. Veli sayfası düzeltmeleri veli-sayfasi dalında bekliyor
+Yorumları, DENEME mesajlarını ve film izlenmesini kontrol et, yanıtları kullanıcı onayına sun. TikTok/YouTube ve ücretli reklam kullanıcı kararını bekliyor. Veli sayfası düzeltmeleri veli-sayfasi dalında bekliyor
 
 ## Modüller
 
@@ -39,6 +39,7 @@ Yeni gönderilere gelen yorum ve DENEME mesajlarını kontrol et, yanıtları ku
 
 ## Son kayıtlar
 
+- 2026-12-01: Instagram: 'Yüzme tarihinin en garip finali' karakterli tanıtım filmi paylaşıldı ve profilde doğrulandı (DgaabsrzUi-, 17 gönderi, 30 takipçi). İlk izlenmeler ve profil notu docs/instagram-veri-plani.md içinde
 - 2026-12-01: Instagram: 'Kulübün bu listede mi?' kaydırmalı gönderisi paylaşıldı ve profilde doğrulandı (DgaWEYVjfiC, 20 gönderi, 24 takipçi). 245 satırlık liste TYF duyurusundan; kulüplere mesaj gönderilmedi
 - 2026-12-01: Instagram: 'Yüzme kulübü grubu, saat 23.58' uygulama tanıtım Reels'i paylaşıldı ve profilde doğrulandı (DgaT3QkztvK). Ekranlar kurgusal demo verisiyle çekildi
 - 2026-12-01: Instagram: üç yeni Reels (veli mizahı, Kim kazandı, son set) paylaşıldı ve profilde doğrulandı, biyografi yenilendi. Dört kulübün takip durumu docs/instagram-veri-plani.md içinde (telefon numarası yok)

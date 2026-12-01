@@ -27,6 +27,7 @@ Bu yetki kişilere mesaj, başka hesaplara yorum, toplu takip, para harcama ve h
 | 1.12.2026 | Reels: Antrenör "son set" deyince (mizah) | https://www.instagram.com/kulvar.360/reel/DgaRE2FTYCn/ | `camia-reels.mjs son-set` |
 | 1.12.2026 | Reels: Yüzme kulübü grubu, saat 23.58 (uygulama tanıtımı, mizah) | https://www.instagram.com/kulvar.360/reel/DgaT3QkztvK/ | `grup-ekran.mjs`, `camia-reels.mjs grup` |
 | 1.12.2026 | Kaydırmalı, 8 görsel: Kulübün bu listede mi? | https://www.instagram.com/kulvar.360/p/DgaWEYVjfiC/ | `kulup-listesi.mjs`, `kulup-listesi.json` |
+| 1.12.2026 | Reels: Yüzme tarihinin en garip finali, 50 m kulüp yönetimi (karakterli tanıtım filmi) | https://www.instagram.com/kulvar.360/reel/DgaabsrzUi-/ | `final-ekran.mjs`, `final-yaris.mjs` |
 
 Biyografi 1.12.2026'da değişti: "Yüzmenin verisi, yarışları ve havuz halleri / Yüzücü, veli ve antrenörler için / Kulüplere yönetim sistemi: 2 hafta ücretsiz dene".
 
@@ -35,6 +36,16 @@ Kapak notu: Instagram web'de ilk kare kapak oluyor, başka kare seçilemedi. Yen
 Tanıtım Reels'indeki ekranlar yayındaki sürümün koduyla, yerel demo kulübünün kurgusal verileriyle çekildi. Yayınlanmamış veli sayfası gösterilmedi.
 
 Doğrulama: 24,95 rekoru World Aquatics dünya rekorları listesinde (25 m, erkekler) 1.12.2026'da günceldi. Salise verisi TYF'nin 1005890 numaralı yarışındaki 54 bireysel yarıştan hesaplandı; altın derecelerinin 54'ü de önceki listeyle aynıydı.
+
+## İlk sonuçlar (1.12.2026, saat 19.30)
+
+Hesap: 30 takipçi (gün başında 21). Reels sekmesindeki izlenmeler: Kim kazandı 206, Dünya rekoru 128, Son set 121, 23.58 102, Yarış velisi 94. Paylaşım saatleri farklı olduğu için sayılar doğrudan karşılaştırılmaz.
+
+Profildeki gönderi sayısı 20'den 16'ya düştü, yeni filmle 17 oldu. Dünya rekoru, Yarış velisi, Kim kazandı ve Son set ana bölümden çıkmış. Bağlantıları açılıyor ve Reels sekmesinde duruyorlar. Nedeni bilinmiyor, Claude kaldırmadı. Bakılan sayfalarda uyarı görülmedi; hesap durumu sayfası web'de açılmadı.
+
+## Diğer platformlar ve reklam
+
+TikTok, YouTube ve Facebook hesaplarının açıldığına dair kayıt yok. Hesap açma, sözleşme kabulü ve ücretli reklam için kullanıcının ayrıca onayı gerekir. Ödeme bilgisini kullanıcı girer. Dikey filmler TikTok ve YouTube Shorts için de uygundur.
 
 ## Kulüplere ulaşma
 
@@ -58,6 +69,7 @@ Yarış saatleri World Aquatics programından, Türkiye saatiyle alındı. Payla
 
 ## Bekleyenler
 
+- 1.12.2026 19.07 çalıştırması yeni içerik yönüyle çelişkiyi fark etti ve paylaşım yapmadan durakladı. 19.30'da hâlâ çalışıyor görünüyordu.
 - Eski günlük görev `kulvar360-instagram-gunluk` hâlâ açık (her gün yaklaşık 19.07, eski tanıtım paketi). Durdurma denemesine güvenlik denetimi izin vermedi; kullanıcı kendisi durdurmalı. Görevin ayarı ve izlediği paket değiştirilmedi.
 ## Müşteri adayları (1.12.2026, yalnız Instagram yazışmaları okundu)
 
