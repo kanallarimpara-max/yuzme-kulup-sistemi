@@ -1,6 +1,7 @@
 // "Yüzme tarihinin en garip finali: 50 m kulüp yönetimi" tanıtım filmi (kurgu, dikey Reels, 24,4 saniye).
 // Önce: final-ekran.mjs ve grup-ekran.mjs (uygulama ekranları, kurgusal demo verisi)
-// Kullanım: node scripts/tanitim/final-yaris.mjs [saniye...]   (saniye verilirse yalnız o kareleri çıkarır)
+// Bölümler: yonetim (1, varsayılan) ve aidat (2: "Aidat günü finali, 100 m çok karışık")
+// Kullanım: node scripts/tanitim/final-yaris.mjs [bölüm] [saniye...]   (saniye verilirse yalnız o kareleri çıkarır)
 import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { spawn, execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
@@ -10,32 +11,56 @@ import { compose } from './muzik.mjs';
 
 const OUT = resolve('tanitim-videolari', 'sosyal-medya', 'yukleme');
 mkdirSync(OUT, { recursive: true });
-const FILE = resolve(OUT, 'final-yaris.mp4');
+const args = process.argv.slice(2);
+const EP = /^[a-z]/.test(args[0] ?? '') ? args.shift() : 'yonetim';
+if (!['yonetim', 'aidat'].includes(EP)) throw new Error('Bölüm seç: yonetim, aidat');
+const FILE = resolve(OUT, EP === 'yonetim' ? 'final-yaris.mp4' : `final-${EP}.mp4`);
 const W = 1080; const H = 1920; const FPS = 30; const BAR = 1.875; const BARS = 13; const SECONDS = BAR * BARS;
 const font = (family, file, weight) => `@font-face{font-family:"${family}";font-weight:${weight};src:url(data:font/woff2;base64,${readFileSync(resolve('src/assets/fonts', file)).toString('base64')}) format("woff2")}`;
 const FONTS = [400, 500, 600].flatMap((w) => [font('Plex', `plex-sans-latin-ext-${w}.woff2`, w), font('Plex', `plex-sans-latin-${w}.woff2`, w)]).join('');
 const png = (...p) => `data:image/png;base64,${readFileSync(resolve('tanitim-videolari', 'kaynak', ...p)).toString('base64')}`;
 
 // [başlık, görsel, kaynak genişliği, üstten kesilen, görünen yükseklik] (kaynak pikseli)
-const SCREENS = [
-  ['Yoklama tamam.', png('final', 'yoklama.png'), 880, 205, 1045],
-  ['Tahsilat belli.', png('final', 'finans.png'), 880, 140, 425],
-  ['Gelişim ortada.', png('final', 'performans.png'), 880, 1300, 950],
-  ['Seri ve kulvar hazır.', png('grup', 'kulvar.png'), 815, 0, 640, 34],
-];
+const EPISODE = {
+  yonetim: {
+    title: 'Yüzme tarihinin en garip finali', sub: '50 m kulüp yönetimi', subSize: 58, race: '50 m kulüp yönetimi',
+    screens: () => [
+      ['Yoklama tamam.', png('final', 'yoklama.png'), 880, 205, 1045],
+      ['Tahsilat belli.', png('final', 'finans.png'), 880, 140, 425],
+      ['Gelişim ortada.', png('final', 'performans.png'), 880, 1300, 950],
+      ['Seri ve kulvar hazır.', png('grup', 'kulvar.png'), 815, 0, 640, 34],
+    ],
+    caps: ['Ve yarış başladı!', 'Defter ıslandı!', 'Tablo dondu!', 'Mesaj grubu yanlış kulvarda!', 'Hafıza geri döndü. Bir şey unutmuş.', 'Kulvar360 duvara gidiyor!'],
+    board: ['ıslandı', 'dondu', 'kulvarını şaşırdı', 'unuttu'],
+    end: 'Senin kulübün hangi kulvarda?', cta: '1, 2, 3, 4 ya da 5: yorumlara yaz', seed: 360, transpose: 1, colors: [],
+  },
+  aidat: {
+    title: 'Aidat günü<br>finali', sub: 'Bölüm 2: 100 m çok karışık', subSize: 52, race: '100 m çok karışık',
+    screens: () => [
+      ['Kalan aidat belli.', png('grup', 'aidat.png'), 815, 0, 560, 34],
+      ['Tahsilat tek ekranda.', png('final', 'finans.png'), 880, 140, 425],
+      ['Ay ay önünde.', png('final', 'finans.png'), 880, 1060, 820],
+    ],
+    caps: ['Herkes aidatı arıyor!', 'Defter sayfaları kaybetti!', 'Tablo #HATA! verdi.', '“Dekontu kim attı?”', '“Sen ödemiş miydin?”', 'Kulvar360 takibi bırakmıyor!'],
+    board: ['sayfayı kaybetti', '#HATA! verdi', 'dekont arıyor', 'ödemiş miydin?'],
+    end: 'Sizde aidatı kim takip ediyor?', cta: 'Kulübün için bize DENEME yaz', seed: 512, transpose: -2,
+    colors: [['#ffd84d', '#7df0c0'], ['#f1e6cf', '#ffd5c2'], ['#0b8fb8', '#5b3fd6'], ['#12aeda', '#22b8c9']],
+  },
+}[EP];
+const SCREENS = EPISODE.screens();
 const EV = [1.5, 2.5, 3.5, 4.5].map((b) => b * BAR); // defter, tablo, grup, hafıza
 const T = { start: BAR, sprint: 5.5 * BAR, touch: 6 * BAR, board: 6.2 * BAR, app: 8 * BAR, end: 11 * BAR };
 const CAPS = [
-  [T.start + 0.1, EV[0], '', 'Ve yarış başladı!'],
-  [EV[0], EV[1], '1. kulvar', 'Defter ıslandı!'],
-  [EV[1], EV[2], '2. kulvar', 'Tablo dondu!'],
-  [EV[2], EV[3], '4. kulvar', 'Mesaj grubu yanlış kulvarda!'],
-  [EV[3], T.sprint, '5. kulvar', 'Hafıza geri döndü. Bir şey unutmuş.'],
-  [T.sprint, T.touch, '3. kulvar', 'Kulvar360 duvara gidiyor!'],
+  [T.start + 0.1, EV[0], '', EPISODE.caps[0]],
+  [EV[0], EV[1], '1. kulvar', EPISODE.caps[1]],
+  [EV[1], EV[2], '2. kulvar', EPISODE.caps[2]],
+  [EV[2], EV[3], '4. kulvar', EPISODE.caps[3]],
+  [EV[3], T.sprint, '5. kulvar', EPISODE.caps[4]],
+  [T.sprint, T.touch, '3. kulvar', EPISODE.caps[5]],
 ];
-const BOARD = [['Defter', 'ıslandı'], ['Hesap tablosu', 'dondu'], ['Mesaj grubu', 'kulvarını şaşırdı'], ['Hocanın hafızası', 'unuttu']];
+const BOARD = ['Defter', 'Hesap tablosu', 'Mesaj grubu', 'Hocanın hafızası'].map((n, i) => [n, EPISODE.board[i]]);
 
-const html = `<!doctype html><html lang="tr"><meta charset="utf-8"><style>${FONTS}
+let html = `<!doctype html><html lang="tr"><meta charset="utf-8"><style>${FONTS}
 *{margin:0;box-sizing:border-box}html,body{width:${W}px;height:${H}px;overflow:hidden}
 body{font-family:"Plex",system-ui,sans-serif;color:#fff;background:#0aa3cf;position:relative;-webkit-font-smoothing:antialiased}
 canvas,.full{position:absolute;inset:0}.full{opacity:0}
@@ -58,10 +83,10 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.02}
 .pick div{font-size:54px;font-weight:600;display:flex;gap:26px}.pick i{font-style:normal;color:#ffd84d;width:40px}
 </style><body><canvas id="c" width="${W}" height="${H}"></canvas>
 <div class="brand" id="brand">${logoSvg(52)}Kulvar360</div>
-<div class="abs" id="title"><h1 style="font-size:122px">Yüzme tarihinin en garip finali</h1><p style="display:inline-block;background:#ffd84d;color:#071a26;border-radius:18px;padding:12px 28px 16px;font-size:58px;font-weight:600;margin-top:34px">50 m kulüp yönetimi</p></div>
+<div class="abs" id="title"><h1 style="font-size:122px">${EPISODE.title}</h1><p style="display:inline-block;background:#ffd84d;color:#071a26;border-radius:18px;padding:12px 28px 16px;font-size:${EPISODE.subSize}px;font-weight:600;margin-top:34px">${EPISODE.sub}</p></div>
 ${CAPS.map(([, , lane, text], i) => `<div class="cap" id="cap${i}">${lane ? `<small>${lane}</small>` : ''}<b>${text}</b></div>`).join('')}
 <div class="full" id="board"><div class="brand">${logoSvg(52)}Kulvar360</div><div class="abs" style="left:84px;width:846px;top:290px">
-  <p style="font-size:46px;color:#9fc0cf">50 m kulüp yönetimi</p><h1 style="font-size:120px;margin-top:6px">Sonuçlar</h1>
+  <p style="font-size:46px;color:#9fc0cf">${EPISODE.race}</p><h1 style="font-size:120px;margin-top:6px">Sonuçlar</h1>
   <div class="win" id="win"><b style="font-size:130px;line-height:1">1</b>${logoSvg(104)}<b style="font-size:84px;letter-spacing:-.03em">Kulvar360</b></div>
   ${BOARD.map(([n, r], i) => `<div class="row" id="r${i}">${n}<span>${r}</span></div>`).join('')}</div></div>
 ${SCREENS.map(([h, src, w, y, vis, pad = 0], i) => { const k = (826 - pad * 2) / w; return `<div class="full app" id="s${i}"><div class="brand">${logoSvg(52)}Kulvar360</div>
@@ -69,13 +94,13 @@ ${SCREENS.map(([h, src, w, y, vis, pad = 0], i) => { const k = (826 - pad * 2) /
   <div class="shot" id="sh${i}" style="${pad ? `padding:${pad}px;background:#fff` : ''}"><div style="height:${Math.round(vis * k)}px;overflow:hidden"><img src="${src}" style="margin-top:${-Math.round(y * k)}px"></div></div>
   <p class="abs" style="left:84px;top:1506px;font-size:30px">Örnek veriler</p></div>`; }).join('')}
 <div class="full" id="end"><div class="brand">${logoSvg(52)}Kulvar360</div><div class="abs" style="left:84px;width:846px;top:270px">
-  <h1 style="font-size:134px">Senin kulübün hangi kulvarda?</h1>
+  <h1 style="font-size:134px">${EPISODE.end}</h1>
   <div class="pick" id="pick"><div><i>1</i>Defter</div><div><i>2</i>Tablo</div><div><i>3</i>Kulvar360</div><div><i>4</i>Mesaj grubu</div><div><i>5</i>Hocanın hafızası</div></div>
-  <div id="cta" style="margin-top:52px;background:#ffd84d;color:#071a26;border-radius:26px;padding:28px 38px 34px"><b style="font-size:56px;font-weight:600">2 hafta ücretsiz dene</b><p style="font-size:42px;margin-top:4px">1, 2, 3, 4 ya da 5: yorumlara yaz</p></div></div></div>
+  <div id="cta" style="margin-top:52px;background:#ffd84d;color:#071a26;border-radius:26px;padding:28px 38px 34px"><b style="font-size:56px;font-weight:600">2 hafta ücretsiz dene</b><p style="font-size:42px;margin-top:4px">${EPISODE.cta}</p></div></div></div>
 <div class="full" id="flash"></div>
 <img id="logo" style="display:none" src="data:image/svg+xml;base64,${Buffer.from(logoSvg(240).replace('<svg ', logoSvg(240).includes('xmlns=') ? '<svg ' : '<svg xmlns="http://www.w3.org/2000/svg" ')).toString('base64')}">
 <script>
-const EV=${JSON.stringify(EV)},T=${JSON.stringify(T)},CAPS=${JSON.stringify(CAPS.map((c) => c.slice(0, 2)))},SN=${SCREENS.length},BAR=${BAR};
+const EP=${JSON.stringify(EP)},EV=${JSON.stringify(EV)},T=${JSON.stringify(T)},CAPS=${JSON.stringify(CAPS.map((c) => c.slice(0, 2)))},SN=${SCREENS.length},BAR=${BAR};
 const $=(id)=>document.getElementById(id),clamp=(x)=>Math.max(0,Math.min(1,x)),ease=(x)=>1-Math.pow(1-clamp(x),3),io=(x)=>{x=clamp(x);return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k;
 const c=$('c'),g=c.getContext('2d');const W=${W},H=${H},X0=40,LW=180,START_Y=1150,FOCUS=1.45;
 const laneX=(i)=>X0+LW*(i+.5);
@@ -110,12 +135,19 @@ function pool(t){
 
 const normalY=(i,t)=>START_Y-ease((t-T.start)/.6)*[95,120,135,110,85][i]+Math.sin(t*2.4+i*1.9)*(t>T.start?16:0);
 function state(i,t){
-  const o={x:laneX(i),y:normalY(i,t),rot:0,sc:1,a:1,swim:t>T.start,frozen:0,badge:0,q:0,wet:0};
+  const o={x:laneX(i),y:normalY(i,t),rot:0,sc:1,a:1,swim:t>T.start,frozen:0,badge:0,q:0,wet:0,pages:0,err:0,slips:0};
   const ei=i<2?i:i-1;const e=EV[ei];
   if(i===2){const k=io((t-T.sprint)/(T.touch-T.sprint));o.y=mix(o.y,720+82,k);if(t>=T.touch)o.swim=false;return o}
   if(t<e){if(i===4){const b=t-EV[2];if(b>.75&&b<2)o.x+=Math.sin(clamp((b-.75)/1.1)*Math.PI)*22}return o}
   const d=t-e,y0=normalY(i,e);const after=Math.max(0,t-(e+FOCUS));const drop=after?scroll(t)-scroll(e+FOCUS):0;
   o.y=y0+drop;
+  if(EP==='aidat'){
+    if(i===0){o.pages=d;o.swim=d<.2;o.rot=Math.sin(d*11)*.22*Math.max(0,1-d/1.6)}
+    if(i===1){o.err=ease((d-.35)/.25);o.swim=d<.1;o.rot=io(d/1.15)*Math.PI*4}
+    if(i===3){o.slips=d;o.badge=Math.round(1+246*Math.pow(clamp(d/1.25),2));o.rot=Math.sin(d*8)*.18}
+    if(i===4){const k=ease(d/.3);o.q=ease((d-.1)/.25)*(after?0:1);o.x+=Math.sin(d*5)*42*k;o.y-=(1-Math.cos(d*5))*34*k;o.rot=d*5*k}
+    return o;
+  }
   if(i===0){const k=io((d-.25)/1.15);o.wet=clamp(d/.3);o.swim=d<.3;o.rot=Math.sin(d*9)*.16*(1-k)+k*.5;o.sc=1-k*.5;o.a=1-io((d-.95)/.5)}
   if(i===1){o.frozen=ease((d-.15)/.2);o.swim=d<.15;o.x+=d<.6?Math.sin(d*70)*6*(1-d/.6):0}
   if(i===3){const k=io(d/1.1);o.x+=k*135+(after?after*520:0);o.rot=.75*k;o.badge=Math.round(1+246*Math.pow(clamp(d/1.25),2));o.y=y0+drop*.35}
@@ -143,6 +175,11 @@ function swimmer(i,t){
   if(i===4){for(const[x,y,r]of[[-30,-26,32],[28,-28,32],[-38,14,30],[38,12,30],[-12,34,30],[18,34,28],[0,0,40]]){circle(x,y,r+4,'#071a26')}for(const[x,y,r]of[[-30,-26,32],[28,-28,32],[-38,14,30],[38,12,30],[-12,34,30],[18,34,28],[0,0,40]])circle(x,y,r,'#f7a8c4');g.strokeStyle='#c9688d';g.lineWidth=5;g.beginPath();g.moveTo(0,-52);g.bezierCurveTo(-14,-36,14,-30,0,-40);g.moveTo(-46,22);g.bezierCurveTo(-28,10,-30,40,-10,36);g.moveTo(46,20);g.bezierCurveTo(26,10,32,42,12,38);g.stroke();eyes(-8,21,16,t,false)}
   if(o.frozen){g.globalAlpha=.78*o.frozen;g.fillStyle='#c9f4ff';rr(-84,-92,168,184,26);g.fill();g.globalAlpha=o.frozen;g.lineWidth=7;g.strokeStyle='#fff';g.stroke();g.beginPath();g.moveTo(-60,-40);g.lineTo(-60,-68);g.lineTo(-30,-68);g.stroke();eyes(-14,21,16,t,false);g.lineWidth=10;g.strokeStyle='#071a26';g.beginPath();g.arc(0,38,20,t*7,t*7+4.4);g.stroke()}
   g.restore();
+  // Uçan defter sayfaları
+  if(o.pages)for(let n=0;n<11;n++){const k=clamp((o.pages-n*.05)/1.5);if(k<=0||k>=1)continue;const a=-Math.PI*(.08+.84*hash(n+2));g.save();g.translate(o.x+Math.cos(a)*k*(120+hash(n)*110),o.y+Math.sin(a)*k*(110+hash(n+5)*120)+k*k*130);g.rotate(k*(hash(n+8)-.5)*12);g.globalAlpha=Math.min(1,(1-k)*4);g.fillStyle='#fff8e6';g.strokeStyle='#071a26';g.lineWidth=3;rr(-21,-27,42,54,5);g.fill();g.stroke();g.strokeStyle='#7fa3c4';for(let y=-13;y<20;y+=11){g.beginPath();g.moveTo(-13,y);g.lineTo(13,y);g.stroke()}g.restore()}
+  if(o.err){g.globalAlpha=o.err;g.fillStyle='#e0263a';rr(o.x-92,o.y-158,184,62,16);g.fill();g.fillStyle='#fff';g.font='600 44px Plex';g.textAlign='center';g.fillText('#HATA!',o.x,o.y-112);g.globalAlpha=1}
+  // Dekont arayan mesaj grubu
+  if(o.slips)for(let n=0;n<7;n++){const k=ease((o.slips-.1-n*.1)/.25);if(k<=0)continue;const a=Math.PI*(.05+.15*n)+Math.sin(o.slips*3+n)*.06;g.save();g.translate(o.x+Math.cos(a)*138,o.y+30+Math.sin(a)*118);g.rotate((hash(n)-.5)*.7);g.scale(k,k);g.fillStyle='#fff';g.strokeStyle='#071a26';g.lineWidth=3;rr(-37,-25,74,50,6);g.fill();g.stroke();g.fillStyle='#071a26';g.font='600 16px Plex';g.textAlign='center';g.fillText('DEKONT',0,-5);g.font='600 22px Plex';g.fillText('?',0,18);g.restore()}
   if(o.badge){g.fillStyle='#e0263a';rr(o.x+14,o.y-116,118,62,31);g.fill();g.fillStyle='#fff';g.font='600 46px Plex';g.textAlign='center';g.fillText(o.badge,o.x+73,o.y-69)}
   if(o.q){g.globalAlpha=o.q;g.fillStyle='#ffd84d';g.textAlign='center';g.font='600 130px Plex';g.lineWidth=14;g.strokeStyle='#071a26';g.strokeText('?',o.x,o.y-84);g.fillText('?',o.x,o.y-84);g.globalAlpha=1}
 }
@@ -176,8 +213,9 @@ window.render=(t)=>{
   const q=ease((t-T.end-1.3)/.3);$('cta').style.opacity=q;$('cta').style.transform='translateY('+(1-q)*50+'px)';
 };
 </script></body></html>`;
+for (const [from, to] of EPISODE.colors) html = html.replaceAll(from, to);
 
-const times = process.argv.slice(2).map(Number);
+const times = args.map(Number);
 const browser = await chromium.launch({ channel: 'msedge', headless: true });
 const tab = await browser.newPage({ viewport: { width: W, height: H } });
 let pageError = null;
@@ -187,7 +225,7 @@ await tab.evaluate(() => Promise.all([...[...document.fonts].map((f) => f.load()
 const draw = async (t) => { await tab.evaluate((x) => window.render(x), t); if (pageError) throw pageError; };
 
 if (times.length) {
-  for (const t of times) { await draw(t); await tab.screenshot({ path: resolve(OUT, `kare-final-${t}.png`) }); }
+  for (const t of times) { await draw(t); await tab.screenshot({ path: resolve(OUT, `kare-final-${EP}-${t}.png`) }); }
   await browser.close();
   process.exit(0);
 }
@@ -205,7 +243,7 @@ await browser.close();
 
 // Müzik, start sesi, her olayda su sesi ve varışta vuruş. Hepsi burada üretilir, hazır ses kullanılmaz.
 const music = `${FILE}.wav`;
-compose(music, { bpm: 128, energies: [0, 2, 1, 1, 1, 3, 3, 2, 3, 3, 3, 2, 2], seed: 360, transpose: 1, tail: 1.5 });
+compose(music, { bpm: 128, energies: [0, 2, 1, 1, 1, 3, 3, 2, 3, 3, 3, 2, 2], seed: EPISODE.seed, transpose: EPISODE.transpose, tail: 1.5 });
 const ms = (t) => Math.round(t * 1000);
 const fx = [
   [`sine=f=880:d=0.42:r=44100,afade=t=out:st=0.34:d=0.08,volume=0.55`, T.start],

@@ -28,6 +28,7 @@ Bu yetki kişilere mesaj, başka hesaplara yorum, toplu takip, para harcama ve h
 | 1.12.2026 | Reels: Yüzme kulübü grubu, saat 23.58 (uygulama tanıtımı, mizah) | https://www.instagram.com/kulvar.360/reel/DgaT3QkztvK/ | `grup-ekran.mjs`, `camia-reels.mjs grup` |
 | 1.12.2026 | Kaydırmalı, 8 görsel: Kulübün bu listede mi? | https://www.instagram.com/kulvar.360/p/DgaWEYVjfiC/ | `kulup-listesi.mjs`, `kulup-listesi.json` |
 | 1.12.2026 | Reels: Yüzme tarihinin en garip finali, 50 m kulüp yönetimi (karakterli tanıtım filmi) | https://www.instagram.com/kulvar.360/reel/DgaabsrzUi-/ | `final-ekran.mjs`, `final-yaris.mjs` |
+| 1.12.2026 | Reels: Aidat günü finali, 100 m çok karışık (film serisi, 2. bölüm) | https://www.instagram.com/kulvar.360/reel/Dgae_RUzxOD/ | `final-yaris.mjs aidat` |
 
 Biyografi 1.12.2026'da değişti: "Yüzmenin verisi, yarışları ve havuz halleri / Yüzücü, veli ve antrenörler için / Kulüplere yönetim sistemi: 2 hafta ücretsiz dene".
 
@@ -43,6 +44,8 @@ Hesap: 30 takipçi (gün başında 21). Reels sekmesindeki izlenmeler: Kim kazan
 
 Profildeki gönderi sayısı 20'den 16'ya düştü, yeni filmle 17 oldu. Dünya rekoru, Yarış velisi, Kim kazandı ve Son set ana bölümden çıkmış. Bağlantıları açılıyor ve Reels sekmesinde duruyorlar. Nedeni bilinmiyor, Claude kaldırmadı. Bakılan sayfalarda uyarı görülmedi; hesap durumu sayfası web'de açılmadı.
 
+Saat 20.10: 18 gönderi, 29 takipçi, 44 takip. İlk yarış filmi 134, 23.58 Reels'i 195 izlenmede. Yeni bölümün ilk kontrolde izlenmesi 0.
+
 ## Diğer platformlar ve reklam
 
 TikTok, YouTube ve Facebook hesaplarının açıldığına dair kayıt yok. Hesap açma, sözleşme kabulü ve ücretli reklam için kullanıcının ayrıca onayı gerekir. Ödeme bilgisini kullanıcı girer. Dikey filmler TikTok ve YouTube Shorts için de uygundur.
@@ -57,7 +60,7 @@ Toplu DM, e-posta ve SMS gönderilmez. Tanıtım e-postası ve SMS'i için İYS 
 
 ### Yarış filminin kulüplere gönderimi (1.12.2026)
 
-Kullanıcı filmin tüm kulüplere, konuşulmamış olanlara da ilk mesaj olarak ve en az 200-300 kulübe gönderilmesini istedi. Ek metin yazmadan yalnız Kayseri Su Sporları'na gönderildi (Instagram "Gönderildi" gösterdi, sohbet listesinde görüldü). Heybeliada araması yapıldı, gönderim yapılmadı. Toplu gönderim yapılmadı: aynı reklamın bu kadar kulübe otomatik gönderilmesi spam olur. Kullanıcı reklam bütçesi olmadığını söyleyince yalnız 1 Aralık için sınırlı gönderim yapıldı: 9 yeni resmî kulüp hesabı, Kayseri ile toplam 10 (liste docs/sosyal-medya-profili.md, 37-45). Tekirdağ Yüzme Kulübü yeni mesaj isteklerini kabul etmediği için ulaştı sayılmadı, yerine kulüp eklenmedi. Samsun'dan otomatik karşılamaya benzeyen bir mesaj geldi, yanıt yazılmadı. Kısıtlama uyarısı görülmedi. Gönderim her gün tekrarlanmaz ve 200-300'e tamamlanmaz. Film yaklaşık 15 dakikada 15 izlenme ve 2 beğeni aldı. Önce mesaj atılan kulüpler docs/sosyal-medya-profili.md içinde; bu liste gönderimden önce kontrol edilir. Erciyes Yıldız mesaj kabul etmiyor.
+Kullanıcı filmin tüm kulüplere, konuşulmamış olanlara da ilk mesaj olarak ve en az 200-300 kulübe gönderilmesini istedi. Ek metin yazmadan yalnız Kayseri Su Sporları'na gönderildi (Instagram "Gönderildi" gösterdi, sohbet listesinde görüldü). Heybeliada araması yapıldı, gönderim yapılmadı. Toplu gönderim yapılmadı: aynı reklamın bu kadar kulübe otomatik gönderilmesi spam olur. Kullanıcı reklam bütçesi olmadığını söyleyince yalnız 1 Aralık için sınırlı gönderim yapıldı: 9 yeni resmî kulüp hesabı, Kayseri ile toplam 10 (liste docs/sosyal-medya-profili.md, 37-45). Tekirdağ Yüzme Kulübü yeni mesaj isteklerini kabul etmediği için ulaştı sayılmadı, yerine kulüp eklenmedi. Samsun'dan otomatik karşılamaya benzeyen bir mesaj geldi, yanıt yazılmadı. Kısıtlama uyarısı görülmedi. Gönderim her gün tekrarlanmaz ve 200-300'e tamamlanmaz. Kullanıcı sonra sınıra kadar ve 30 yeni kulübe takip, mesaj ve Reels istedi; ek mesaj veya Reels gönderilmedi. Yalnız 5 herkese açık kulüp hesabı mesaj atılmadan takip edildi. Kullanıcı Instagram'dan izin alındığını söyledi, izin görülmedi. Film yaklaşık 15 dakikada 15 izlenme ve 2 beğeni aldı. Önce mesaj atılan kulüpler docs/sosyal-medya-profili.md içinde; bu liste gönderimden önce kontrol edilir. Erciyes Yıldız mesaj kabul etmiyor.
 
 ## Sıradaki öneriler
 
@@ -73,7 +76,7 @@ Yarış saatleri World Aquatics programından, Türkiye saatiyle alındı. Payla
 
 ## Bekleyenler
 
-- 1.12.2026 19.07 çalıştırması yeni içerik yönüyle çelişkiyi fark etti ve paylaşım yapmadan durakladı. 19.30'da hâlâ çalışıyor görünüyordu.
+- 1.12.2026 19.07 çalıştırması yeni içerik yönüyle çelişkiyi fark etti ve paylaşım yapmadan durakladı. 19.55'te elle durdurulmuş, hiçbir şey paylaşmamış.
 - Eski günlük görev `kulvar360-instagram-gunluk` hâlâ açık (her gün yaklaşık 19.07, eski tanıtım paketi). Durdurma denemesine güvenlik denetimi izin vermedi; kullanıcı kendisi durdurmalı. Görevin ayarı ve izlediği paket değiştirilmedi.
 ## Müşteri adayları (1.12.2026, yalnız Instagram yazışmaları okundu)
 

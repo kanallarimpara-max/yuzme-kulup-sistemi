@@ -154,6 +154,7 @@ Instagram kısıtlama göstermedi. Gordion otomatik yanıt verdi (iletişim bilg
 | 45 | Tekirdağ Ata Yüzme Kulübü | @tekirdagatayuzme | Yarış filmi Reels'i, metinsiz (1.12) |
 
 Yalnız takip edilenler (26.11): Türkiye Yüzme Federasyonu @yuzmefederasyonu, Beylikdüzü Stil Yüzme @stil_yuzme_kulubu, Kayseri Olimpik SK @olimpikgenclik. Gün toplamı 13 takip, 10 mesaj; Instagram kısıtlama göstermedi.
+Yalnız takip edilenler (1.12, mesaj yok): Sinop Yüzme İhtisas @yuzmeihtisas57, Balıkesir Yüzme İhtisas @yuzmeihtisas, Adana Yüzme İhtisas @adanayuzmeihtisas, İskenderun Yüzme İhtisas @iskenderunyuzmeihtisas, Samsun Yıldız Su Sporları @yildizsusporlari. Kırşehir Fırtına'nın hesabı gizli, takip isteği gönderilmedi.
 Biyografi 26.11'de emojisiz yeni metinle, profil fotoğrafı düz yeni logoyla değiştirildi.
 Sıradaki aday kulüpler (hesabı bulunamadı ya da belirsiz): Istanbul Çevre SK, Denizli Kumsal SK, Gölcük Akademi Yüzme SK, Fatih Karakurt Alpha Academy SK, Trabzon Yeşilova SK, Muş Olimpik SK, Ankara GSM SK, Best Time SK, Poyraz SK, Ordu Kuzey SK, Saraybahçe Yüzme SK, Düzce Mavi Kulvar SK, Megalodon SK, Performans Akademi SK, Gebze Su Sporları SK, Marmaris Akademi SK.
 Günlük paylaşımlar: masaüstü uygulamasında zamanlanmış görev `kulvar360-instagram-gunluk` her gün 19:00'da paketteki gönderiyi paylaşır, gelen mesajları yalnız raporlar.

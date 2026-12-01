@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Kulüp yanıtlarını kontrol edip kullanıcı onayına sun. Film izlenmesini kontrol et. Yeni gönderim için yeniden onay gerekir. Veli sayfası düzeltmeleri veli-sayfasi dalında bekliyor
+İki filmin izlenme, yorum ve DENEME mesajlarını kontrol et, yanıtları kullanıcı onayına sun. Sonra 3. bölümü planla. Veli sayfası düzeltmeleri veli-sayfasi dalında bekliyor
 
 ## Modüller
 
@@ -39,6 +39,7 @@ Kulüp yanıtlarını kontrol edip kullanıcı onayına sun. Film izlenmesini ko
 
 ## Son kayıtlar
 
+- 2026-12-01: Film serisinin 2. bölümü 'Aidat günü finali' Instagram'da paylaşıldı ve doğrulandı (Dgae_RUzxOD). 5 kulüp mesajsız takip edildi, yeni mesaj gönderilmedi
 - 2026-12-01: Yarış filmi 1 Aralık'ta 9 yeni kulüp hesabına tek tek gönderildi (Kayseri ile günlük sınır 10). Tekirdağ Yüzme Kulübü mesaj isteklerini kabul etmiyor
 - 2026-12-01: Yarış filmi yalnız Kayseri Su Sporları'na gönderildi. 200-300 kulübe toplu gönderim spam olacağı için yapılmadı
 - 2026-12-01: Instagram: 'Yüzme tarihinin en garip finali' karakterli tanıtım filmi paylaşıldı ve profilde doğrulandı (DgaabsrzUi-, 17 gönderi, 30 takipçi). İlk izlenmeler ve profil notu docs/instagram-veri-plani.md içinde
