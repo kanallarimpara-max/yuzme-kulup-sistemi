@@ -47,6 +47,12 @@ describe('beslenme kaydı', () => {
     expect(adaptMeals([{ when: '', label: 'Ara öğün', foods: ['Tuzlu kraker'] }], n({ allergens: ['gluten'] }), true)?.meals[0].foods).toEqual(['Tuzlu haşlanmış patates']);
   });
 
+  it('ana öğünde ekmek yerine pirinç, ara öğünde pirinç patlağı verir', () => {
+    const swap = (foods: string[], allergens: Allergen[]) => adaptMeals([{ when: '', label: '', foods }], n({ allergens }), false)?.meals[0].foods;
+    expect(swap(['Tam tahıllı ekmek', 'Balık', 'Su'], ['gluten'])).toEqual(['Pirinç', 'Balık', 'Su']);
+    expect(swap(['Elma', 'Yoğurt', 'Tam tahıllı ekmek', 'Su'], ['gluten'])).toEqual(['Elma', 'Yoğurt', 'Pirinç patlağı', 'Su']);
+  });
+
   it('düşük lifli bitkisel günde yalnız tofu kullanır, baklagili geri getirmez', () => {
     expect(adaptMeals([{ when: '', label: 'Akşam', foods: ['Tofu'] }], n({ plant: true, allergens: ['soya'] }), true)).toBeNull();
     expect(adaptMeals([{ when: '', label: 'Akşam', foods: ['Tofu'] }], n({ plant: true, allergens: ['soya'] }), false)?.meals[0].foods).toEqual(['Mercimek']);

@@ -39,8 +39,9 @@ const YOGURTS = ['Yoğurt', 'Alışılmış bitkisel yoğurt alternatifi'];
 const SALTY = ['Ayran', 'Domates çorbası', 'Tuzlu kraker'];
 const PROTEINS = ['Yumurta', 'Tavuk', 'Balık', 'Mercimek', 'Nohut', 'Fasulye', 'Tofu'];
 
-function substitutes(food: string, plant: boolean, easy: boolean): string[] {
-  if (GRAINS.includes(food)) return ['Pirinç', 'Patates'];
+function substitutes(food: string, mainMeal: boolean, plant: boolean, easy: boolean): string[] {
+  // Ana öğündeki ekmek tahılın yerine geçer; ara öğünde hafif karşılığı verilir.
+  if (GRAINS.includes(food) || (mainMeal && BREADS.includes(food))) return ['Pirinç', 'Patates'];
   if (BREADS.includes(food)) return ['Pirinç patlağı'];
   if (YOGURTS.includes(food)) return ['Muz'];
   if (SALTY.includes(food)) return [easy ? 'Tuzlu haşlanmış patates' : 'Zeytin'];
@@ -65,9 +66,10 @@ export function adaptMeals(meals: Meal[], n: Nutrition, easy: boolean): { meals:
   const adapted: Meal[] = [];
   for (const meal of meals) {
     const foods = new Set<string>();
+    const mainMeal = meal.foods.some((food) => PROTEINS.includes(food));
     for (const food of meal.foods) {
       if (!Object.hasOwn(FOOD_ALLERGENS, food)) return null;
-      const next = safe(food) ? food : substitutes(food, n.plant, easy).find(safe);
+      const next = safe(food) ? food : substitutes(food, mainMeal, n.plant, easy).find(safe);
       if (!next) return null;
       if (next !== food) changes.add(`${food} yerine ${next}`);
       foods.add(next);

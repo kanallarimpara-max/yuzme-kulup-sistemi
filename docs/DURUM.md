@@ -39,6 +39,7 @@ Kullanıcı docs/superpowers/plans/2026-12-01-veli-sayfasi.md planını ve çal�
 
 ## Son kayıtlar
 
+- 2026-12-01: YEREL DAL veli-sayfasi, YAYINDA DEĞİL. Veli sezon sayfası sadeleşti. Antrenman kaydedilince menü hazırlanıyor, antrenör gerekçeyi görüp onaylıyor, veli yalnız bugünün onaylı ve güncel menüsünü görüyor. Alerji ve diyetisyen planı rızayla antrenör veya yöneticide; hedef, yük, lisans ve evrak kulüpte; telafi kapalı. 151 birim, 50 Worker, 35 menü, 456 kural ve sezon eşitleme testi geçti. Antrenör, veli, yönetici ve sekreter 375 pikselde yerelde denendi; yapay zekâ yanıtı taklitti. Demo aracı yeni düzene geçti (448 kayıt, ikinci çalıştırma 0), canlıda çalıştırılmadı. Gerçek yapay zekâ, canlı hesaplar ve APK/exe denenmedi. Yayın ayrı onay ister; önce etkin telafi randevuları kontrol edilir. Eski APK/exe güncellenene kadar onaysız menü gösterir
 - 2026-12-01: Veli sayfası tasarımı onaylandı, 7 görevlik uygulama planı yazıldı (docs/superpowers/plans/2026-12-01-veli-sayfasi.md). Uygulama kodu değişmedi
 - 2026-12-01: Veli sayfası ve onaylı menü tasarımı yazıldı, kullanıcı onayı bekliyor (docs/superpowers/specs/2026-12-01-veli-sayfasi-design.md). Kod değişmedi. Demo aracı canlıda hiç veri yazmadan kapatıldı
 - 2026-12-01: Makale dizini canlıda yenilendi: 46613280470 numaralı iş başarılı, 31 lisansı doğrulanmış çalışma, günlükte 'Anlam vektörleri hazır.' satırı var. Set taslağı canlı hesapla denenmedi
