@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-İsteğe bağlı: kullanıcı Worker'a GITHUB_DISPATCH_TOKEN eklerse girişte sıralama işinin hemen başladığını doğrula. Eski rankPages kayıtlarındaki adların silinmesi ayrı onay ister
+46613280470 numaralı sezon-yayinlari.yml işinin günlüğünde 'Anlam vektörleri hazır.' satırını doğrula. Gerçek yapay zekâ ve canlı hesaplar denenmedi
 
 ## Modüller
 
@@ -39,6 +39,7 @@
 
 ## Son kayıtlar
 
+- 2026-12-01: Sezon planı eksikleri web ve Worker'da yayında (Worker 6e4a847f, önceki 19884727). APK ve exe surum-2026-12-01-sezon sürümünde, özetleri ve CI açılışları doğrulandı. Kontrol edilen APK'ların imzaları farklı, eski APK'nın üzerine kurulmaz. 123 birim, 50 Worker, kural ve eşitleme testleri geçti. Makale işi Europe PMC yavaşlığında 30 dakikada iptal oldu, sınır 90 dakikaya çıkarıldı. Wrangler oturumu yalnız uygulamanın Terminal panelinde çalışıyor
 - 2026-12-01: YEREL DAL sezon-eksikleri, YAYINDA DEĞİL. Eklenenler: kuvvet ve esneklik kara bölümleri, beş tür yarışa özgü set, branşa göre kara ısınması, besinden tuz, dönemlere göre psikoloji ipuçları, bge-m3 anlam araması (seasonVectors, 8 makalelik parçalar, hata olursa kelime araması), 29 makale. 123 birim, 50 Worker, 397 kural ve eşitleme testi geçti. Gerçek yapay zekâ denenmedi (yerel workerd açılmıyor). Çocuklara otomatik kalori kısıtlaması ve karbonhidrat yüklemesi bilerek yok; kullanıcının 4/4 koşulu bu yüzden karar bekliyor
 - 2026-12-01: YEREL DAL sezon-eksikleri, YAYINDA DEĞİL. Otomatik setlere gerekçe ve kaynak, antrenman listelerinde açıklama, USRPT kaynağı, düşük lifli yarış menüsü, dinlenme günü menüsü, ekranla aynı yapay zekâ menüsü, ileri tarihli yarış gününde doğru saat, 30 gün kala lisans uyarısı. 122 birim, 49 Worker ve eşitleme testi geçti; kural dosyası değişmedi. Yayın sırası Worker, web, push, APK/exe, sezon-yayinlari.yml
 - 2026-12-01: Türkiye ilk 100 canlı geçişi doğrulandı: 86 yarış, 838 kategori, 1686/1749 kaynak, 0 hata; geçiş boyunca eski yayın korundu. APK ve exe surum-2026-12-01-ilk100 sürümünde, özetleri ve açılışları doğrulandı
