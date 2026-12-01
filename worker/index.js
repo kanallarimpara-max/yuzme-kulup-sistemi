@@ -8,6 +8,7 @@ import { handleResults } from './results.js';
 import { handleCalendar } from './calendar.js';
 import { refreshRanks } from './rankRefresh.js';
 import { seasonSync } from './seasonSync.js';
+import { approveMenu, prepareMenu, todayMenu } from './seasonMenu.js';
 import { publishLibrary, embedLibrary, draftSeason,mealEvidence } from './season.js';
 import { sendMonthlyReportNotices, sendPaymentReminders } from './reminders.js';
 
@@ -176,6 +177,9 @@ export default {
       if (request.method === 'POST' && url.pathname === '/ai/analyze') return await analyze(request, env, uid);
       if (request.method === 'POST' && url.pathname === '/ai/session') return await sessionAi(request, env, uid);
       if (request.method === 'POST' && url.pathname === '/season/meal') return await mealEvidence(request,env,uid,json,AI_MODEL);
+      if (request.method === 'POST' && url.pathname === '/season/menu/prepare') return await prepareMenu(request,env,uid,json,AI_MODEL);
+      if (request.method === 'POST' && url.pathname === '/season/menu/approve') return await approveMenu(request,env,uid,json);
+      if (request.method === 'POST' && url.pathname === '/season/menu/today') return await todayMenu(request,env,uid,json);
       if (request.method === 'POST' && url.pathname === '/season/sync') return await seasonSync(request,env,json,uid);
       if (request.method === 'POST' && url.pathname === '/season/draft') return await draftSeason(request,env,uid,json,AI_MODEL);
     } catch {

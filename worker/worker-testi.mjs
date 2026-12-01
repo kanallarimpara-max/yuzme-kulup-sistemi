@@ -122,7 +122,7 @@ const upload = async (type, size = 10, t = valid) => {
 const seasonRequest = {method:'POST',body:JSON.stringify({phase:'specific',stroke:'freestyle',zone:'EN2',reps:6,distance:50,rest:20})};
 const checks = [
   ['Oturumsuz sezon görevleri ve öğün isteği reddedilir',async()=>{
-    for(const path of ['/season/job-sync','/season/sync','/season/meal','/season/embed'])assert.equal((await call(path,null,{method:'POST',body:'{}'})).status,401);
+    for(const path of ['/season/job-sync','/season/sync','/season/meal','/season/embed','/season/menu/prepare','/season/menu/approve','/season/menu/today'])assert.equal((await call(path,null,{method:'POST',body:'{}'})).status,401);
   }],
   ['Sezon taslağı yalnız koça veya yöneticiye ve doğrulanmış alıntıyla döner', async () => {
     const key='users/u1?mask.fieldPaths=role';
@@ -171,6 +171,8 @@ const checks = [
     const key='users/u1?mask.fieldPaths=role';
     const ask=(body)=>call('/season/meal',valid,{method:'POST',body:JSON.stringify({phase:'race',load:'yogun',plant:true,junior:true,...body})});
     firestore[key]={role:str('parent')};
+    assert.equal((await ask({easy:true})).status,403); // Veli öğün seçemez.
+    firestore[key]={role:str('coach')};
     const abstract='Adolescent swimmers reported their usual dietary intake before training.';
     const put=title=>{firestore['seasonLibrary/current']={payload:str(JSON.stringify([{id:'PMC9',title,abstract}]))};};
     const oldRun=env.AI.run;let sent;
