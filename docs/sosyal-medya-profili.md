@@ -143,6 +143,15 @@ Instagram kısıtlama göstermedi. Gordion otomatik yanıt verdi (iletişim bilg
 | 34 | Kırklareli Gençlik SK Yüzme Şubesi | @kirklareligenclikskyuzme | Gönderildi (26.11) |
 | 35 | Balık Adamlar Spor Kulübü (Malatya) | @malatyabalikadamlar_44 | Gönderildi (26.11) |
 | 36 | Ankara Yüzme Dersi Spor Kulübü | @ankarayuzmedersi | Gönderildi (26.11) |
+| 37 | Kınalıada Su Sporları Kulübü | @kinaliadasusporlari | Yarış filmi Reels'i, metinsiz (1.12) |
+| 38 | Samsun Su Sporları Kulübü | @samsunsusporlarikulubu | Yarış filmi Reels'i, metinsiz (1.12); mesaj önizlemesi otomatik karşılamaya benziyor |
+| 39 | Tekirdağ Yüzme Kulübü | @tekirdagyuzmekulubu | Yarış filmi Reels'i, metinsiz (1.12); hesap yeni mesaj isteklerini kabul etmiyor, ulaştı sayılmadı |
+| 40 | Manisa Su Sporları Kulübü | @manisassk | Yarış filmi Reels'i, metinsiz (1.12) |
+| 41 | Ege Ocean Yüzme İhtisas Kulübü | @egeoceanswimming | Yarış filmi Reels'i, metinsiz (1.12) |
+| 42 | Sakarya Su Sporları (SSSK) | @sakaryasusporlari | Yarış filmi Reels'i, metinsiz (1.12) |
+| 43 | Arena Yüzme Kulübü | @arenayuzmekulubu | Yarış filmi Reels'i, metinsiz (1.12) |
+| 44 | Trabzon Yüzme İhtisas SK | @yuzme_ihtisas | Yarış filmi Reels'i, metinsiz (1.12) |
+| 45 | Tekirdağ Ata Yüzme Kulübü | @tekirdagatayuzme | Yarış filmi Reels'i, metinsiz (1.12) |
 
 Yalnız takip edilenler (26.11): Türkiye Yüzme Federasyonu @yuzmefederasyonu, Beylikdüzü Stil Yüzme @stil_yuzme_kulubu, Kayseri Olimpik SK @olimpikgenclik. Gün toplamı 13 takip, 10 mesaj; Instagram kısıtlama göstermedi.
 Biyografi 26.11'de emojisiz yeni metinle, profil fotoğrafı düz yeni logoyla değiştirildi.

@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Kullanıcının günde en fazla 10 kulübe tek tek gönderim ve ücretli reklam kararını bekle. Film izlenmesini kontrol et. Veli sayfası düzeltmeleri veli-sayfasi dalında bekliyor
+Kulüp yanıtlarını kontrol edip kullanıcı onayına sun. Film izlenmesini kontrol et. Yeni gönderim için yeniden onay gerekir. Veli sayfası düzeltmeleri veli-sayfasi dalında bekliyor
 
 ## Modüller
 
@@ -39,6 +39,7 @@ Kullanıcının günde en fazla 10 kulübe tek tek gönderim ve ücretli reklam 
 
 ## Son kayıtlar
 
+- 2026-12-01: Yarış filmi 1 Aralık'ta 9 yeni kulüp hesabına tek tek gönderildi (Kayseri ile günlük sınır 10). Tekirdağ Yüzme Kulübü mesaj isteklerini kabul etmiyor
 - 2026-12-01: Yarış filmi yalnız Kayseri Su Sporları'na gönderildi. 200-300 kulübe toplu gönderim spam olacağı için yapılmadı
 - 2026-12-01: Instagram: 'Yüzme tarihinin en garip finali' karakterli tanıtım filmi paylaşıldı ve profilde doğrulandı (DgaabsrzUi-, 17 gönderi, 30 takipçi). İlk izlenmeler ve profil notu docs/instagram-veri-plani.md içinde
 - 2026-12-01: Instagram: 'Kulübün bu listede mi?' kaydırmalı gönderisi paylaşıldı ve profilde doğrulandı (DgaWEYVjfiC, 20 gönderi, 24 takipçi). 245 satırlık liste TYF duyurusundan; kulüplere mesaj gönderilmedi
