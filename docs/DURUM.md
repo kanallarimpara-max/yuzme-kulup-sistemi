@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Demo aracı (scripts/demo-ozellikler.mjs) canlıda henüz çalışmadı, Terminal panelinde ortak demo şifresini bekliyor. Kullanıcı şifreyi yazınca çıktıyı, canlı sezon eşitlemesini ve antrenör hesabıyla set taslağını kontrol et
+Kullanıcı docs/superpowers/specs/2026-12-01-veli-sayfasi-design.md tasarımını onaylayınca writing-plans becerisiyle uygulama planı yaz. Onaydan önce kod yazma. scripts/demo-ozellikler.mjs eski düzene göre, güncellenmeden canlıda çalıştırma
 
 ## Modüller
 
@@ -39,6 +39,7 @@ Demo aracı (scripts/demo-ozellikler.mjs) canlıda henüz çalışmadı, Termina
 
 ## Son kayıtlar
 
+- 2026-12-01: Veli sayfası ve onaylı menü tasarımı yazıldı, kullanıcı onayı bekliyor (docs/superpowers/specs/2026-12-01-veli-sayfasi-design.md). Kod değişmedi. Demo aracı canlıda hiç veri yazmadan kapatıldı
 - 2026-12-01: Makale dizini canlıda yenilendi: 46613280470 numaralı iş başarılı, 31 lisansı doğrulanmış çalışma, günlükte 'Anlam vektörleri hazır.' satırı var. Set taslağı canlı hesapla denenmedi
 - 2026-12-01: Demo kulübüne yeni özelliklerin örnek verisini ekleyen araç (scripts/demo-ozellikler.mjs). Yalnız eksik kayıtları yazar. Emülatörde 451 kayıt ekledi, ikinci çalıştırmada hiçbir kayıt değişmedi, yanlış kulüpte yazmadan durdu. Antrenör ve veli ekranları yerelde denendi. Canlıda henüz çalıştırılmadı
 - 2026-12-01: Sezon planı eksikleri web ve Worker'da yayında (Worker 6e4a847f, önceki 19884727). APK ve exe surum-2026-12-01-sezon sürümünde, özetleri ve CI açılışları doğrulandı. Kontrol edilen APK'ların imzaları farklı, eski APK'nın üzerine kurulmaz. 123 birim, 50 Worker, kural ve eşitleme testleri geçti. Makale işi Europe PMC yavaşlığında 30 dakikada iptal oldu, sınır 90 dakikaya çıkarıldı. Wrangler oturumu yalnız uygulamanın Terminal panelinde çalışıyor
