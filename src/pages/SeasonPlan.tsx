@@ -6,11 +6,12 @@ import { athleteRecordScope, studentScope } from '../lib/access';
 import { toIso } from '../lib/rules';
 import { dateTr } from '../lib/format';
 import { dayDiff, phaseNames, SOURCES, type Phase, type Priority } from '../lib/season';
-import type { ClubRace, Lesson, RaceEntry, Student } from '../lib/types';
+import type { ClubRace, Lesson, RaceEntry, Student, Workout } from '../lib/types';
 import { planHour,raceEvents,sessionPhase } from '../lib/seasonCycle';
 import { SeasonRaceGuide } from './SeasonRaceGuide';
 import { CyclePlanner } from './SeasonCycle';
 import { SeasonTraining } from './SeasonTraining';
+import { SeasonMenuReview } from './SeasonMenuReview';
 import { FamilySeason, SeasonPerformance } from './SeasonAthlete';
 
 type Target=Row & {clubId:string;lessonId:string;title:string;start:string;end:string;priority:Priority;source:'tyf'|'kulup'|'ozel';eventId:string;time:string;finish?:string;raceDayId?:string};
@@ -100,8 +101,20 @@ function SeasonLesson({lesson,staff,child,students}:{lesson:Lesson;staff:boolean
       {staff&&<button type="button" onClick={async()=>{if(window.confirm('Bu sezon hedefi kaldırılsın mı?'))try{await db.remove('seasonTargets',target.id);}catch{setMessage('Hedef kaldırılamadı.');}}}>Hedefi kaldır</button>}</>:<p className="muted">Ders için yarış hedefi henüz seçilmedi.</p>}</section>
     {(phase==='race'||phase==='taper'||phase==='specific')&&<SeasonRaceGuide events={sessionEvents}/>}
     {staff&&<CyclePlanner lesson={lesson} targets={targets} date={date} child={child}/>}
+    {user?.role==='coach'&&<CoachMenu lesson={lesson} date={date} students={students} entries={entries} targets={targets}/>}
     {staff&&<SeasonTraining key={[lesson.id,date,target?.id,phase,child?.id].join('/')} lesson={lesson} date={date} phase={phase} load={load} events={sessionEvents} taperDay={target?14-dayDiff(target.start,date):0}/>}
     {child&&<><SeasonPerformance key={child.id} child={child} students={students} staff={staff} date={date}/>
     <FamilySeason key={child.id+'_'+date+'_'+target?.id} child={child} lesson={lesson} date={date} phase={phase} raceDay={raceDay} time={target&&raceDay?target.time:lesson.startTime} raceStart={target?.start} raceTime={target?.time} actualRace={raceDay&&phase==='race'} load={load}/></>}
   </>;
+}
+
+/** Menüyü etkileyen kayıtlar değişince onay ekranı yeniden hazırlanır. */
+function CoachMenu({lesson,date,students,entries,targets}:{lesson:Lesson;date:string;students:Student[];entries:RaceEntry[];targets:Target[]}) {
+  const workouts=useCollection<Workout>('workouts',{clubId:lesson.clubId,eq:['lessonId',lesson.id]});
+  const loads=useCollection<Load>('seasonLoads',{clubId:lesson.clubId,eq:['lessonId',lesson.id]});
+  const today=toIso(new Date());
+  const refresh=JSON.stringify([lesson.startTime,lesson.endTime,students.map(s=>s.id).sort(),
+    workouts.filter(w=>(w.date??'')>=today).map(w=>[w.id,w.date,w.sets]).sort(),loads.filter(l=>l.date>=today).map(l=>[l.date,l.minutes,l.effort]).sort(),
+    targets.map(t=>[t.id,t.start,t.end,t.time,t.finish,t.priority]),entries.filter(e=>e.endDate>=today).map(e=>[e.id,e.startDate,e.endDate,e.events]).sort()]);
+  return <SeasonMenuReview lesson={lesson} date={date} students={students} refresh={refresh}/>;
 }

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Lesson } from '../lib/types';
 import { useSession } from '../lib/session';
 import { db, newId, useCollection } from '../lib/store';
-import { seasonDraft, workerEnabled } from '../lib/worker';
+import { prepareAfterSave, seasonDraft, workerEnabled } from '../lib/worker';
 import { retrieve, phaseNames, zones, zoneLabels, sendOff, SOURCES, type Phase, type Study } from '../lib/season';
 import { RefLink, type Load } from './SeasonPlan';
 import bundled from '../data/seasonStudies.json';
@@ -46,6 +46,7 @@ export function SeasonTraining({lesson,date,phase,load,events,taperDay}:{lesson:
       await db.put('workouts',current.id,{clubId:lesson.clubId,lessonId:lesson.id,coachId:user.id,date,title:phaseNames[phase!]+' · '+strokes[stroke],description,
         sets:Array.from({length:r.set.reps},(_,i)=>({name:r.focus,stroke:strokes[stroke],reps:1,distance:r.set.distance,intervalMs:Math.round(r.set.distance*pace*10),restMs:i+1<r.set.reps?r.set.rest*1000:0}))});
       setSaved(current.id);setNote('Onaylanan set dersin antrenmanlarına eklendi.');
+      setNote(await prepareAfterSave(lesson.id,[date]));
     }catch{setNote('Antrenman kaydedilemedi.');}finally{setBusy(false);}
   }
   return <>

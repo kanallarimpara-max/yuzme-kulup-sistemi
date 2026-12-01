@@ -40,6 +40,8 @@ export const toKurus = (value: string) => {
   return plain && Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : 0;
 };
 
+/** Türkiye takvim günü (YYYY-AA-GG); cihazın saat diliminden etkilenmez. */
+export const istanbulDate = (at = new Date()) => at.toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' });
 export const dateTr = (iso: string) => {
   const [y, m, d] = iso.split('-');
   return `${d}.${m}.${y}`;

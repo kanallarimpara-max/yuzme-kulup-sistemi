@@ -4,6 +4,7 @@ import { db, useCollection } from '../../lib/store';
 import { toIso } from '../../lib/rules';
 import { dateTr, STROKE_LABEL } from '../../lib/format';
 import { totalMs } from '../../lib/timer';
+import { prepareAfterSave } from '../../lib/worker';
 import type { Workout } from '../../lib/types';
 import { useCoachData } from './useCoachData';
 import { WorkoutNote } from '../WorkoutNote';
@@ -41,7 +42,10 @@ export default function WorkoutBuilder() {
     }
     setTitle('');
     setDrafts([blank()]);
-    setStatus(`Antrenman kaydedildi, ${recipientIds.length} veliye bildirildi.`);
+    const notified = `${recipientIds.length} veliye bildirildi.`;
+    setStatus(`Antrenman kaydedildi, ${notified}`);
+    // Kayıt bitti; menü ayrıca hazırlanır ve hatası antrenmanı etkilemez.
+    setStatus(`${await prepareAfterSave(lessonId, [date])} ${notified}`);
   };
 
   const mine = workouts.filter((w) => w.coachId === user.id);
