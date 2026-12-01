@@ -3,11 +3,12 @@ import { useSession } from '../lib/session';
 import { syncSeasonPlan,workerEnabled } from '../lib/worker';
 import { db,useCollection,firebaseEnabled,type Row } from '../lib/store';
 import type {Lesson,Workout,Student,SwimResult} from '../lib/types';
-import { criticalPace,measuredTimes,priorVolume,seasonSessions,SYNC_DAYS,syncUntil,weeklyLoad,zonePaces,type RaceTarget } from '../lib/seasonCycle';
+import { criticalPace,measuredTimes,priorVolume,seasonSessions,sessionNote,SYNC_DAYS,syncUntil,weeklyLoad,zonePaces,type RaceTarget } from '../lib/seasonCycle';
 import { formatSwimTime, parseSwimTime,toIso } from '../lib/rules';
 import { phaseNames,SOURCES } from '../lib/season';
 import { dateTr } from '../lib/format';
 import { RefLink,type Load } from './SeasonPlan';
+import { WorkoutNote } from './WorkoutNote';
 
 const LATER='Ayar kaydedildi, dersler şu an eklenemedi. Sonraki takvim kontrolünde otomatik eklenecek.';
 export function CyclePlanner({lesson,targets,date,child}:{lesson:Lesson;targets:RaceTarget[];date:string;child?:Student}) {
@@ -47,7 +48,7 @@ export function CyclePlanner({lesson,targets,date,child}:{lesson:Lesson;targets:
       }
       for(let i=0;i<planned.length;i+=20)await db.batch(planned.slice(i,i+20).flatMap(s=>[{name:'workouts',id:idFor(s.date),data:{
         clubId:lesson.clubId,coachId:user.id,lessonId:lesson.id,date:s.date,sets:s.sets,title:phaseNames[s.phase]+' · '+s.target.title,
-        description:'Sezon planı · '+s.meters+' m · '+s.target.priority+' yarışı. Antrenörün onayladığı grup temposu. '+SOURCES.period+' · '+SOURCES.taper
+        description:sessionNote(s)
       }},...(!loads.some(l=>l.date===s.date&&l.source!=='sezon')?[{name:'seasonLoads',id:lesson.id+'_'+s.date,data:{clubId:lesson.clubId,lessonId:lesson.id,date:s.date,source:'sezon',effort:s.effort,minutes:s.minutes}}]:[])]));
       setMessage(planned.length+' dersin antrenmanı kaydedildi.');
     }catch{setMessage('Kayıt tamamlanamadı. Tekrar kaydettiğinizde aynı dersler güncellenir.');}finally{setBusy(false);}
@@ -69,7 +70,7 @@ export function CyclePlanner({lesson,targets,date,child}:{lesson:Lesson;targets:
     {css!==null&&<p>Kritik hız temposu {formatSwimTime(css*1000)} / 100 m. <RefLink url="https://ojs.ub.uni-konstanz.de/cpa/article/download/2156/2012">200 ve 400 m ile kritik hız ölçümü</RefLink></p>}
     {profileValid&&<p>Referans süreler (100 m eşdeğeri) · {Object.entries(zonePaces(css!,race,speed50,speed25)).map(([z,v])=>z+' '+(v?formatSwimTime(v*1000):'ölçüm bekliyor')).join(' · ')}. EN1 ve EN2 için kritik hızın %85 ve %95’i başlangıç varsayımıdır. Kan laktatı ölçülmemiştir.</p>}
     {profileValid&&<p>Hazırlıkta aerobik ve teknik setler, yarışa özgü dönemde kısa yarış temposu, A hedefinin son 14 gününde %40–60 hacim azaltma uygulanır. Hacimler tam havuz boyuna yuvarlanır. <RefLink url="https://pmc.ncbi.nlm.nih.gov/articles/PMC10537129/">Genç yüzücülerde yarış temposu araştırması</RefLink></p>}
-    {sessions.length>0&&<><ul>{sessions.map(s=><li key={s.date}>{dateTr(s.date)} · {s.target.title} · {phaseNames[s.phase]} · {s.meters} m {s.fits?(planned.includes(s)?'':' · Mevcut antrenman'):' · Ders süresini aşıyor; hacmi azaltın'}</li>)}</ul>
+    {sessions.length>0&&<><ul>{sessions.map(s=><li key={s.date}>{dateTr(s.date)} · {s.target.title} · {phaseNames[s.phase]} · {s.meters} m {s.fits?(planned.includes(s)?'':' · Mevcut antrenman'):' · Ders süresini aşıyor; hacmi azaltın'}{planned.includes(s)&&<WorkoutNote text={sessionNote(s)}/>}</li>)}</ul>
     {user?.role==='coach'&&<p>Önce {SYNC_DAYS} günlük dersler eklenir. Sonraki dersler TYF takvim kontrollerinde sırası gelince eklenir, yarış tarihi değişirse yeniden hesaplanır. Elle girilmiş antrenman günleri atlanır.</p>}{user?.role==='coach'&&<button type="button" disabled={!planned.length||busy} onClick={save}>Sezon programını onayla ve ilk {first.length} dersi ekle</button>}</>}
     {!sessions.length&&<p>Program için geçerli üç ölçüm, olağan hacim ve hedef döneminde en az bir gelecek ders gerekli.</p>}{message&&<p role="status">{message}</p>}</details></section>;
 }

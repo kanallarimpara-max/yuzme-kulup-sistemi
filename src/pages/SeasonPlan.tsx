@@ -7,7 +7,7 @@ import { toIso } from '../lib/rules';
 import { dateTr } from '../lib/format';
 import { dayDiff, phaseNames, SOURCES, type Phase, type Priority } from '../lib/season';
 import type { ClubRace, Lesson, RaceEntry, Student } from '../lib/types';
-import { raceEvents,sessionPhase } from '../lib/seasonCycle';
+import { planHour,raceEvents,sessionPhase } from '../lib/seasonCycle';
 import { SeasonRaceGuide } from './SeasonRaceGuide';
 import { CyclePlanner } from './SeasonCycle';
 import { SeasonTraining } from './SeasonTraining';
@@ -57,7 +57,6 @@ function SeasonLesson({lesson,staff,child,students}:{lesson:Lesson;staff:boolean
   const [now,setNow]=useState(new Date()),[previewHour,setPreviewHour]=useState('');
   useEffect(()=>{const timer=setInterval(()=>setNow(new Date()),60000);return ()=>clearInterval(timer);},[]);
   const localHour=now.toLocaleTimeString('tr-TR',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit'});
-  const hour=previewHour||(date===now.toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'})?localHour:lesson.startTime);
   const programs=[...new Map(entries.map(e=>[e.raceDayId,e])).values()];
   const races=source==='tyf'?calendar.events:clubRaces;
   const available=races.filter(r=>r.endDate>=date);
@@ -67,6 +66,8 @@ function SeasonLesson({lesson,staff,child,students}:{lesson:Lesson;staff:boolean
     return {...t,title:linked?.title??t.title,start:linked?.startDate??t.start,end:linked?.endDate??t.end,missing:t.source!=='ozel'&&!linked};
   }).sort((a,b)=>a.start.localeCompare(b.start));
   const target=targets.find(t=>t.id===chosen)??targets.find(t=>dayDiff(date,t.end)<=2)??targets.at(-1);
+  const raceDay=!!target&&date>=target.start&&date<=target.end;
+  const hour=previewHour||planHour(date,now.toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'}),localHour,lesson.startTime,target);
   const phase=target?sessionPhase(target,date,hour):null;
   const sessionEvents=target&&child?raceEvents(target,entries,child.id,date):[];
   const load=useCollection<Load>('seasonLoads',{id:lesson.id+'_'+date}).find(l=>l.id===lesson.id+'_'+date);
@@ -97,10 +98,10 @@ function SeasonLesson({lesson,staff,child,students}:{lesson:Lesson;staff:boolean
       <p>{phaseTip[phase]}</p>{!target.finish&&<p>Eski yarış kaydında bitiş saati yok. Tam 48 saatlik toparlanma için {staff?'bitiş saatini kaydedin.':'antrenörden bitiş saatini isteyin.'}</p>}
       {staff&&<form onSubmit={async e=>{e.preventDefault();const data=new FormData(e.currentTarget);try{await db.update('seasonTargets',target.id,{finish:String(data.get('finish')),raceDayId:String(data.get('raceDayId'))});setMessage('Yarış programı güncellendi.');}catch{setMessage('Güncelleme kaydedilemedi.');}}} key={target.id}><label>Bitiş saati<input type="time" name="finish" defaultValue={target.finish??''} required/></label><label>Start programı<select name="raceDayId" defaultValue={target.raceDayId??''}><option value="">Ad ve tarihle eşleştir</option>{programs.map(e=><option key={e.raceDayId} value={e.raceDayId}>{e.meetTitle} · {dateTr(e.startDate)} · {e.raceDayId}</option>)}</select></label><button>Yarış bilgilerini güncelle</button></form>}<small>Faz tarihleri planlama varsayımıdır. <RefLink url={phase==='taper'?SOURCES.taper:SOURCES.period}>Yüzücülerde yük ve periyotlama araştırması</RefLink></small>
       {staff&&<button type="button" onClick={async()=>{if(window.confirm('Bu sezon hedefi kaldırılsın mı?'))try{await db.remove('seasonTargets',target.id);}catch{setMessage('Hedef kaldırılamadı.');}}}>Hedefi kaldır</button>}</>:<p className="muted">Ders için yarış hedefi henüz seçilmedi.</p>}</section>
-    {(phase==='race'||phase==='specific')&&<SeasonRaceGuide events={sessionEvents}/>}
+    {(phase==='race'||phase==='taper'||phase==='specific')&&<SeasonRaceGuide events={sessionEvents}/>}
     {staff&&<CyclePlanner lesson={lesson} targets={targets} date={date} child={child}/>}
     {staff&&<SeasonTraining key={[lesson.id,date,target?.id,phase,child?.id].join('/')} lesson={lesson} date={date} phase={phase} load={load} events={sessionEvents} taperDay={target?14-dayDiff(target.start,date):0}/>}
     {child&&<><SeasonPerformance key={child.id} child={child} students={students} staff={staff} date={date}/>
-    <FamilySeason key={child.id+'_'+date+'_'+target?.id} child={child} lesson={lesson} date={date} phase={phase} time={target&&date>=target.start&&date<=target.end?target.time:lesson.startTime} raceStart={target?.start} raceTime={target?.time} actualRace={!!target&&date>=target.start&&date<=target.end&&phase==='race'} load={load}/></>}
+    <FamilySeason key={child.id+'_'+date+'_'+target?.id} child={child} lesson={lesson} date={date} phase={phase} raceDay={raceDay} time={target&&raceDay?target.time:lesson.startTime} raceStart={target?.start} raceTime={target?.time} actualRace={raceDay&&phase==='race'} load={load}/></>}
   </>;
 }

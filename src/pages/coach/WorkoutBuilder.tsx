@@ -6,6 +6,7 @@ import { dateTr, STROKE_LABEL } from '../../lib/format';
 import { totalMs } from '../../lib/timer';
 import type { Workout } from '../../lib/types';
 import { useCoachData } from './useCoachData';
+import { WorkoutNote } from '../WorkoutNote';
 
 type Draft = { name: string; reps: number; distance: number; stroke: string; min: number; sec: number; cs: number; restMin: number; restSec: number };
 const blank = (): Draft => ({ name: '', reps: 4, distance: 100, stroke: 'Serbest', min: 2, sec: 0, cs: 0, restMin: 0, restSec: 30 });
@@ -78,7 +79,7 @@ export default function WorkoutBuilder() {
         </div>
       </form>
       <section className="card"><h2>Antrenmanlarım</h2><ul className="simple-list">{mine.map((w) => (
-        <li key={w.id}><span>{w.title}<small>{w.sets.length} set · {w.sets.reduce((s, x) => s + x.reps * x.distance, 0)} m{w.date ? ` · ${dateTr(w.date)}` : ''}</small></span></li>
+        <li key={w.id}><span>{w.title}<small>{w.sets.length} set · {w.sets.reduce((s, x) => s + x.reps * x.distance, 0)} m{w.date ? ` · ${dateTr(w.date)}` : ''}</small><WorkoutNote text={w.description} /></span></li>
       ))}</ul></section>
     </div>
   );

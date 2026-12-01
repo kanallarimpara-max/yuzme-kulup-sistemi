@@ -143,6 +143,25 @@ const checks = [
       assert.equal((await call('/season/draft',valid,seasonRequest)).status,422);
     } finally {env.AI.run=oldRun;delete firestore[key];delete firestore['seasonLibrary/current'];aiCount=0;}
   }],
+  ['Öğün örneği ekrandaki menüyle aynıdır, çocuk için yetişkin çalışması kullanılmaz', async () => {
+    const key='users/u1?mask.fieldPaths=role';
+    const ask=(body)=>call('/season/meal',valid,{method:'POST',body:JSON.stringify({phase:'race',load:'yogun',plant:true,junior:true,...body})});
+    firestore[key]={role:str('parent')};
+    const abstract='Adolescent swimmers reported their usual dietary intake before training.';
+    const put=title=>{firestore['seasonLibrary/current']={payload:str(JSON.stringify([{id:'PMC9',title,abstract}]))};};
+    const oldRun=env.AI.run;let sent;
+    try {
+      env.AI.run=async(_,o)=>{sent=JSON.parse(o.messages[1].content);return {response:JSON.stringify({id:'PMC9',sentence:0,menu:1,reason:'Alışılmış öğünler izlendi.'})};};
+      put('Nutritional intakes of adolescent swimmers');
+      assert.equal((await ask({easy:'evet'})).status,400);
+      assert.equal((await ask({easy:true})).status,200);
+      assert.deepEqual(sent.menus,['Pirinç, Tofu, Muz','Patates, Tofu, Elma püresi','Makarna, Tofu, Muz']);
+      assert.equal((await ask({})).status,200); // Alanı göndermeyen eski uygulama çalışmaya devam eder.
+      assert.equal(sent.menus[0],'Bulgur, Mercimek, Muz');
+      put('Elite collegiate swimmers nutrition');
+      assert.equal((await ask({easy:true})).status,422);
+    } finally {env.AI.run=oldRun;delete firestore[key];delete firestore['seasonLibrary/current'];aiCount=0;}
+  }],
   ['TYF sonuç satırı denetlenir', () => {
     const r = { id: 'tyf-s1-2026-07-03-serbest-100', clubId: 'c1', studentId: 's1', stroke: 'serbest', distance: 100, timeMs: 76360, date: '2026-07-03', meet: 'Yarış' };
     assert.equal(validResult(r), true);

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { athleteRecordScope, enrollmentScope } from '../lib/access';
 import { dateTr, money, STROKE_LABEL } from '../lib/format';
 import { formatSwimTime, parseSwimTime, paymentSummary } from '../lib/rules';
-import { mealClock, SOURCES, type Phase } from '../lib/season';
+import { dayDiff, mealClock, SOURCES, type Phase } from '../lib/season';
 import { bestRelay } from '../lib/seasonRelay';
 import { useSession } from '../lib/session';
 import { db, useCollection, type Row } from '../lib/store';
@@ -24,7 +24,7 @@ const meals = {
   recovery: 'İlk iki gün normal öğünlere ve sıvı alımına dönün. Seans sonrası örneğin yoğurt ve meyve, ana öğünde pilav, sebze ve baklagil seçilebilir.',
   past: 'Bir sonraki yarışa kadar ailenin olağan öğün düzenini sürdürün.'
 };
-export function FamilySeason({child,lesson,date,phase,time,load,raceStart,raceTime,actualRace}:{child:Student;lesson:Lesson;date:string;phase:Phase|null;time:string;load?:Load;raceStart?:string;raceTime?:string;actualRace:boolean}) {
+export function FamilySeason({child,lesson,date,phase,time,load,raceStart,raceTime,raceDay,actualRace}:{raceDay:boolean;child:Student;lesson:Lesson;date:string;phase:Phase|null;time:string;load?:Load;raceStart?:string;raceTime?:string;actualRace:boolean}) {
   const {user}=useSession();
   const record=useCollection<Family>('seasonFamily',{id:child.id})[0];
   const plans=useCollection<Enrollment>('enrollments',enrollmentScope(user)).filter(e=>e.studentId===child.id);
@@ -47,7 +47,7 @@ export function FamilySeason({child,lesson,date,phase,time,load,raceStart,raceTi
       <h3>Start öncesi odak</h3><p>Sporcu kendi kontrolündeki bir hareketi seçebilir. Örneğin “dönüşte duvardan güçlü it” sözünü önce antrenmanda deneyip yarışta kullanabilir.</p>
       <small><RefLink url="https://pubmed.ncbi.nlm.nih.gov/31185808/">Genç yüzücülerde iç konuşma ve hedef belirleme çalışması</RefLink></small>
     </section>
-    <MealPlan child={child} date={date} time={time} phase={phase} actualRace={actualRace} raceStart={raceStart} raceTime={raceTime} load={load}/>
+    <MealPlan restDay={!scheduled&&!load&&!raceDay} child={child} date={date} time={time} phase={phase} actualRace={actualRace} raceStart={raceStart} raceTime={raceTime} load={load}/>
     <SeasonMakeup child={child} lesson={lesson} legacy={record?.makeup}/>
     <AthleteLoad child={child} date={date}/>
     <details className="card"><summary>Çanta, okul, telafi ve evrak</summary><form onSubmit={save} className="stack">
@@ -55,7 +55,7 @@ export function FamilySeason({child,lesson,date,phase,time,load,raceStart,raceTi
       <label>Okul çıkışı<input type="time" value={prefs.school??''} onChange={e=>setChange({...change,school:e.target.value})}/></label>
       <p>{scheduled?'Ders '+lesson.startTime+'–'+lesson.endTime+(prefs.school&&prefs.school>=lesson.startTime?' · Okul çıkışıyla çakışıyor.':''):'Seçilen gün olağan ders programı dışında.'}</p>
 
-      {(['license','paper'] as const).map(k=><label key={k}>{k==='license'?'Lisans bitişi':'Evrak yenileme günü'}<input type="date" value={prefs[k]??''} onChange={e=>setChange({...change,[k]:e.target.value})}/>{prefs[k]&&prefs[k]!<date&&<strong>Süre doldu</strong>}</label>)}
+      {(['license','paper'] as const).map(k=><label key={k}>{k==='license'?'Lisans bitişi':'Evrak yenileme günü'}<input type="date" value={prefs[k]??''} onChange={e=>setChange({...change,[k]:e.target.value})}/>{prefs[k]&&(prefs[k]!<date?<strong>Süre doldu</strong>:dayDiff(prefs[k]!,date)<=30&&<strong>{prefs[k]===date?'Son gün bugün':dayDiff(prefs[k]!,date)+' gün kaldı, yenilemeyi planlayın'}</strong>)}</label>)}
       <button disabled={busy||!Object.keys(change).length}>Aile planını kaydet</button>{message&&<p role="status">{message}</p>}
       </form>{user?.role!=='coach'&&<><h3>Aidat</h3>{plans.length?plans.map(p=>{
         const sum=paymentSummary(p.installments,date);

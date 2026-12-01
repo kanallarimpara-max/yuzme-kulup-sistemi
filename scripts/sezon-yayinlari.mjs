@@ -1,6 +1,9 @@
 import { writeFileSync } from 'node:fs';
 const api = 'https://www.ebi.ac.uk/europepmc/webservices/rest/';
+const MAX=35; // Worker daha büyük dizini kabul etmez.
 const topics = [
+  // Yeni yayınlar arasında kaybolmasın diye kısa yarış temposu ayrı ve ilk sırada aranır.
+  'TITLE_ABS:"ultra-short race pace" OR TITLE_ABS:USRPT',
   'TITLE_ABS:taper* OR TITLE_ABS:periodization',
   'TITLE_ABS:"warm-up" OR TITLE_ABS:"warm up"',
   'TITLE_ABS:"race pace" OR TITLE_ABS:"interval training" OR TITLE_ABS:"sprint training"',
@@ -47,7 +50,7 @@ for (const topic of topics) {
   const hits=JSON.parse(await read(url)).resultList.result;
   let used=0;
   for (const h of hits) {
-    if (used>=5) break;
+    if (used>=5 || studies.size>=MAX) break;
     if (!/^PMC\d+$/.test(h.pmcid) || h.license!=='cc by' || !h.abstractText || !h.authorString || !h.pubTypeList?.pubType.includes('Journal Article') ||
         h.pubTypeList.pubType.some(t=>/review|editorial|comment|meta.analysis/i.test(t)) ||
         /retract|review|opportunities, challenges|protocol for|artistic swim|para.swim|open.water|caffeine|diabetes|supplement|water polo|hypoxi|animal|apnea|breath.hold/i.test(h.title)) continue;

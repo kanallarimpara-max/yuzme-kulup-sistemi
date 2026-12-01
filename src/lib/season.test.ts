@@ -4,10 +4,10 @@ import { bestRelay } from './seasonRelay';
 import type { Student, SwimResult } from './types';
 import library from '../data/seasonStudies.json';
 
-import { criticalPace,measuredTimes,sessionPhase,taperFraction,raceEvents,seasonSessions,syncUntil,weeklyLoad } from './seasonCycle';
+import { criticalPace,measuredTimes,planHour,sessionPhase,taperFraction,raceEvents,seasonSessions,sessionNote,syncUntil,weeklyLoad } from './seasonCycle';
 import type { Lesson, RaceEntry } from './types';
 const main={id:'A',start:'2027-01-04',end:'2027-01-06',time:'09:00',finish:'17:00',title:'Hedef',priority:'A' as const};
-import {dailyMeals,mealTime} from './seasonMeals';
+import {dailyMeals,mealTime,menuOptions,restMeals} from './seasonMeals';
 describe('Sezon uygulaması',()=>{
   it('eşitleme penceresi 14 günle sınırlıdır, sınır verilmezse bütün sezon hesaplanır',()=>{
     expect(syncUntil('2026-12-25')).toBe('2027-01-08');
@@ -30,14 +30,47 @@ describe('Sezon uygulaması',()=>{
     expect(mealTime('2027-01-01','02:30',-180)).toBe('2026-12-31 23:30');
     const plan=dailyMeals('2027-01-01','09:30',60,8,'race',true,true,true,'14:00',1);
     expect(plan.some(m=>m.label.includes('İki seans'))).toBe(true);
-    expect(plan.flatMap(m=>m.foods)).toContain('Nohut');
+    expect(plan.flatMap(m=>m.foods)).toContain('Tofu');
     expect(plan.flatMap(m=>m.foods)).not.toContain('Yumurta');
+  });
+  it('yarış öncesi menüde yüksek lifli besin, bitkisel menüde hayvansal besin bulunmaz',()=>{
+    const fibre=['Bulgur','Tam buğday makarnası','Tam tahıllı ekmek','Mercimek','Nohut','Fasulye','Armut','Elma','Mevsim sebzesi'];
+    for(const plant of [true,false])for(const choice of [0,1,2]){
+      const shown=[...dailyMeals('2027-01-01','09:30',60,8,'taper',false,plant,true,'16:00',choice),...dailyMeals('2027-01-01','09:30',60,8,'race',true,plant,false,'',choice),...restMeals('taper',plant,true,choice)].flatMap(m=>m.foods);
+      expect(shown.filter(f=>fibre.includes(f))).toEqual([]);
+      if(plant)expect([...shown,...dailyMeals('2027-01-01','09:30',60,8,'base',false,true,false,'',choice).flatMap(m=>m.foods)].filter(f=>['Yumurta','Tavuk','Balık','Yoğurt'].includes(f))).toEqual([]);
+      // Yapay zekâya sunulan seçenek ekrandaki öğünde aynen bulunur.
+      const normal=dailyMeals('2027-01-01','09:30',60,8,'base',false,plant,false,'',choice).flatMap(m=>m.foods);
+      expect(normal).toEqual(expect.arrayContaining(Object.values(menuOptions(plant,false)[choice])));
+    }
+    expect(restMeals('base',false,false).every(m=>!m.when&&!m.label.includes('Seans'))).toBe(true);
+  });
+  it('her otomatik antrenman mesafe ve dinlenme gerekçesini setle aynı yazar',()=>{
+    const lesson={startDate:'2026-10-01',endDate:'2027-01-08',startTime:'18:00',endTime:'20:00',weekdays:[0,1,2,3,4,5,6]} as Lesson;
+    const seen=new Set<string>();
+    for(const pool of [25,50])for(const s of seasonSessions(lesson,[main],lesson.startDate,2000,90,75,'Serbest',pool,34,16)){
+      const names=[...new Set(s.sets.map(x=>x.name))], rows=s.sets.filter(x=>x.name===names[1]), note=sessionNote(s);
+      seen.add(names[1].split(' · ').at(-1)!);
+      expect(names).toHaveLength(3);
+      expect(note).toContain('Ana set '+rows.length+'×'+pool+' m, tekrarlar arasında '+rows[0].restMs/1000+' sn');
+      expect(note.includes('hacim %'+Math.round(s.cut*100)+' azaltıldı')).toBe(s.cut>0&&s.phase!=='recovery');
+      expect(note).not.toContain('undefined');
+    }
+    expect([...seen].sort()).toEqual(['EN1','EN2','EN3','SP1','SP2','SP3']);
   });
   it('bitiş anı ve tam 48 saatte fazı değiştirir',()=>{
     expect(sessionPhase(main,main.end,'16:59')).toBe('race');
     expect(sessionPhase(main,main.end,'17:00')).toBe('recovery');
     expect(sessionPhase(main,'2027-01-08','16:59')).toBe('recovery');
     expect(sessionPhase(main,'2027-01-08','17:00')).toBe('past');
+  });
+  it('ileri tarihli yarış gününde ders saatini değil yarış saatini kullanır',()=>{
+    const hour=(date:string,today='2026-12-01')=>planHour(date,today,'18:40','17:00',main);
+    expect(hour(main.end)).toBe('09:00');
+    expect(sessionPhase(main,main.end,hour(main.end))).toBe('race');
+    expect(hour('2027-01-02')).toBe('17:00');
+    expect(hour(main.end,main.end)).toBe('18:40'); // Yarış bugünse gerçek saat geçerlidir.
+    expect(planHour('2027-01-02','2026-12-01','18:40','17:00')).toBe('17:00');
   });
   it('aynı gün yarışan iki programın ayaklarını karıştırmaz',()=>{
     const row={studentId:'s',rsvp:'katiliyor',startDate:main.start,endDate:main.end,meetTitle:'Hedef',events:[{date:main.start,name:'50 m serbest'}],raceDayId:'a'} as RaceEntry;
@@ -79,6 +112,12 @@ describe('Sezon planı', () => {
   it('pakette bulunan lisanslı yayınlardan kaynak getirir', () => {
     expect(library.studies.every(s=>s.license.startsWith('https://creativecommons.org/licenses/by/'))).toBe(true);
     expect(retrieve(library.studies,'taper','freestyle')).toHaveLength(3);
+    expect(retrieve(library.studies,'specific','freestyle',undefined,'SP1').some(s=>s.id==='PMC10537129')).toBe(true);
+    for(const zone of ['EN1','EN2','EN3','SP1','SP2','SP3'])for(const phase of ['base','specific','taper','race','recovery'] as const){
+      const found=retrieve(library.studies,phase,'freestyle',undefined,zone);
+      expect(found.length).toBeGreaterThan(0);
+      expect(found.some(s=>/sleep|cryostim|altitude|nutrition/i.test(s.title))).toBe(false);
+    }
   });
   it('karışık bayrakta dört farklı sporcu ile en düşük toplamı bulur', () => {
     const swimmers=['a','b','c','d'].map(id=>({id} as Student));

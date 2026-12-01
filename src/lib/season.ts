@@ -41,7 +41,8 @@ export function retrieve(studies:Study[],phase:Phase,stroke:string,index=indexSt
   const q=Object.entries(vector(terms(queries[phase]+' '+stroke+' '+(extra[zone]??'')),index.idf));
   const eligible=studies.filter(study=>{
     if(!zone)return true;
-    if(/nutrition|nutrient|legume|airway|clinical assessment/i.test(study.title))return false;
+    // Uyku, soğuk uygulama ve yükselti çalışmaları bir yüzme setinin mesafesine veya dinlenmesine dayanak olmaz.
+    if(/nutrition|nutrient|legume|airway|clinical assessment|sleep|cryostim|water therapy|altitude/i.test(study.title))return false;
     return !(['EN1','EN2'].includes(zone)&&/sprint interval|high.intensity|highly.intense|plyometric|heavy resistance|post.activation|potentiation/i.test(study.title));
   });
   return eligible.map(study=>({study,score:q.reduce((n,[t,w])=>n+w*(index.documents[study.id]?.[t]??0),0)}))
@@ -56,6 +57,8 @@ export function mealClock(time:string,hoursBefore:number) {
   return String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0');
 }
 export const SOURCES={
+  pace:'https://pmc.ncbi.nlm.nih.gov/articles/PMC10537129/',
+  critical:'https://ojs.ub.uni-konstanz.de/cpa/article/download/2156/2012',
   period:'https://doi.org/10.3389/fphys.2019.00363',
   taper:'https://doi.org/10.3389/fspor.2024.1353817',
   warm:'https://pubmed.ncbi.nlm.nih.gov/23579194/',

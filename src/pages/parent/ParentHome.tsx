@@ -6,6 +6,7 @@ import { downloadReceiptPdf } from '../../lib/pdf';
 import { type SkillCard } from '../../lib/skills';
 import SkillSummary from './SkillSummary';
 import MonthlyReport from './MonthlyReport';
+import { WorkoutNote } from '../WorkoutNote';
 import { useSession } from '../../lib/session';
 import { useCollection } from '../../lib/store';
 import { athleteRecordScope, enrollmentScope, noticeScope, studentScope } from '../../lib/access';
@@ -108,7 +109,7 @@ export default function ParentHome() {
               attendance={attendance} results={results} comments={comments} skills={skills.find((k) => k.studentId === s.id)} enrollment={plan} />
             <div><h2>Beceri karnesi</h2><SkillSummary marks={skills.find((k) => k.studentId === s.id)?.marks} /></div>
             <div className="two-col">
-              <div><h2>Antrenmanlar</h2>{assigned.length === 0 ? <p className="muted">Atanmış antrenman yok.</p> : <ul className="simple-list">{assigned.map((w) => <li key={w.id}><span>{w.title}<small>{w.date ? dateTr(w.date) : ''} · {setSummary(w.sets)}</small></span></li>)}</ul>}</div>
+              <div><h2>Antrenmanlar</h2>{assigned.length === 0 ? <p className="muted">Atanmış antrenman yok.</p> : <ul className="simple-list">{assigned.map((w) => <li key={w.id}><span>{w.title}<small>{w.date ? dateTr(w.date) : ''} · {setSummary(w.sets)}</small><WorkoutNote text={w.description} /></span></li>)}</ul>}</div>
               <div><h2>Devam durumu</h2>{marks.length === 0 ? <p className="muted">Henüz yoklama yok.</p> : <ul className="simple-list">{marks.map((a) => <li key={a.id}><span>{dateTr(a.date)}</span><em className={`badge ${MARK[a.marks[s.id]][1]}`}>{MARK[a.marks[s.id]][0]}</em></li>)}</ul>}</div>
             </div>
           </section>

@@ -1,4 +1,4 @@
-import { dayDiff, phaseAt, type Phase, type Priority } from './season.ts';
+import { dayDiff, phaseAt, SOURCES, type Phase, type Priority } from './season.ts';
 import type { Lesson, RaceEntry, Workout, SwimResult } from './types';
 import { sessionDates } from './rules.ts';
 
@@ -10,6 +10,11 @@ export function sessionPhase(t:RaceTarget,date:string,time:string):Phase {
   if(hours>=48) return 'past';
   if(hours>=0) return 'recovery';
   return phaseAt(t.start,t.end,date,t.priority);
+}
+/** Saat seçilmediyse bugün için şimdiki saat, yarış günü için yarışın saati, diğer günler için ders saati kullanılır. */
+export function planHour(date:string,today:string,nowHour:string,lessonHour:string,target?:Pick<RaceTarget,'start'|'end'|'time'>) {
+  if(date===today)return nowHour;
+  return target&&date>=target.start&&date<=target.end?target.time:lessonHour;
 }
 export function raceEvents(target:RaceTarget, entries:RaceEntry[], childId:string,date:string) {
   const own=entries.filter(e=>e.studentId===childId&&e.rsvp!=='katilmiyor');
@@ -51,7 +56,7 @@ const phaseBlocks:Record<Exclude<Phase,'past'>,[string,string,string]> = {
   specific:['Teknik ve dönüş · EN1','Kısa yarış temposu · SP1','Aktif toparlanma · EN1'],
   taper:['Akıcı teknik · EN1','Kısa yarış temposu ve çıkış · SP3','Rahat yüzme · EN1'],
   race:['Alışılmış su ısınması · EN1','Start, dönüş ve kısa yarış temposu · SP3','Rahat yüzme · EN1'],
-  recovery:['Rahat giriş · EN1','Düşük şiddetli teknik · EN1','Rahat bitiriş · EN1']
+  recovery:['Rahat giriş · EN1','Düşük şiddetli teknik, rahat hareket açıklığı · EN1','Rahat bitiriş · EN1']
 };
 export function measuredTimes(rows:SwimResult[],date:string,student:string,stroke:string,pool:string){
   const comparable=rows.filter(r=>r.studentId===student&&r.stroke===stroke&&r.pool===pool&&r.timeMs>0&&dayDiff(date,r.date)>=0&&dayDiff(date,r.date)<=56);
@@ -93,7 +98,7 @@ export function seasonSessions(lesson:Lesson,targets:RaceTarget[],from:string,ba
       let rest=10;
       if(i===1&&phase==='base'){
         speed=paces.EN2;
-        name='Aerobik temel ve kuvvet dayanıklılığı · EN2';
+        name='Aerobik temel · EN2';
       }else if(i===1&&focused){
         speed=paces.SP1;rest=20;name='Kısa tekrarlarla yarış temposu · SP1';
         if(phase==='specific'&&variant===1){
@@ -111,6 +116,30 @@ export function seasonSessions(lesson:Lesson,targets:RaceTarget[],from:string,ba
     const units=phase==='recovery'?2:phase==='specific'?7:phase==='base'?5:4;
     return [{date,phase,target,meters:lengths*pool,cut,sets,minutes,effort:units,fits:minutes<=Math.min(240,available)}];
   });
+}
+/** Açıklama metni değişince artırılır; eşitleme önceden yazılmış yakın dersleri de yeniler. */
+export const NOTE_VERSION=2;
+/** Otomatik antrenmanın ana setini açıklar. Araştırma bulgusu ile planlama varsayımını ayrı ayrı yazar. */
+export function sessionNote(s:ReturnType<typeof seasonSessions>[number]) {
+  // Isınma ve bitiriş setleri adlarıyla ayrılır; ana set ortadaki bloktur.
+  const names=[...new Set(s.sets.map(x=>x.name))];
+  const main=s.sets.filter(x=>x.name===names[1]);
+  const zone=names[1].split(' · ').at(-1)!;
+  const why:Record<string,[string,string?]>={
+    EN1:['Yarış sonrasında hacim olağan seansın %40’ına iner ve tempo rahat tutulur. Bu oran bir planlama varsayımıdır; dinlenme veya hafif yüzmeyi sporcunun durumuna göre antrenör seçer.'],
+    EN2:['Amaç, tekniği koruyarak sürdürülebilir tempoda yüzmektir. Üst düzey yüzücülerin 25 haftalık kayıtlarında antrenmanın çoğu düşük ve orta şiddetteydi. Bu bulgu, çocuklar için doz önerisi değildir. Kuvvet dayanıklılığı bölümünü yaşa uygun olarak antrenör ekler.',SOURCES.period],
+    EN3:['Tempo, girilen 200 ve 400 m ölçümlerinden hesaplanan kritik hızdır. Kan laktatı ölçülmemiştir.',SOURCES.critical],
+    SP1:['Kısa tekrarla yarış temposunu teknik bozulmadan korumak amaçlanır. Yaklaşık 13 yaşındaki 18 yüzücüde 20×25 m yarış temposu seti, 5×50 m sete göre daha yüksek hız ve daha düşük algılanan zorluk gösterdi. Çalışma tek seansın etkisini ölçtü; uzun vadeli gelişimi göstermez.',SOURCES.pace],
+    SP2:['Uzun dinlenme, yüksek hızdaki tekrarların kalitesini korumak içindir. Bu doz için doğrudan bir araştırma kullanılmadı.'],
+    SP3:['Uzun dinlenme, her kısa tekrara dinç başlamak içindir. Bu doz için doğrudan bir araştırma kullanılmadı.'],
+  };
+  const [text,source]=why[zone];
+  const lines=[s.meters+' m · '+s.target.priority+' yarışı · Antrenörün onayladığı grup temposu.',
+    'Ana set '+main.length+'×'+main[0].distance+' m, tekrarlar arasında '+main[0].restMs/1000+' sn dinlenme. '+text,
+    'Tekrar sayısı ders hacminden, mesafe havuz boyundan hesaplandı. Dinlenme süresi planlama varsayımıdır; antrenör gruba göre değiştirir.'];
+  if(source)lines.push('Kaynak: '+source);
+  if(s.cut>0&&s.phase!=='recovery')lines.push('Yarış yaklaştığı için hacim %'+Math.round(s.cut*100)+' azaltıldı. %40–60 aralığı planlama kuralıdır. Üst düzey yüzücülerle yapılan bir çalışmada hacim azaltmaya aşırı yorgun giren grup aynı gelişimi göstermedi; bu yüzden önce yorgunluğu kontrol edin.','Kaynak: '+SOURCES.taper);
+  return lines.join('\n');
 }
 export function weeklyLoad(history:{date:string;minutes:number;effort:number}[],date:string){
   const weeks=[0,0,0,0],counts=[0,0,0,0];
