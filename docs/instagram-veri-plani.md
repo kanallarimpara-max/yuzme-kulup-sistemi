@@ -46,6 +46,30 @@ Profildeki gönderi sayısı 20'den 16'ya düştü, yeni filmle 17 oldu. Dünya 
 
 Saat 20.10: 18 gönderi, 29 takipçi, 44 takip. İlk yarış filmi 134, 23.58 Reels'i 195 izlenmede. Yeni bölümün ilk kontrolde izlenmesi 0.
 
+## Analiz (1.12.2026, saat 21.05, Instagram istatistik sayfaları)
+
+| İçerik | Görüntülenme | Görüntüleyen | Takipçi olmayan (görüntülenme) | Etkileşim | Etkileşen hesap | Paylaşım | Takip |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Saat 23.58 (grup) | 222 | 162 | %81,8 | 74 | 21 | 51 | 10 |
+| Kim kazandı? | 288 | 204 | %94,3 | 2 | 2 | 0 | 0 |
+| Yarış filmi, 1. bölüm | 198 | 141 | %82,7 | 5 | 3 | 0 | 0 |
+| Yarış günü velisi | 146 | 118 | %95,9 | 3 | 2 | 0 | 0 |
+| Dünya rekoru | 131 | 113 | %93,8 | 2 | 1 | 0 | 0 |
+| Son set | 129 | 111 | %93,8 | 4 | 3 | 0 | 0 |
+| Aidat günü finali, 2. bölüm | 109 | 48 | %90,5 | 4 | 2 | 0 | 0 |
+| Altın-gümüş 0,06 (kaydırmalı) | 46 | 15 | %2,2 | 2 | 1 | 0 | 0 |
+| Kulübün bu listede mi? (kaydırmalı) | 39 | 13 | %2,6 | 1 | 1 | 0 | 0 |
+
+Bu 9 içerik toplam 1308 görüntülenme ve 97 etkileşim aldı; etkileşimin 74'ü 23.58 Reels'inden geldi. Hiçbirinde yorum yok. Takipçi 31 (gün başında 21). Görüntüleyenler içerikler arasında tekrar edebilir, toplanmaz. Paylaşım saatleri farklıdır, sayılar kesin karşılaştırma değildir.
+
+Yorum: Veli grubu mizahı paylaşım ve takip getirdi, "Kim kazandı?" en çok görüntülendi ama paylaşım ve takip almadı. Kaydırmalı gönderiler neredeyse yalnız takipçilere ulaştı. İki yarış filmi 0 paylaşım aldı. 10 doğrudan gönderimden sonra ilk filmde 0 paylaşım görünmesi, kendi gönderimlerimizin bu sayıya girmediğini düşündürür (gecikme de olabilir). 23.58'deki 51 paylaşımın kaynağı doğrulanmadı.
+
+30 günlük toplamlar (2.863 görüntülenme, 1.134 görüntüleyen, 126 etkileşim, 14 etkileşen hesap, 125 profil ziyareti) başlangıçla birebir aynı, bu yüzden bugünkü toplamı göstermeyebilir. Profil hareketleri 131, bağlantı dokunuşu 6. Ortalama izlenme süresi görülemedi.
+
+Gelen kutusu önizlemelerinde yaklaşık 20.12-20.18 arasında kulüp ve kişisel ders hesaplarına gönderimler var (Claude yapmadı, toplam sayılmadı). Dragos'un yapay zekâ asistanı paylaşımı eğlenceli bulduğunu yazdı ve ekibe yönlendirdi; insan yanıtı değildir. Normal mesaj isteği yoktu, gizlenen istekler açılmadı. Bildirim paneli açılmadı. Görülen sayfalarda uyarı yoktu, hesap durumu doğrulanmadı.
+
+Öneri: 23.58'in devamı (yarış sabahı veli grubu), ilk saniyede soru ve sonda "kulüp grubuna gönder" çağrısı. Kişisel hesaplara toplu gönderim yapılmaz.
+
 ## Diğer platformlar ve reklam
 
 TikTok, YouTube ve Facebook hesaplarının açıldığına dair kayıt yok. Hesap açma, sözleşme kabulü ve ücretli reklam için kullanıcının ayrıca onayı gerekir. Ödeme bilgisini kullanıcı girer. Dikey filmler TikTok ve YouTube Shorts için de uygundur.
