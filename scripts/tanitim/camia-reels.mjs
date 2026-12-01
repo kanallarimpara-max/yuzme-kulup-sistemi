@@ -3,6 +3,7 @@
 //   son-set     : antrenör mizahı, kurgu
 //   yaris-velisi: veli mizahı, kurgu
 //   grup        : uygulama tanıtımı; sohbet kurgu, ekranlar yerel demo kulübünden (önce grup-ekran.mjs)
+//   sabah       : 23.58'in devamı, yarış sabahı veli grubu; sohbet kurgu, ekran yerel demo kulübünden
 // Kullanım: node scripts/tanitim/camia-reels.mjs <ad> [saniye...]   (saniye verilirse yalnız o kareleri çıkarır)
 import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { spawn, execFileSync } from 'node:child_process';
@@ -49,7 +50,50 @@ const ANSWERS = [
   ['Hangi kulvarda?', 'kulvar', 'Yarış programı', 602], ['Gelişimi nasıl?', 'beceri', 'Beceri karnesi', 806],
 ];
 
+const MORNING = [
+  [0, 'Panik veli', 'Ben hiç uyumadım'], [0, 'Erkenci veli', 'Günaydın, biz yoldayız 🚗'], [0, 'Uykulu veli', 'Yarış bugün müydü?'], [0, 'Panik veli', 'Hangi havuz??'], [0, 'Sakin veli', 'Yukarıda yazıyor 👆'],
+  [1, 'Panik veli', 'Bone kimde?'], [1.9, 'Yedekçi veli', 'Bende 4 tane var'], [2.7, 'Panik veli', 'Gözlük kimde?'], [3.4, 'Yedekçi veli', '6 tane de o var'],
+  [4.3, 'Navigasyoncu veli', 'Geldik, havuz kapalı 🤔'], [5.3, 'Sakin veli', 'Orası geçen yılki havuz'], [6.3, 'Navigasyoncu veli', 'Biz yanlış şehirdeyiz 😶'],
+  [7.4, 'Erkenci veli', '👍'], [8, 'Uykulu veli', 'Yarış bugün müydü?'],
+];
+
 const REELS = {
+  sabah: {
+    seconds: 16.875, bars: 9, seed: 512, transpose: 4, energies: [2, 2, 2, 3, 3, 1, 3, 2, 2],
+    html: () => page('#6b4df0', '#fff', `
+.box{position:absolute;left:84px;width:846px;top:704px;height:786px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.m{flex:none;align-self:flex-start;max-width:820px;background:#fff;color:#160c3d;border-radius:34px;padding:16px 34px 20px;margin-top:18px;transform-origin:left bottom}
+.m:nth-child(even){align-self:flex-end;background:#160c3d;color:#fff;transform-origin:right bottom}
+.m small{display:block;font-size:31px;opacity:.78}.m b{font-size:56px;font-weight:600;line-height:1.15}
+#badge{position:absolute;left:560px;top:400px;width:370px;height:126px;border-radius:63px;background:#160c3d;display:grid;place-items:center;font-size:84px;font-weight:500}
+.full{position:absolute;inset:0;opacity:0}
+.card{position:absolute;left:84px;width:846px;top:680px;border-radius:30px;overflow:hidden;background:#fff;padding:34px;border:10px solid #160c3d}
+.card div{height:590px;overflow:hidden}.card img{display:block;width:100%}`, `
+<div class="brand">${logoSvg(50)}Kulvar360</div>
+<h1 class="abs" style="left:84px;top:280px;font-size:78px;white-space:nowrap">Yarış sabahı veli grubu</h1>
+<div class="abs mono" id="clock" style="left:78px;top:386px;font-size:148px;font-weight:500;line-height:1">05.12</div>
+<div id="badge"><span><span id="n" class="mono">12</span> <small style="font-size:38px">mesaj</small></span></div>
+<div class="abs" style="left:84px;top:566px;background:#ffd84d;color:#160c3d;border-radius:20px;padding:8px 30px 14px;font-size:60px;font-weight:600">Sen hangisisin?</div>
+<div class="box">${MORNING.map(([, who, text], i) => `<div class="m" id="m${i}"><small>${who}</small><b>${text}</b></div>`).join('')}</div>
+<div class="full" id="turn" style="background:#160c3d"><h1 class="abs" style="left:84px;width:846px;top:540px;font-size:124px">Oysa hepsi <span style="color:#ffd84d">tek ekranda</span> yazıyordu.</h1></div>
+<div class="full" id="app" style="background:#ffd84d;color:#160c3d"><div class="brand">${logoSvg(50)}Kulvar360</div>
+  <h1 class="abs" style="left:84px;width:860px;top:290px;font-size:104px">Nerede? Kaçta?<br>Hangi kulvar?</h1>
+  <p class="abs" style="left:84px;top:560px;font-size:46px">Uygulamada: Yarış programı</p>
+  <div class="card" id="card"><div><img src="${screen('kulvar')}"></div></div>
+  <p class="abs" style="left:84px;top:1404px;font-size:30px">Örnek veriler</p></div>
+<div class="full" id="end" style="background:#160c3d"><div class="brand">${logoSvg(50)}Kulvar360</div><div class="abs" style="left:84px;width:846px;top:330px">
+  <h1 style="font-size:128px">Yanlış şehre gidecek veli kim?</h1>
+  <div id="e2" style="display:inline-block;background:#ffd84d;color:#160c3d;border-radius:30px;padding:30px 44px 40px;margin-top:64px"><h1 style="font-size:100px">Bunu ona<br>gönder 😄</h1></div>
+  <p id="e3" style="font-size:44px;line-height:1.35;color:#cfc6f5;margin-top:64px">Kulübün için 2 hafta ücretsiz deneme:<br>bize DENEME yaz</p></div></div>`, `
+const M=${JSON.stringify(MORNING.map((c) => c[0]))},TURN=9.375,APP=10.9,END=13.125;
+window.render=(t)=>{
+  M.forEach((at,i)=>{const e=$('m'+i);const on=at===0||t>=at;e.style.display=on?'block':'none';const k=at===0?1:ease((t-at)/0.22);e.style.transform='scale('+(0.8+0.2*k)+')';e.style.opacity=k;});
+  const k=clamp((t-0.6)/7.8);$('n').textContent=Math.round(12+174*k*k);const m=Math.round(312+156*k);$('clock').textContent=String(Math.floor(m/60)).padStart(2,'0')+'.'+String(m%60).padStart(2,'0');
+  $('turn').style.opacity=t>=TURN?1:0;$('app').style.opacity=t>=APP?1:0;$('card').style.transform='translateY('+(1-ease((t-APP)/0.35))*180+'px)';
+  $('end').style.opacity=t>=END?1:0;pop('e2',END+0.7,t);pop('e3',END+1.5,t);
+};`),
+  },
+
   grup: {
     seconds: 22.5, bars: 12, seed: 88, transpose: 2, energies: [2, 2, 3, 1, 3, 3, 3, 3, 3, 3, 2, 2],
     html: () => page('#ff6a45', '#1d1030', `

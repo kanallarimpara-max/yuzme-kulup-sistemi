@@ -29,6 +29,7 @@ Bu yetki kişilere mesaj, başka hesaplara yorum, toplu takip, para harcama ve h
 | 1.12.2026 | Kaydırmalı, 8 görsel: Kulübün bu listede mi? | https://www.instagram.com/kulvar.360/p/DgaWEYVjfiC/ | `kulup-listesi.mjs`, `kulup-listesi.json` |
 | 1.12.2026 | Reels: Yüzme tarihinin en garip finali, 50 m kulüp yönetimi (karakterli tanıtım filmi) | https://www.instagram.com/kulvar.360/reel/DgaabsrzUi-/ | `final-ekran.mjs`, `final-yaris.mjs` |
 | 1.12.2026 | Reels: Aidat günü finali, 100 m çok karışık (film serisi, 2. bölüm) | https://www.instagram.com/kulvar.360/reel/Dgae_RUzxOD/ | `final-yaris.mjs aidat` |
+| 1.12.2026 | Reels: Yarış sabahı veli grubu, sen hangisisin? (23.58'in devamı, 16,9 sn) | https://www.instagram.com/kulvar.360/reel/DgaxGYdzxo-/ | `camia-reels.mjs sabah` |
 
 Biyografi 1.12.2026'da değişti: "Yüzmenin verisi, yarışları ve havuz halleri / Yüzücü, veli ve antrenörler için / Kulüplere yönetim sistemi: 2 hafta ücretsiz dene".
 
@@ -69,6 +70,14 @@ Yorum: Veli grubu mizahı paylaşım ve takip getirdi, "Kim kazandı?" en çok g
 Gelen kutusu önizlemelerinde yaklaşık 20.12-20.18 arasında kulüp ve kişisel ders hesaplarına gönderimler var (Claude yapmadı, toplam sayılmadı). Dragos'un yapay zekâ asistanı paylaşımı eğlenceli bulduğunu yazdı ve ekibe yönlendirdi; insan yanıtı değildir. Normal mesaj isteği yoktu, gizlenen istekler açılmadı. Bildirim paneli açılmadı. Görülen sayfalarda uyarı yoktu, hesap durumu doğrulanmadı.
 
 Öneri: 23.58'in devamı (yarış sabahı veli grubu), ilk saniyede soru ve sonda "kulüp grubuna gönder" çağrısı. Kişisel hesaplara toplu gönderim yapılmaz.
+
+### 22.50 kontrolü ve sonraki adımlar
+
+19 gönderi, 32 takipçi. Reels izlenmeleri: Kim kazandı 348, 23.58 244 (51 paylaşım, 11 takip), yarış filmi 237, Yarış velisi 151, Aidat finali 134, Son set 134, Dünya rekoru 133. "Yarış sabahı" Reels'inde ölçülecekler: paylaşım, yorum ve takip. Karşılaştırma yayından yaklaşık 2,5 saat sonraki 23.58 verisiyle yapılır (222 görüntülenme, 51 paylaşım, 10 takip); paylaşım saatleri farklı olduğu için kesin test sayılmaz.
+
+- 1 Aralık'ta çok sayıda Reels paylaşıldı. 2 Aralık'ta en fazla 1-2 içerik paylaşılır.
+- "Yarış sabahı" paylaşım ve takip getirirse veli grubu serisi sürer. Getirmezse "Kim kazandı?" gibi soruyla başlayan kısa bir içerik denenir.
+- Yorumlar ve DENEME mesajları önce yanıtlanır, metinler kullanıcı onayından geçer. Toplu takip ve mesaj yapılmaz.
 
 ## Diğer platformlar ve reklam
 

@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Kullanıcı onaylarsa 23.58'in devamını üret (yarış sabahı veli grubu). Dragos ekibini kullanıcı arar. Veli sayfası düzeltmeleri veli-sayfasi dalında bekliyor
+2 Aralık'ta yeni Reels'in paylaşım, yorum ve takip sayılarını 23.58 ile karşılaştır, en fazla 1-2 içerik paylaş. Müşteri yanıtlarını kullanıcı onayına sun. Veli sayfası düzeltmeleri veli-sayfasi dalında bekliyor
 
 ## Modüller
 
@@ -39,6 +39,7 @@ Kullanıcı onaylarsa 23.58'in devamını üret (yarış sabahı veli grubu). Dr
 
 ## Son kayıtlar
 
+- 2026-12-01: 'Yarış sabahı veli grubu' Reels'i paylaşıldı ve profilde doğrulandı (DgaxGYdzxo-, 19 gönderi, 32 takipçi)
 - 2026-12-01: Instagram analizi yazıldı: 23.58 Reels'i 51 paylaşım ve 10 takiple açık ara en iyi sonuç, takipçi 31
 - 2026-12-01: Film serisinin 2. bölümü 'Aidat günü finali' Instagram'da paylaşıldı ve doğrulandı (Dgae_RUzxOD). 5 kulüp mesajsız takip edildi, yeni mesaj gönderilmedi
 - 2026-12-01: Yarış filmi 1 Aralık'ta 9 yeni kulüp hesabına tek tek gönderildi (Kayseri ile günlük sınır 10). Tekirdağ Yüzme Kulübü mesaj isteklerini kabul etmiyor
