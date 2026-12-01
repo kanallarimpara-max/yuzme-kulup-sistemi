@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Bireysel sporcu ve antrenör satışını ve paket yetkilerini tamamla.
+Bireysel paketlerin yayına alınması ve platform yöneticisinin belirleyeceği satış koşullarının girilmesi.
 
 ## Modüller
 
@@ -39,6 +39,7 @@ Bireysel sporcu ve antrenör satışını ve paket yetkilerini tamamla.
 
 ## Son kayıtlar
 
+- 2026-12-02: Bireysel sporcu ve antrenör paketleri, satış onayı, özel öğrenci takibi ve aylık veli hedefi eklendi
 - 2026-12-02: Veli sezon ekranı ve antrenör onaylı menüler güncel ana sürüme birleştirildi
 - 2026-12-01: 'Yarış sabahı veli grubu' Reels'i paylaşıldı ve profilde doğrulandı (DgaxGYdzxo-, 19 gönderi, 32 takipçi)
 - 2026-12-01: Instagram analizi yazıldı: 23.58 Reels'i 51 paylaşım ve 10 takiple açık ara en iyi sonuç, takipçi 31

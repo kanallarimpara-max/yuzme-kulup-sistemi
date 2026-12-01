@@ -50,14 +50,13 @@ export function parseStartPages(pages: PdfItem[][]): StartEvent | null {
   return header ? { ...header, title, date, entries } : null;
 }
 
-export type StartAthlete = { id: string; firstName: string; lastName: string; birthYear: number; gender: 'K' | 'E' };
+export type StartAthlete = { federationClub?: string; id: string; firstName: string; lastName: string; birthYear: number; gender: 'K' | 'E' };
 
 /** Kulüp adı, doğum yılı ve yıldızlı ad birlikte tutan, tek adaylı satırları eşleştirir. */
-export function matchStartEntries(event: StartEvent, clubName: string, athletes: StartAthlete[]) {
+export function matchStartEntries(event: StartEvent, clubName: string, athletes: StartAthlete[], individual = false) {
   const out: Array<{ athlete: StartAthlete; entry: StartEntry }> = [];
   for (const entry of event.entries) {
-    if (classifyMatch(clubMatchScore(entry.club, clubName)) !== 'auto') continue;
-    const candidates = athletes.filter((a) => a.gender === event.gender && a.birthYear === entry.birthYear && maskedNameMatches(entry.maskedName, `${a.firstName} ${a.lastName}`));
+    const candidates = athletes.filter((a) => classifyMatch(clubMatchScore(entry.club, individual ? a.federationClub || '' : clubName)) === 'auto' && a.gender === event.gender && a.birthYear === entry.birthYear && maskedNameMatches(entry.maskedName, `${a.firstName} ${a.lastName}`));
     if (candidates.length === 1) out.push({ athlete: candidates[0], entry });
   }
   return out;

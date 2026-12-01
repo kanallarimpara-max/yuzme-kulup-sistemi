@@ -34,8 +34,9 @@ export async function embedLibrary(request,env,json) {
 
 export async function draftSeason(request,env,uid,json,model) {
   const headers=await auth(env);
-  const profile=await fetch(root(env)+'/users/'+encodeURIComponent(uid)+'?mask.fieldPaths=role',{headers});
-  if(!profile.ok || !['coach','admin'].includes((await profile.json()).fields?.role?.stringValue)) return json({error:'Antrenör veya kulüp yöneticisi oturumu gerekli.'},403);
+  const profile=await fetch(root(env)+'/users/'+encodeURIComponent(uid)+'?mask.fieldPaths=accountPlan&mask.fieldPaths=role',{headers});
+  const profileFields=profile.ok?(await profile.json()).fields:null;
+  if(!profile.ok || profileFields?.accountPlan || !['coach','admin'].includes(profileFields?.role?.stringValue)) return json({error:'Antrenör veya kulüp yöneticisi oturumu gerekli.'},403);
   const b=await request.json();
   if(!Object.hasOwn(phaseNames,b.phase) || b.phase==='past' || !['freestyle','breaststroke','backstroke','butterfly','medley'].includes(b.stroke) || !zones.includes(b.zone)
      || ![25,50].includes(b.pool??25) || b.distance<(b.pool??25) || !Number.isInteger(b.reps) || b.reps<1 || b.reps>24 || ![25,50,100,200].includes(b.distance) || !Number.isInteger(b.rest) || b.rest<5 || b.rest>300)
@@ -74,8 +75,9 @@ export async function mealEvidence(request,env,uid,json,model){
   if(!Object.hasOwn(phaseNames,b.phase)||!['olagan','yogun'].includes(b.load)||typeof b.plant!=='boolean'||typeof b.junior!=='boolean'||!['boolean','undefined'].includes(typeof b.easy))
     return json({error:'Öğün planı bilgisi geçersiz.'},400);
   const headers=await auth(env);
-  const profile=await fetch(root(env)+'/users/'+encodeURIComponent(uid)+'?mask.fieldPaths=role',{headers});
-  if(!profile.ok||!['coach','admin'].includes((await profile.json()).fields?.role?.stringValue))return json({error:'Yetkisiz.'},403);
+  const profile=await fetch(root(env)+'/users/'+encodeURIComponent(uid)+'?mask.fieldPaths=accountPlan&mask.fieldPaths=role',{headers});
+  const profileFields=profile.ok?(await profile.json()).fields:null;
+  if(!profile.ok||profileFields?.accountPlan || !['coach','admin'].includes(profileFields?.role?.stringValue))return json({error:'Yetkisiz.'},403);
   const library=await fetch(root(env)+'/seasonLibrary/current',{headers});
   if(!library.ok)return json({error:'Yayın dizini yüklenemedi.'},503);
   const papers=mealPapers(JSON.parse((await library.json()).fields.payload.stringValue),b.junior);

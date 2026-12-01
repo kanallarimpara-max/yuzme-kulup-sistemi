@@ -50,6 +50,10 @@ import PreRegDesign from './pages/secretary/PreRegDesign';
 import Registrations from './pages/secretary/Registrations';
 import StudentsPayments from './pages/secretary/StudentsPayments';
 
+import { IndividualPurchase } from './pages/IndividualSales';
+import { SoloDashboard, SoloCoachStudents, AthleteSeason } from './pages/IndividualPanel';
+import { packageLocked, planNames } from './lib/individual';
+
 type NavItem = { to: string; label: string; icon: typeof Waves; roles: Role[] };
 
 const NAV: NavItem[] = [
@@ -126,7 +130,7 @@ function Shell() {
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => setMenuOpen(false), [pathname]);
   if (!user) return <Navigate to="/giris" replace />;
-  const items = NAV.filter((n) => n.roles.includes(user.role));
+  const items = NAV.filter((n) => n.roles.includes(user.role) && !(user.accountPlan === 'athlete' && n.to === '/sporcularim'));
   // Menüde olmayan sayfa adres çubuğundan da açılamaz. Asıl veri yetkisi Firestore kurallarındadır.
   if (!items.some((n) => n.to === pathname)) return <Navigate to="/panel" replace />;
   return (
@@ -134,11 +138,11 @@ function Shell() {
       <aside className="sidebar">
         <div className="brand">
           <span className={club?.logoUrl || design.logoUrl ? 'brand-mark' : 'brand-mark logo'}><img src={club?.logoUrl || design.logoUrl || './icon.svg'} alt="" /></span>
-          <span><strong>{club?.name ?? design.appName}</strong><small>{ROLE_LABEL[user.role]}</small></span>
+          <span><strong>{club?.name ?? design.appName}</strong><small>{user.accountPlan ? planNames[user.accountPlan] : ROLE_LABEL[user.role]}</small></span>
         </div>
         <nav className={menuOpen ? 'open' : ''}>
           {items.map(({ to, label, icon: Icon }) => (
-            <NavLink key={`${to}-${label}`} to={to}><Icon size={18} /><span>{label}</span></NavLink>
+            <NavLink key={`${to}-${label}`} to={to}><Icon size={18} /><span>{packageLocked(user.accountPlan,to) ? '🔒 ' : ''}{label}</span></NavLink>
           ))}
         </nav>
         <div className="sidebar-foot">
@@ -147,8 +151,8 @@ function Shell() {
       </aside>
       <ErrorToast />
       {user.tempPassword && pathname !== '/ayarlar' && <TempPasswordNotice uid={user.id} />}
-      {pathname !== '/mesajlar' && <IncomingCall uid={user.id} />}
-      <main className="content">{user.role !== 'super' && AD_SLOT[pathname] && <AdSlot slot={AD_SLOT[pathname]} />}<Outlet /></main>
+      {user.accountPlan !== 'athlete' && pathname !== '/mesajlar' && <IncomingCall uid={user.id} />}
+      <main className="content">{user.role !== 'super' && AD_SLOT[pathname] && <AdSlot slot={AD_SLOT[pathname]} />}{packageLocked(user.accountPlan,pathname) ? <section className="card"><h1>{items.find(n=>n.to===pathname)?.label}</h1><p>🔒 Bu özellik kulüp paketinde açılır.</p></section> : <Outlet />}</main>
     </div>
   );
 }
@@ -159,15 +163,16 @@ export default function App() {
   useRankRefresh(user?.id);
   const { pathname } = useLocation();
   // Ön kayıt sırasında hesap açılıp kapanır; form yeniden yüklenirse başarı mesajı kaybolur.
-  if (!ready && !pathname.startsWith('/on-kayit/')) return <div className="center-screen">Yükleniyor…</div>;
+  if (!ready && pathname !== '/bireysel-paketler' && !pathname.startsWith('/on-kayit/')) return <div className="center-screen">Yükleniyor…</div>;
   return (
     <Routes>
       <Route path="/" element={user ? <Navigate to="/panel" replace /> : <Landing />} />
+      <Route path="/bireysel-paketler" element={user ? <Navigate to="/panel" replace /> : <IndividualPurchase />} />
       <Route path="/giris" element={user ? <Navigate to="/panel" replace /> : <Login />} />
       <Route path="/on-kayit/:slug" element={<PreRegister />} />
       <Route path="/kronometre/ekran" element={user?.role === 'coach' || user?.role === 'admin' ? <TimerDisplay /> : <Navigate to="/giris" replace />} />
       <Route element={<Shell />}>
-        <Route path="/panel" element={<Dashboard />} />
+        <Route path="/panel" element={user?.accountPlan ? <SoloDashboard /> : <Dashboard />} />
         <Route path="/kronometre/kontrol" element={<TimerControl />} />
         <Route path="/dersler" element={<Lessons />} />
         <Route path="/kulup" element={<ClubSetup />} />
@@ -176,7 +181,7 @@ export default function App() {
         <Route path="/barajlar" element={<Standards />} />
         <Route path="/canli-sonuclar" element={<LiveResults />} />
         <Route path="/takvim" element={<RaceCalendar />} />
-        <Route path="/sezon-plani" element={user && ['coach','admin','parent'].includes(user.role)
+        <Route path="/sezon-plani" element={user?.accountPlan === "athlete" ? <AthleteSeason user={user}/> : user && ['coach','admin','parent'].includes(user.role)
           ? <Suspense fallback={<p>Sezon planı yükleniyor…</p>}><SeasonPlan /></Suspense> : <Navigate to="/panel" replace />} />
         <Route path="/doluluk" element={<Capacity />} />
         <Route path="/beceri" element={<SkillCards />} />
@@ -195,7 +200,7 @@ export default function App() {
         <Route path="/antrenman-pazari" element={<WorkoutStore />} />
         <Route path="/market" element={<Market />} />
         <Route path="/yoklama" element={<Attendance />} />
-        <Route path="/ogrencilerim" element={<MyStudents />} />
+        <Route path="/ogrencilerim" element={user?.accountPlan === "trainer" ? <SoloCoachStudents /> : <MyStudents />} />
         <Route path="/derece" element={<ResultsEntry />} />
         <Route path="/performans" element={<Performance />} />
         <Route path="/ders-analizi" element={<SessionAnalysis />} />

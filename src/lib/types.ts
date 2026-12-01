@@ -13,7 +13,8 @@ export const ROLE_LABEL: Record<Role, string> = {
   parent: 'Veli',
 };
 
-export type User = Row & { name: string; role: Role; tag: string; isPublic: boolean; branchIds?: string[]; bio?: string; avatarUrl?: string; tempPassword?: boolean };
+export type IndividualPlan = 'athlete' | 'trainer';
+export type User = Row & { accountPlan?: IndividualPlan; name: string; role: Role; tag: string; isPublic: boolean; branchIds?: string[]; bio?: string; avatarUrl?: string; tempPassword?: boolean };
 export type Contact = Row & { fromId: string; toId: string; memberIds: string[]; status: 'bekliyor' | 'kabul' };
 export type Message = Row & { chatId: string; memberIds: string[]; senderId: string; kind: 'text' | 'image' | 'audio'; text?: string; url?: string };
 export type CallDoc = Row & {
@@ -59,7 +60,7 @@ export type Lesson = Row & {
 };
 export type Student = Row & {
   clubId: string; parentId: string; lessonId: string; coachId: string; firstName: string; lastName: string;
-  birthYear: number; gender: 'K' | 'E';
+  birthYear: number; gender: 'K' | 'E'; federationClub?:string;
 };
 export type TrainingModel = Row & { clubId: string; name: string; kind: 'grup' | 'altgrup' | 'performans' | 'sporcu' | 'ozel' | 'yetiskin' | 'minik'; perCoach: number };
 export type Availability = Row & { clubId: string; coachId: string; branchId: string; weekday: number; hour: number };

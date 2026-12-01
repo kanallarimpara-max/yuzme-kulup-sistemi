@@ -136,7 +136,41 @@ const family=f=>doc(f,'seasonFamily','s1');
 const N={clubId:'c1',allergens:['sut'],plant:false,general:'',heavy:'',taper:'',preRace:'',afterRace:'',checkedAt:'2026-12-01',consentAt:'2026-12-01'};
 const nutrition=f=>doc(f,'athleteNutrition','s1');
 const seasonConfig={clubId:'c1',lessonId:'l1',coachId:'coach1',active:true,from:makeDay,base:1000,pool:25,css:90,race:75,sprint50:0,sprint25:0,stroke:'Serbest'};
+const buyer=env.authenticatedContext('newTrainer',{email:'coach@example.test'}).firestore();
+const athlete=as('personalSwimmer');
+const individualStudent={clubId:'solo-newTrainer',parentId:'',coachId:'newTrainer',lessonId:'solo-newTrainer',firstName:'Test',lastName:'Sporcu',gender:'K',birthYear:2012,federationClub:'Kurgu'};
+const order={plan:'trainer',name:'Test',email:'coach@example.test',amount:12345,status:'pending',createdAt:1};
 const checks = [
+  ok('platform bireysel fiyatları kuruş olarak yayımlar',()=>setDoc(doc(Z,'soloOffers/current'),{trainer:12345,athlete:100,instructions:'Test'})),
+  ok('misafir satış koşullarını görür',()=>getDoc(doc(U,'soloOffers/current'))),
+  no('başvuran fiyatı düşüremez',()=>setDoc(doc(buyer,'soloOrders/newTrainer'),{...order,amount:1})),
+  ok('başvuran kendi fiyatı doğrulanmış siparişini açar',()=>setDoc(doc(buyer,'soloOrders/newTrainer'),order)),
+  no('başvuran kendi paketini açamaz',()=>updateDoc(doc(buyer,'soloOrders/newTrainer'),{status:'active'})),
+  no('başka veli siparişi okuyamaz',()=>getDoc(doc(A,'soloOrders/newTrainer'))),
+  ok('süper yönetici bireysel antrenör paketini atomik açar',()=>{
+    const b=writeBatch(Z);
+    b.set(doc(Z,'users/newTrainer'),{...profile('coach','solo-newTrainer'),name:'Test',tag:'@soloabc',accountPlan:'trainer'});
+    b.set(doc(Z,'tags/soloabc'),{uid:'newTrainer'});
+    b.set(doc(Z,'lessons/solo-newTrainer'),{clubId:'solo-newTrainer',coachIds:['newTrainer']});
+    b.set(doc(Z,'sales/solo-newTrainer'),{amountKurus:12345});
+    b.update(doc(Z,'soloOrders/newTrainer'),{status:'active'});return b.commit();
+  }),
+  no('ödenmiş başvuru ikinci kez onaylanamaz',()=>updateDoc(doc(Z,'soloOrders/newTrainer'),{status:'active'})),
+  ok('antrenör öğrencisini elle kaydeder',()=>setDoc(doc(buyer,'students/manualStudent'),individualStudent)),
+  ok('antrenör kendine özel not ekler',()=>setDoc(doc(buyer,'soloNotes/myNote'),{owner:'newTrainer',studentId:'manualStudent',text:'Test'})),
+  no('yönetici özel antrenör notunu okuyamaz',()=>getDoc(doc(Z,'soloNotes/myNote'))),
+  no('bireysel antrenör yoklama yazamaz',()=>setDoc(doc(buyer,'attendance/manual'),{clubId:'solo-newTrainer',lessonId:'solo-newTrainer',marks:{}})),
+  ok('sporcu hesabı etkinleştirilir',()=>{
+    const b=writeBatch(Z);b.set(doc(Z,'users/personalSwimmer'),{...profile('parent','solo-personalSwimmer'),tag:'@personal',accountPlan:'athlete'});b.set(doc(Z,'tags/personal'),{uid:'personalSwimmer'});return b.commit();
+  }),
+  ok('sporcu kendi profilini tamamlar',()=>setDoc(doc(athlete,'students/personalSwimmer'),{...individualStudent,clubId:'solo-personalSwimmer',lessonId:'',coachId:'',parentId:'personalSwimmer'})),
+  no('bireysel sporcu başka öğrenciyi sahiplenemez',()=>setDoc(doc(athlete,'students/s1'),{...individualStudent,clubId:'solo-personalSwimmer',lessonId:'',coachId:'',parentId:'personalSwimmer'})),
+  ok('sporcu kendi hedefini kaydeder',()=>setDoc(doc(athlete,'soloPreferences/personalSwimmer/items/target'),{title:'Yarış'})),
+  no('antrenör başka sporcunun özel hedefini okuyamaz',()=>getDoc(doc(buyer,'soloPreferences/personalSwimmer/items/target'))),
+  no('bireysel sporcu mesajları listeleyemez',()=>getDocs(query(collection(athlete,'messages'),where('memberIds','array-contains','personalSwimmer')))),
+  ok('antrenör aylık hedef yazar',()=>setDoc(doc(C,'seasonFamily/s1/months/2026-12'),{text:'Teknik çalışma'})),
+  ok('veli kendi çocuğunun aylık hedefini görür',()=>getDoc(doc(A,'seasonFamily/s1/months/2026-12'))),
+  no('veli aylık hedefi değiştiremez',()=>updateDoc(doc(A,'seasonFamily/s1/months/2026-12'),{text:'Başka hedef'})),
   ok('Atanan antrenör takvim eşitlemesini açar',()=>setDoc(doc(C,'seasonPlans','l1'),seasonConfig)),
   no('Veli arka plan sezon planını etkinleştiremez',()=>setDoc(doc(A,'seasonPlans','l1'),seasonConfig)),
   ...[['Veli',A],['Antrenör',C],['Yönetici',M]].flatMap(([who,f])=>[

@@ -11,6 +11,7 @@ import ImageField from '../../lib/ImageField';
 import { preRegLink } from '../../lib/links';
 import type { Club } from '../../lib/types';
 
+import { IndividualSales } from '../IndividualSales';
 type Sale = Row & { clubName: string; date: string; plan: string; amountKurus: number };
 
 const slugOf = (name: string) => name.toLocaleLowerCase('tr-TR')
@@ -79,7 +80,7 @@ export default function Platform() {
 
   return (
     <div className="page">
-      <header className="page-head"><div><h1>Platform yönetimi</h1></div></header>
+      <header className="page-head"><div><h1>Platform yönetimi</h1></div></header><IndividualSales/>
       <section className="stats">
         <article><span>Kulüp</span><strong>{clubs.length}</strong></article>
         <article><span>Satış</span><strong>{sales.length}</strong></article>

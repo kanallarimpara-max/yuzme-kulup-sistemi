@@ -22,7 +22,7 @@ const DEMO_KEY = 'yuzme-kulup:demo-user';
 
 if (localStore?.isEmpty()) localStore.seed(structuredClone(demoData));
 
-const authSdk = async () => {
+export const authSdk = async () => {
   const [{ getApp, getApps, initializeApp }, auth] = await Promise.all([import('firebase/app'), import('firebase/auth')]);
   const env = import.meta.env;
   const app = getApps().length ? getApp() : initializeApp({
@@ -155,7 +155,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<Session>(() => ({
     user,
-    club: clubs.find((c) => c.id === user?.clubId) ?? null,
+    club: user?.accountPlan ? {id:user.clubId!,name:user.accountPlan==='athlete'?'Bireysel sporcu':'Bireysel antrenör',slug:'',color:'#158897'} : clubs.find((c) => c.id === user?.clubId) ?? null,
     ready: profileReady,
     signIn: async (email, password) => {
       if (!firebaseEnabled) throw new Error('Demo modunda rol kartlarından giriş yapın.');
@@ -163,7 +163,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       const credential = await f.signInWithEmailAndPassword(f.auth, email, password);
       // Kulüpten çıkarılan personelin profili yoktur, oturumu açık bırakılmaz.
       if (!(await db.get('users', credential.user.uid))) {
+        const order=await db.get('soloOrders',credential.user.uid).catch(()=>null);
         await f.signOut(f.auth);
+        if(order) throw new Error('Bireysel paket başvurunuz ödeme onayı bekliyor.');
         throw new Error('Bu hesabın kulüp erişimi kaldırılmış.');
       }
     },

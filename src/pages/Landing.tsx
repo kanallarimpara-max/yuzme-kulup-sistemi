@@ -62,7 +62,7 @@ export default function Landing() {
           <h1>Kulübünün bütün işleri tek kulvarda</h1>
           <p className="landing-lead">Kayıttan yarış sonucuna, aidattan antrenmana kadar yönetici, sekreter, antrenör ve veli aynı sistemde buluşur.</p>
           <div className="landing-cta">
-            <Link className="button primary" to="/giris">Sisteme giriş yap <ArrowRight size={18} /></Link>
+            <Link className="button" to="/bireysel-paketler">Bireysel paketleri incele</Link><Link className="button primary" to="/giris">Sisteme giriş yap <ArrowRight size={18} /></Link>
             <button onClick={() => document.getElementById('ozellikler')?.scrollIntoView({ behavior: 'smooth' })}>Neler yapabilirsin?</button>
           </div>
         </div>

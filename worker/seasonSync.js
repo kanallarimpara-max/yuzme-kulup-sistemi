@@ -21,10 +21,10 @@ export async function seasonSync(request,env,json,uid){
   const p=docFields(doc);
   if(!p.active)return json({count:0});
   if(!safeId(p.coachId)||!safeId(p.clubId)||p.lessonId!==b.lessonId||(!job&&uid!==p.coachId))return json({error:'Yetkisiz.'},403);
-  const [rawLesson,profile]=await Promise.all([raw('lessons/'+b.lessonId),raw('users/'+p.coachId+'?mask.fieldPaths=role&mask.fieldPaths=clubId')]);
+  const [rawLesson,profile]=await Promise.all([raw('lessons/'+b.lessonId),raw('users/'+p.coachId+'?mask.fieldPaths=role&mask.fieldPaths=clubId&mask.fieldPaths=accountPlan')]);
   if(!rawLesson||!profile)return json({count:0});
   const lesson=docFields(rawLesson),who=docFields(profile);
-  if(who.role!=='coach'||who.clubId!==p.clubId||lesson.clubId!==p.clubId||!lesson.coachIds.includes(p.coachId))return job?json({count:0}):json({error:'Ders yetkisi değişti.'},403);
+  if(who.accountPlan||who.role!=='coach'||who.clubId!==p.clubId||lesson.clubId!==p.clubId||!lesson.coachIds.includes(p.coachId))return job?json({count:0}):json({error:'Ders yetkisi değişti.'},403);
   // Antrenman setleri büyüktür; yalnız karşılaştırma için gereken alanlar okunur.
   const rows=async(...query)=>(await store.rows(...query)).filter(r=>r.clubId===p.clubId);
   const [targets,club,calendar,old,loads]=await Promise.all([rows('seasonTargets','lessonId',p.lessonId),rows('clubRaces','clubId',p.clubId),raw('tyfCalendar/current'),rows('workouts','lessonId',p.lessonId,['clubId','coachId','date','seasonPlan','revision']),rows('seasonLoads','lessonId',p.lessonId)]);

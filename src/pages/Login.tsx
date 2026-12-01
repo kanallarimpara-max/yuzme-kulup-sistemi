@@ -25,8 +25,8 @@ export default function Login() {
     setError('');
     try {
       await signIn(email.trim(), password);
-    } catch {
-      setError('E-posta veya şifre hatalı.');
+    } catch (err) {
+      setError(err instanceof Error && err.message.includes('ödeme onayı') ? err.message : 'E-posta veya şifre hatalı.');
     } finally {
       setBusy(false);
     }
@@ -47,7 +47,7 @@ export default function Login() {
         <ThemeToggle className="ghost icon login-theme" />
         <span className="brand-mark large logo"><img src="./icon.svg" alt="" /></span>
         <h1>{appName}</h1>
-        <Link className="login-back" to="/"><ArrowLeft size={15} />Ana sayfaya dön</Link>
+        <Link to="/bireysel-paketler">Bireysel sporcu ve antrenör paketleri</Link><Link className="login-back" to="/"><ArrowLeft size={15} />Ana sayfaya dön</Link>
         {firebaseEnabled ? (
           <form onSubmit={submit} className="stack">
             <label>E-posta<input type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>

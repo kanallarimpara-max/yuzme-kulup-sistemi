@@ -36,6 +36,9 @@ export default function WorkoutBuilder() {
     e.preventDefault();
     if (!valid) return;
     await db.add('workouts', { clubId, coachId: user.id, title: title.trim(), lessonId, date, sets });
+    if (user.accountPlan === "trainer") {
+      setTitle(""); setDrafts([blank()]); setStatus("Antrenman kaydedildi."); return;
+    }
     const recipientIds = [...new Set(students.filter((s) => s.lessonId === lessonId).map((s) => s.parentId))];
     if (recipientIds.length) {
       await db.add('notices', { clubId, senderId: user.id, kind: 'ders', title: 'Yeni antrenman paylaşıldı', body: `${title.trim()} · ${dateTr(date)}`, recipientIds, readBy: [] });

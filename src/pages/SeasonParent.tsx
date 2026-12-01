@@ -9,7 +9,7 @@ import { useSession } from '../lib/session';
 import { db, useCollection, type Row } from '../lib/store';
 import type { Lesson, RaceEntry, Student, SwimResult } from '../lib/types';
 import { menuLoader, todaySeasonMenu, type MenuState } from '../lib/worker';
-import { eventKey, eventLabel, goalIdOf, useAthleteProgress, type Family } from './SeasonAthlete';
+import { MonthlyGoal, eventKey, eventLabel, goalIdOf, useAthleteProgress, type Family } from './SeasonAthlete';
 import { MealList } from './SeasonMenuReview';
 import { RefLink, useTargets } from './SeasonPlan';
 import { SeasonRaceGuide } from './SeasonRaceGuide';
@@ -72,7 +72,7 @@ function ParentMenu({ studentId, today }: { studentId: string; today: string }) 
 function ParentProgress({ child, month, progress }: { child: Student; month: string; progress: ReturnType<typeof useAthleteProgress> }) {
   const { races, events, attended, streak, family } = progress;
   return <section className="card stack"><h2>Aylık gelişim ve kişisel hedef</h2>
-    <p>Bu ay {attended} derse katıldı · Son {streak} derse art arda katıldı</p>
+    <MonthlyGoal child={child} month={month}/><p>Bu ay {attended} derse katıldı · Son {streak} derse art arda katıldı</p>
     {streak >= 3 && <strong>Rozet · Düzenli katılım</strong>}
     {newBest(races, month) && <strong>Rozet · Yeni kişisel rekor</strong>}
     {events.size === 0 ? <p>Henüz yarış derecesi yok.</p>

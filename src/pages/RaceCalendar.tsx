@@ -111,6 +111,7 @@ export default function RaceCalendar() {
     </section>
   ));
 
+  if (user?.accountPlan === "athlete") return <div className="page"><h1>TYF yarış takvimi</h1><MonthGrid month={month} races={events} today={today} onMonth={setMonth}/>{grouped(events)}</div>;
   return (
     <div className="page">
       <header className="page-head">

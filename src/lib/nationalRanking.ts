@@ -1,6 +1,6 @@
 import { normalizeName, clubMatchScore, classifyMatch, type Stroke } from './rules.ts';
 import { maskedNameMatches } from './tyf.ts';
-import type { TopluAthlete } from './tyfToplu.ts';
+import { uniquePerWorkspace, type TopluAthlete } from './tyfToplu.ts';
 
 export type RaceMark = { name: string; club: string; year: number; gender: 'K' | 'E' | 'Karma'; legs: number; distance: number; stroke: Stroke; pool: '25m' | '50m'; date: string; ms: number; ageGroup?: string };
 export type RankGroup = Pick<RaceMark, 'gender' | 'legs' | 'distance' | 'stroke' | 'pool'> & { year: number; ageGroup: string };
@@ -48,10 +48,10 @@ export function nationalRanks(marks: RaceMark[], athletes: TopluAthlete[], clubs
       if (i === 0 || ordered[i-1].ms !== r.ms) rank = i+1;
       if (r.legs === 1) {
         const matching = athletes.filter(a => a.gender === r.gender && a.birthYear === r.year &&
-          classifyMatch(clubMatchScore(r.club, clubs[a.clubId] ?? '')) === 'auto' &&
+          classifyMatch(clubMatchScore(r.club, clubs[a.clubId] || a.federationClub || '')) === 'auto' &&
           (r.name.includes('*') ? maskedNameMatches(r.name, a.firstName+' '+a.lastName) : tokens(r.name) === tokens(a.firstName+' '+a.lastName)));
-        if (matching.length === 1) {
-          const id = matching[0].id;
+        for (const athlete of uniquePerWorkspace(matching)) {
+          const id = athlete.id;
           const places = personal.get(id) ?? [];
           if (!places.some(p => p.group === group)) places.push({ group, rank, ms: r.ms });
           personal.set(id, places);

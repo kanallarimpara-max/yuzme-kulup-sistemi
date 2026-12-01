@@ -28,6 +28,7 @@ const str = (v) => ({ stringValue: v });
 const list = (a) => ({ arrayValue: { values: a.map(str) } });
 const fresh = { integerValue: String(Date.now()) };
 const firestore = {
+  'users/u1?mask.fieldPaths=role&mask.fieldPaths=accountPlan': {role:str('coach')},
   'notices/n1': { clubId: str('c1'), senderId: str('u1'), kind: str('duyuru'), createdAt: fresh, recipientIds: list(['u1', 'p1', 'p2']), title: str('GIZLI BASLIK'), body: str('GIZLI ICERIK') },
   'notices/baskasi': { senderId: str('u9'), createdAt: fresh, recipientIds: list(['p1']) },
   'notices/eski': { senderId: str('u1'), createdAt: { integerValue: String(Date.now() - 3600000) }, recipientIds: list(['p1']) },
@@ -125,7 +126,7 @@ const checks = [
     for(const path of ['/season/job-sync','/season/sync','/season/meal','/season/embed','/season/menu/prepare','/season/menu/approve','/season/menu/today'])assert.equal((await call(path,null,{method:'POST',body:'{}'})).status,401);
   }],
   ['Sezon taslağı yalnız koça veya yöneticiye ve doğrulanmış alıntıyla döner', async () => {
-    const key='users/u1?mask.fieldPaths=role';
+    const key='users/u1?mask.fieldPaths=accountPlan&mask.fieldPaths=role';
     const quote='Swimmers performed better after race pace training.';
     firestore[key]={role:str('parent')};
     assert.equal((await call('/season/draft',valid,seasonRequest)).status,403);
@@ -158,7 +159,7 @@ const checks = [
     await assert.rejects(embedStudies({run:async()=>({})},studies));
 
     // Uç: vektör belgesi bozuk olsa da set üretilir.
-    const key='users/u1?mask.fieldPaths=role',oldRun=env.AI.run;
+    const key='users/u1?mask.fieldPaths=accountPlan&mask.fieldPaths=role',oldRun=env.AI.run;
     const quote='Swimmers performed better after race pace training.';
     firestore[key]={role:str('coach')};
     firestore['seasonLibrary/current']={payload:str(JSON.stringify([{id:'PMC123',title:'Race pace training',abstract:quote}]))};
@@ -168,7 +169,7 @@ const checks = [
     finally {env.AI.run=oldRun;for(const k of [key,'seasonLibrary/current','seasonVectors/current'])delete firestore[k];aiCount=0;}
   }],
   ['Öğün örneği ekrandaki menüyle aynıdır, çocuk için yetişkin çalışması kullanılmaz', async () => {
-    const key='users/u1?mask.fieldPaths=role';
+    const key='users/u1?mask.fieldPaths=accountPlan&mask.fieldPaths=role';
     const ask=(body)=>call('/season/meal',valid,{method:'POST',body:JSON.stringify({phase:'race',load:'yogun',plant:true,junior:true,...body})});
     firestore[key]={role:str('parent')};
     assert.equal((await ask({easy:true})).status,403); // Veli öğün seçemez.

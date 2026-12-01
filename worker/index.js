@@ -108,6 +108,10 @@ async function sessionAi(request, env, uid) {
   const task = body?.task === 'program' ? 'program' : 'analiz';
   const period = PERIOD[body?.period] ?? PERIOD.gunluk;
   if (!body?.group || group.length > MAX_SESSION_CHARS) return json({ error: 'Analiz verisi geçersiz.' }, 400);
+  const profileUrl='https://firestore.googleapis.com/v1/projects/'+env.FIREBASE_PROJECT_ID+'/databases/(default)/documents/users/'+encodeURIComponent(uid)+'?mask.fieldPaths=role&mask.fieldPaths=accountPlan';
+  const profile=await fetch(profileUrl,{headers:{Authorization:request.headers.get('Authorization')}});
+  const fields=profile.ok?(await profile.json()).fields:null;
+  if (!fields || fields.accountPlan || !['coach','admin'].includes(fields.role?.stringValue)) return json({error:'Bu özellik kulüp antrenörlerine ve yöneticilerine açıktır.'},403);
   const options = {
     minutes: Math.min(Math.max(Number(body.minutes) || 60, 20), 180),
     daysPerWeek: Math.min(Math.max(Number(body.daysPerWeek) || 3, 1), 7),

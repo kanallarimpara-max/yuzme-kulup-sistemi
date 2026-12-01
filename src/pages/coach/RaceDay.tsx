@@ -16,6 +16,17 @@ const meetIdOf = (url: string) => url.match(/\/live\/(\d{4})\/(\d+)\//)?.slice(1
 const short = (title: string) => (title.length > 48 ? `${title.slice(0, 46)}…` : title);
 
 /** TYF start listesinden antrenörün kendi sporcularının yarış programı; veli yanıtı ve yarışa özel duyuru aynı ekranda. */
+function ManualRaceDay({uid,students}:{uid:string;students:Student[]}) {
+  const rows=useCollection<{id:string;studentId:string;race:string;date:string}>('soloRaceDays',{eq:['owner',uid]});
+  const [message,setMessage]=useState('');
+  return <details className="card"><summary>Elle yarış günü ekle</summary><form onSubmit={async e=>{
+    e.preventDefault();const form=e.currentTarget,data=new FormData(form);
+    try { await db.add('soloRaceDays',{owner:uid,studentId:String(data.get('student')),race:String(data.get('race')).trim(),date:String(data.get('date'))});form.reset();setMessage('Yarış kaydedildi.'); }
+    catch {setMessage('Yarış kaydedilemedi.');}
+  }}><label>Sporcu<select required name="student"><option value="">Sporcuyu seçin</option>{students.map(s=><option key={s.id} value={s.id}>{s.firstName} {s.lastName} · {s.birthYear}</option>)}</select></label>
+    <label>Yarış ve branş<input required name="race" maxLength={200}/></label><label>Yarış günü<input required type="date" name="date"/></label><button>Yarışı kaydet</button></form>
+    <p role="status">{message}</p><ul>{[...rows].sort((a,b)=>a.date.localeCompare(b.date)).map(r=>{const s=students.find(x=>x.id===r.studentId);return <li key={r.id}>{dateTr(r.date)} · {s?.firstName} {s?.lastName} · {r.race}</li>;})}</ul></details>;
+}
 export default function RaceDayPage() {
   const { user, club } = useSession();
   const clubId = club?.id ?? '';
@@ -23,7 +34,7 @@ export default function RaceDayPage() {
   const meets = useCollection<TyfMeet>('tyfMeets');
   const days = useCollection<RaceDay>('raceDays', clubId ? { clubId, eq: ['coachId', uid] } : { skip: true });
   const entries = useCollection<RaceEntry>('raceEntries', clubId ? { clubId, eq: ['coachId', uid] } : { skip: true });
-  const sent = useCollection<Notice>('notices', clubId ? { clubId, eq: ['senderId', uid] } : { skip: true });
+  const sent = useCollection<Notice>('notices', clubId && !user?.accountPlan ? { clubId, eq: ['senderId', uid] } : { skip: true });
   const students = useCollection<Student>('students', studentScope(user));
   const [meetUrl, setMeetUrl] = useState('');
   const [preview, setPreview] = useState<Map<string, RaceEvent[]> | null>(null);
@@ -69,7 +80,7 @@ export default function RaceDayPage() {
         setProgress(`Start listeleri okunuyor: ${i + 1}/${events.length}`);
         const parsed = parseStartPages(await readPdfPages(await meetPdf(e.startUrl)));
         if (!parsed) continue;
-        for (const { athlete, entry } of matchStartEntries(parsed, club.name, mine)) {
+        for (const { athlete, entry } of matchStartEntries(parsed, club.name, mine, user.accountPlan === "trainer")) {
           found.set(athlete.id, [...(found.get(athlete.id) ?? []), { no: e.no, name: `${e.name} · ${e.gender}${e.round ? ` · ${e.round}` : ''}`, heat: entry.heat, heats: entry.heats, lane: entry.lane, entryTime: entry.entryTime, date: parsed.date }]);
         }
       }
@@ -109,7 +120,7 @@ export default function RaceDayPage() {
       }
       for (let i = 0; i < ops.length; i += 400) await db.batch(ops.slice(i, i + 400));
       setPreview(null);
-      setStatus('Yarış programı kaydedildi. Veliler yalnız kendi çocuklarının programını görür ve katılımı onaylar.');
+      setStatus(user.accountPlan === 'trainer' ? 'Yarış programı kaydedildi.' : 'Yarış programı kaydedildi. Veliler yalnız kendi çocuklarının programını görür ve katılımı onaylar.');
     } catch {
       setError('Program kaydedilemedi.');
     } finally {
@@ -150,6 +161,7 @@ export default function RaceDayPage() {
         <div><h1>{meet ? meet.title : 'Yarış günü programı'}</h1>{meet && <p className="muted">{meet.info}</p>}</div>
         {meet && <button onClick={() => open('')}><ArrowLeft size={16} />Yarışlar</button>}
       </header>
+      {user.accountPlan === "trainer" && !meet && <ManualRaceDay uid={uid} students={mine}/>}
       {error && <p className="error" role="alert">{error}</p>}
       {status && <p className="ok" role="status">{status}</p>}
       {!workerEnabled && <section className="card"><p className="muted">TYF bağlantısı bu ortamda kapalı.</p></section>}
@@ -171,12 +183,12 @@ export default function RaceDayPage() {
           {progress && <p className="muted" role="status">{progress}</p>}
           {shown.length === 0 ? <p className="muted">{day ? 'Kayıtlı programda sporcu yok.' : 'Henüz tarama yapılmadı.'}</p> : (
             <div className="table-wrap"><table>
-              <thead><tr><th>Sporcu</th><th>TYF start listesi</th><th>Yarışlar (seri / kulvar)</th><th>Veli onayı</th></tr></thead>
+              <thead><tr><th>Sporcu</th><th>TYF start listesi</th><th>Yarışlar (seri / kulvar)</th>{user.accountPlan !== 'trainer' && <th>Veli onayı</th>}</tr></thead>
               <tbody>{shown.map((r) => <tr key={r.id}>
                 <td>{r.name}</td>
                 <td>{r.events.length ? <em className="badge good">Listede · {r.events.length} yarış</em> : <em className="badge bad">Listede yok</em>}</td>
                 <td>{r.events.length ? <ul className="plain race-events">{r.events.map((ev) => <li key={`${ev.no}-${ev.heat}`}><strong>{ev.no}. {ev.name}</strong><small>Seri {ev.heat}/{ev.heats}{ev.lane !== null ? ` · Kulvar ${ev.lane}` : ''}{ev.entryTime ? ` · Giriş ${ev.entryTime}` : ''}{ev.date ? ` · ${dateTr(ev.date)}` : ''}</small></li>)}</ul> : '—'}</td>
-                <td>{!r.events.length ? '—' : r.rsvp ? <em className={`badge ${RSVP[r.rsvp][1]}`}>{RSVP[r.rsvp][0]}</em> : <em className="badge">Kaydedilince sorulur</em>}</td>
+                {user.accountPlan !== 'trainer' && <td>{!r.events.length ? '—' : r.rsvp ? <em className={`badge ${RSVP[r.rsvp][1]}`}>{RSVP[r.rsvp][0]}</em> : <em className="badge">Kaydedilince sorulur</em>}</td>}
               </tr>)}</tbody>
             </table></div>
           )}
@@ -185,7 +197,7 @@ export default function RaceDayPage() {
               <label>Buluşma saati<input maxLength={120} placeholder="Örnek: 27 Kasım 08.15" value={info.meetTime} onChange={(e) => setInfo({ ...info, meetTime: e.target.value })} /></label>
               <label>Buluşma yeri<input maxLength={200} placeholder="Örnek: Havuzun ana girişi" value={info.meetPlace} onChange={(e) => setInfo({ ...info, meetPlace: e.target.value })} /></label>
             </div>
-            <div className="form-actions"><button className="primary" disabled={busy} onClick={save}>Programı kaydet ve velilere göster</button><button onClick={() => setPreview(null)}>Vazgeç</button></div>
+            <div className="form-actions"><button className="primary" disabled={busy} onClick={save}>{user.accountPlan === 'trainer' ? 'Programı kaydet' : 'Programı kaydet ve velilere göster'}</button><button onClick={() => setPreview(null)}>Vazgeç</button></div>
           </>}
         </section>
 
@@ -196,16 +208,16 @@ export default function RaceDayPage() {
               <label>Buluşma saati<input maxLength={120} placeholder="Örnek: 27 Kasım 08.15" value={info.meetTime} onChange={(e) => setInfo({ ...info, meetTime: e.target.value })} /></label>
               <label>Buluşma yeri<input maxLength={200} placeholder="Örnek: Havuzun ana girişi" value={info.meetPlace} onChange={(e) => setInfo({ ...info, meetPlace: e.target.value })} /></label>
             </div>
-            <div className="form-actions"><button className="primary">Kaydet</button><span className="muted">{dayEntries.filter((x) => x.rsvp === 'katiliyor').length} katılıyor · {dayEntries.filter((x) => x.rsvp === 'katilmiyor').length} katılmıyor · {dayEntries.filter((x) => listed(x) && x.rsvp === 'bekliyor').length} yanıt bekleniyor</span></div>
+            <div className="form-actions"><button className="primary">Kaydet</button>{user.accountPlan !== "trainer" && <span className="muted">{dayEntries.filter((x) => x.rsvp === 'katiliyor').length} katılıyor · {dayEntries.filter((x) => x.rsvp === 'katilmiyor').length} katılmıyor · {dayEntries.filter((x) => listed(x) && x.rsvp === 'bekliyor').length} yanıt bekleniyor</span>}</div>
           </form>
-          <form className="card stack" onSubmit={sendNotice}>
+          {user.accountPlan !== "trainer" && <form className="card stack" onSubmit={sendNotice}>
             <h2><Megaphone size={18} /> Bu yarışa özel duyuru</h2>
             <p className="muted">Yalnız bu yarışta programı olan {new Set(dayEntries.filter(listed).map((x) => x.parentId)).size} veliye gider; veli duyuruyu çocuğunun yarış programında görür.</p>
             <label>Başlık<input required maxLength={120} placeholder="Örnek: 100 m serbest buluşma" value={notice.title} onChange={(e) => setNotice({ ...notice, title: e.target.value })} /></label>
             <label>Mesaj<textarea required rows={3} maxLength={2000} placeholder="Örnek: 100 m serbest için buluşma saatimiz 08.15, yerimiz havuzun ana girişi." value={notice.body} onChange={(e) => setNotice({ ...notice, body: e.target.value })} /></label>
             <div className="form-actions"><button className="primary">Duyuruyu gönder</button></div>
             {dayNotices.length > 0 && <ul className="simple-list">{dayNotices.map((n) => <li key={n.id}><span>{n.title}<small>{n.body} · {n.recipientIds.length} veli</small></span></li>)}</ul>}
-          </form>
+          </form>}
         </>}
       </>}
       {confirmDialog}

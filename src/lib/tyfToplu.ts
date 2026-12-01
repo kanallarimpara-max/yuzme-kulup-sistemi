@@ -145,7 +145,17 @@ export function parseTopluPages(pages: PdfItem[][], now = new Date()): TopluEven
   return [...events.values()].filter((e) => e.rows.length && e.date);
 }
 
-export type TopluAthlete = { id: string; clubId: string; parentId?: string; firstName: string; lastName: string; birthYear: number; gender: 'K' | 'E' };
+export function uniquePerWorkspace<T extends {clubId:string}>(candidates:T[]) {
+  const groups=new Map<string,T[]>();
+  for (const candidate of candidates) {
+    const workspace=candidate.clubId.startsWith('solo-')?candidate.clubId:'clubs';
+    const group=groups.get(workspace)??[];
+    group.push(candidate);
+    groups.set(workspace,group);
+  }
+  return [...groups.values()].filter(group=>group.length===1).flat();
+}
+export type TopluAthlete = { federationClub?: string; id: string; clubId: string; parentId?: string; firstName: string; lastName: string; birthYear: number; gender: 'K' | 'E' };
 export type TopluResult = {
   id: string; clubId: string; studentId: string; stroke: Stroke; distance: number; timeMs: number; date: string; meet: string; pool?: '25m' | '50m';
   lapsMs?: number[]; lapEvery?: number;
@@ -165,14 +175,14 @@ export function matchTopluEvents(events: TopluEvent[], athletes: TopluAthlete[],
     for (const row of event.rows) {
       if (!row.timeMs) continue;
       const candidates = (byKey.get(`${nameKey(row.name)}|${row.birthYear}|${event.gender}`) ?? [])
-        .filter((a) => clubNames[a.clubId] && classifyMatch(clubMatchScore(row.club, clubNames[a.clubId])) === 'auto');
-      if (candidates.length !== 1) continue;
-      const a = candidates[0];
+        .filter((a) => (clubNames[a.clubId] || a.federationClub) && classifyMatch(clubMatchScore(row.club, clubNames[a.clubId] || a.federationClub || '')) === 'auto');
+      for (const a of uniquePerWorkspace(candidates)) {
       const id = resultKey(a.id, event);
       const prev = best.get(id);
       if (prev && prev.timeMs <= row.timeMs) continue;
       best.set(id, { id, clubId: a.clubId, studentId: a.id, stroke: event.stroke, distance: event.distance, timeMs: row.timeMs, date: event.date, meet, ...(pool ? { pool } : {}),
         ...(row.lapsMs ? { lapsMs: row.lapsMs, lapEvery: row.lapEvery } : {}) });
+      }
     }
   }
   return [...best.values()];

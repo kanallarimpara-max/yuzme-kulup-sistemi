@@ -161,7 +161,7 @@ async function analyze(store, env, uid, day, model) {
 /** Yalnız dersin kendi kulübündeki antrenörü; kendisine bağlı sporcuları döner. */
 async function coachLesson(store, uid, lessonId) {
   const [profile, lesson] = await Promise.all([store.get(`users/${uid}`), store.get(`lessons/${lessonId}`)]);
-  if (profile?.role !== 'coach' || !lesson || lesson.clubId !== profile.clubId || !lesson.coachIds?.includes(uid)) return null;
+  if (profile?.accountPlan || profile?.role !== 'coach' || !lesson || lesson.clubId !== profile.clubId || !lesson.coachIds?.includes(uid)) return null;
   const students = (await store.rows('students', 'lessonId', lessonId)).filter((s) => s.clubId === lesson.clubId && s.coachId === uid).sort(byId);
   return { lesson, students };
 }
@@ -222,7 +222,7 @@ export async function todayMenu(request, env, uid, json) {
   if (!safeId(b?.studentId)) return json({ error: 'Sporcu geçersiz.' }, 400);
   const store = await seasonStore(env);
   const [profile, student] = await Promise.all([store.get(`users/${uid}`), store.get(`students/${b.studentId}`)]);
-  if (!profile || !student || student.parentId !== uid || student.clubId !== profile.clubId) return json({ error: 'Yetkisiz.' }, 403);
+  if (!profile || profile.accountPlan || !student || student.parentId !== uid || student.clubId !== profile.clubId) return json({ error: 'Yetkisiz.' }, 403);
   const date = trToday(Date.now());
   const none = () => json({ date, menu: null });
   if (!safeId(student.lessonId) || !safeId(student.coachId)) return none();

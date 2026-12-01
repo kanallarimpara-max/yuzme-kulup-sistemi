@@ -4,6 +4,8 @@ service cloud.firestore {
     function path(name, id) { return /databases/$(database)/documents/$(name)/$(id); }
     function signedIn() { return request.auth != null; }
     function me() { return get(path('users', request.auth.uid)).data; }
+    function solo(plan) { return signedIn() && exists(path('users', request.auth.uid)) && me().get('accountPlan', '') == plan; }
+    function individual() { return solo('athlete') || solo('trainer'); }
     function isSuper() { return signedIn() && me().role == 'super'; }
     function inClub(clubId) { return signedIn() && me().clubId == clubId; }
     function hasRole(clubId, roles) { return inClub(clubId) && me().role in roles; }
@@ -28,7 +30,8 @@ service cloud.firestore {
     match /users/{uid} {
       function next() { return request.resource.data; }
       function validProfile() {
-        return next().keys().hasOnly(['clubId', 'name', 'role', 'tag', 'isPublic', 'createdAt', 'bio', 'avatarUrl', 'tempPassword'])
+        return next().keys().hasOnly(['clubId', 'name', 'role', 'tag', 'isPublic', 'createdAt', 'bio', 'avatarUrl', 'tempPassword', 'accountPlan'])
+          && ((!('accountPlan' in next()) && !next().get('clubId','').matches('^solo-.*')) || (isSuper() && next().clubId == 'solo-' + uid && ((next().accountPlan == 'athlete' && next().role == 'parent') || (next().accountPlan == 'trainer' && next().role == 'coach'))))
           && next().name is string && next().name.size() > 0 && next().name.size() <= 100
           && next().tag is string && next().tag.matches('^@[a-z0-9]{3,40}$')
           && getAfter(path('tags', next().tag.replace('@', ''))).data.uid == uid;
@@ -108,7 +111,46 @@ service cloud.firestore {
           || (me().role == 'coach' && athlete().coachId == request.auth.uid)
           || (me().role in ['parent','coach'] && athlete().parentId == request.auth.uid)));
     }
+    match /soloOffers/{id} {
+      allow get: if id == 'current';
+      allow write: if id == 'current' && isSuper() && request.resource.data.athlete is int && request.resource.data.athlete >= 0 && request.resource.data.trainer is int && request.resource.data.trainer >= 0 && request.resource.data.instructions is string && request.resource.data.instructions.size() <= 2000;
+    }
+    match /soloOrders/{uid} {
+      function order() { return request.resource.data; }
+      allow get: if signedIn() && request.auth.uid == uid || isSuper();
+      allow list: if isSuper();
+      allow create: if signedIn() && request.auth.uid == uid && !exists(path('users',uid))
+        && order().keys().hasOnly(['name','email','plan','status','amount','createdAt'])
+        && order().email == request.auth.token.email && order().name is string && order().name.size() > 0 && order().name.size() <= 100
+        && order().status == 'pending' && order().plan in ['athlete','trainer'] && order().amount is int && order().amount > 0
+        && order().amount == get(path('soloOffers','current')).data[order().plan];
+      allow update: if isSuper() && onlyChanges(['status']) && resource.data.status == 'pending' && order().status == 'active'
+        && getAfter(path('users',uid)).data.accountPlan == order().plan;
+    }
+    match /soloPreferences/{uid}/items/{id} {
+      allow read, write: if signedIn() && request.auth.uid == uid && solo('athlete');
+    }
+    match /soloRaceDays/{id} {
+      allow read: if solo('trainer') && resource.data.owner == request.auth.uid;
+      allow create: if solo('trainer') && request.resource.data.owner == request.auth.uid && get(path('students',request.resource.data.studentId)).data.coachId == request.auth.uid && request.resource.data.race is string && request.resource.data.race.size() <= 200 && request.resource.data.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}');
+    }
+    match /soloNotes/{id} {
+      allow read: if solo('trainer') && resource.data.owner == request.auth.uid;
+      allow create: if solo('trainer') && request.resource.data.owner == request.auth.uid
+        && get(path('students',request.resource.data.studentId)).data.coachId == request.auth.uid
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 2000;
+    }
     match /students/{id} {
+      function validSoloStudent() {
+        let s = request.resource.data;
+        return s.clubId == 'solo-' + request.auth.uid && (resource == null || resource.data.clubId == s.clubId)
+          && s.keys().hasOnly(['firstName','lastName','gender','birthYear','clubId','parentId','coachId','lessonId','federationClub'])
+          && s.firstName is string && s.firstName.size() > 0 && s.lastName is string && s.lastName.size() > 0
+          && s.gender in ['E','K'] && s.birthYear is int && s.birthYear >= 1900 && s.federationClub is string
+          && ((solo('athlete') && id == request.auth.uid && s.parentId == id && s.lessonId == '' && s.coachId == '')
+          || (solo('trainer') && s.parentId == '' && s.coachId == request.auth.uid && s.lessonId == s.clubId));
+      }
+      allow create, update: if signedIn() && validSoloStudent();
       allow read: if isSuper() || hasRole(resource.data.clubId, ['admin', 'secretary'])
         || (signedIn() && resource.data.coachId == request.auth.uid) || (signedIn() && resource.data.parentId == request.auth.uid);
       allow create, update: if canWrite(['admin', 'secretary']);
@@ -146,21 +188,25 @@ service cloud.firestore {
     }
 
     match /availability/{id} {
-      allow read: if isSuper() || isStaff(resource.data.clubId);
-      allow create, update: if hasRole(request.resource.data.clubId, ['coach']) && request.resource.data.coachId == request.auth.uid
-        && (resource == null || resource.data.coachId == request.auth.uid);
-      allow delete: if signedIn() && resource.data.coachId == request.auth.uid;
+      allow read: if !individual() && (isSuper() || isStaff(resource.data.clubId));
+      allow create, update: if !individual() && (hasRole(request.resource.data.clubId, ['coach']) && request.resource.data.coachId == request.auth.uid
+        && (resource == null || resource.data.coachId == request.auth.uid));
+      allow delete: if !individual() && (signedIn() && resource.data.coachId == request.auth.uid);
     }
     // Sınıf yoklaması personele açıktır; veli yalnız kendi çocuğunun kopyasını okur.
     match /attendance/{id} {
-      allow read: if isSuper() || isStaff(resource.data.clubId);
-      allow create, update: if canWrite(['coach', 'admin']);
+      allow read: if !individual() && (isSuper() || isStaff(resource.data.clubId));
+      allow create, update: if !individual() && (canWrite(['coach', 'admin']));
     }
     match /attendanceMarks/{id} {
-      allow read: if isSuper() || isStaff(resource.data.clubId) || (signedIn() && resource.data.parentId == request.auth.uid);
-      allow create, update: if canWrite(['coach', 'admin']) && validAthleteRecord();
+      allow read: if !individual() && (isSuper() || isStaff(resource.data.clubId) || (signedIn() && resource.data.parentId == request.auth.uid));
+      allow create, update: if !individual() && (canWrite(['coach', 'admin']) && validAthleteRecord());
     }
     match /results/{id} {
+      allow create: if solo('athlete') && request.resource.data.studentId == request.auth.uid
+        && request.resource.data.parentId == request.auth.uid && request.resource.data.clubId == me().clubId
+        && exists(path('students',request.auth.uid)) && request.resource.data.source == 'manuel'
+        && request.resource.data.kind in ['antrenman','yaris'] && request.resource.data.timeMs is int && request.resource.data.timeMs > 0;
       allow read: if isSuper() || isStaff(resource.data.clubId) || (signedIn() && resource.data.parentId == request.auth.uid);
       // Yarış derecesi elle girilmez: yalnız TYF kaynaklı yazılır (canlı sonuç, süper adminin yüklediği PDF, günlük TYF işi).
       // Antrenman derecesini antrenör veya admin elle girer.
@@ -237,8 +283,8 @@ service cloud.firestore {
     match /seasonPlans/{lesson} {
       function p() {return request.resource.data;}
       function course() {return get(path('lessons',lesson)).data;}
-      allow get: if seasonEditor(course().clubId,lesson);
-      allow create, update: if hasRole(p().clubId,['coach']) && seasonEditor(p().clubId,lesson) && p().coachId == request.auth.uid
+      allow get: if !individual() && (seasonEditor(course().clubId,lesson));
+      allow create, update: if !individual() && (hasRole(p().clubId,['coach']) && seasonEditor(p().clubId,lesson) && p().coachId == request.auth.uid
         && (resource == null || resource.data.coachId == request.auth.uid || !(resource.data.coachId in course().coachIds))
         && p().keys().hasOnly(['clubId','coachId','lessonId','active','from','base','css','race','sprint50','sprint25','pool','stroke'])
         && p().lessonId == lesson && p().active is bool && p().from.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
@@ -246,12 +292,12 @@ service cloud.firestore {
         && p().css is number && p().css >= 30 && p().css <= 600 && p().race is number && p().race >= 30 && p().race <= p().css
         && p().sprint50 is number && p().sprint50 >= 0 && p().sprint50*2 <= p().race
         && p().sprint25 is number && p().sprint25 >= 0 && p().sprint25*4 <= p().race
-        && p().stroke in ['Serbest','Sırt','Kurbağalama','Kelebek'];
+        && p().stroke in ['Serbest','Sırt','Kurbağalama','Kelebek']);
     }
     match /seasonTargets/{id} {
       function t() { return request.resource.data; }
-      allow read: if inClub(resource.data.clubId);
-      allow create, update: if canWrite(['coach','admin']) && seasonEditor(t().clubId,t().lessonId)
+      allow read: if !individual() && (inClub(resource.data.clubId));
+      allow create, update: if !individual() && (canWrite(['coach','admin']) && seasonEditor(t().clubId,t().lessonId)
         && (resource == null || (resource.data.clubId == t().clubId && resource.data.lessonId == t().lessonId))
         && t().keys().hasOnly(['clubId','lessonId','title','start','end','priority','source','eventId','time','createdAt','finish','raceDayId'])
         && t().get('finish','00:00').matches('([01][0-9]|2[0-3]):[0-5][0-9]') && t().get('raceDayId','') is string && t().get('raceDayId','').size() <= 300
@@ -259,17 +305,17 @@ service cloud.firestore {
         && t().priority in ['A','B','C'] && t().source in ['tyf','kulup','ozel']
         && t().start.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && t().end >= t().start
         && (t().start != t().end || !('finish' in t()) || t().finish >= t().time)
-        && t().end.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && t().time.matches('([01][0-9]|2[0-3]):[0-5][0-9]');
-      allow delete: if seasonEditor(resource.data.clubId,resource.data.lessonId);
+        && t().end.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && t().time.matches('([01][0-9]|2[0-3]):[0-5][0-9]'));
+      allow delete: if !individual() && (seasonEditor(resource.data.clubId,resource.data.lessonId));
     }
     match /seasonLoads/{id} {
       function d() { return request.resource.data; }
-      allow list: if isStaff(resource.data.clubId);
-      allow get: if signedIn() && (resource == null || inClub(resource.data.clubId));
-      allow create, update: if canWrite(['coach','admin']) && seasonEditor(d().clubId,d().lessonId)
+      allow list: if !individual() && (isStaff(resource.data.clubId));
+      allow get: if !individual() && (signedIn() && (resource == null || inClub(resource.data.clubId)));
+      allow create, update: if !individual() && (canWrite(['coach','admin']) && seasonEditor(d().clubId,d().lessonId)
         && id == d().lessonId+'_'+d().date && d().date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
         && d().keys().hasOnly(['clubId','lessonId','date','effort','minutes','createdAt','source']) && d().get('source','sezon') == 'sezon'
-        && d().effort is int && d().effort >= 1 && d().effort <= 10 && d().minutes is int && d().minutes >= 1 && d().minutes <= 240;
+        && d().effort is int && d().effort >= 1 && d().effort <= 10 && d().minutes is int && d().minutes >= 1 && d().minutes <= 240);
     }
     // Telafi rezervasyonu kapandı: eski kayıtlar durur, yeni kayıt ve değişiklik yapılamaz. seasonMakeupSlots ve seasonMenus kuralsızdır, istemciye kapalıdır.
     // Beslenme ve alerji sağlık verisidir: yalnız çocuğun antrenörü ve kulüp yöneticisi görür.
@@ -289,33 +335,37 @@ service cloud.firestore {
           && (n().consentAt != '' || (n().allergens.size() == 0 && !n().plant
             && n().general == '' && n().heavy == '' && n().taper == '' && n().preRace == '' && n().afterRace == ''));
       }
-      allow get: if staff();
-      allow create, update: if staff() && valid();
+      allow get: if !individual() && (staff());
+      allow create, update: if !individual() && (staff() && valid());
     }
     match /seasonFamily/{id} {
       function child() { return get(path('students',id)).data; }
       function family() { return signedIn() && inClub(child().clubId) && child().parentId == request.auth.uid; }
       function staff() { return hasRole(child().clubId,['admin']) || (hasRole(child().clubId,['coach']) && child().coachId == request.auth.uid); }
       match /makeups/{day} {
-        allow read: if family() || staff();
+        allow read: if !individual() && (family() || staff());
       }
       // Velilerin eski beslenme tercihi yalnız teyit için okunur.
       match /settings/{setting} {
-        allow get: if setting == 'meals' && staff();
+        allow get: if !individual() && (setting == 'meals' && staff());
       }
       match /diary/{day} {
-        allow read: if staff();
-        allow create, update: if staff() && day.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && day == request.resource.data.date
+        allow read: if !individual() && (staff());
+        allow create, update: if !individual() && (staff() && day.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && day == request.resource.data.date
           && request.resource.data.keys().hasOnly(['date','minutes','effort','recovery'])
           && request.resource.data.minutes is int && request.resource.data.minutes >= 1 && request.resource.data.minutes <= 360
           && request.resource.data.effort is int && request.resource.data.effort >= 1 && request.resource.data.effort <= 10
-          && request.resource.data.recovery in ['iyi','yorgun','agri'];
+          && request.resource.data.recovery in ['iyi','yorgun','agri']);
+      }
+      match /months/{month} {
+        allow get: if !individual() && (family() || staff());
+        allow create,update: if !individual() && (staff() && month.matches('[0-9]{4}-(0[1-9]|1[0-2])') && request.resource.data.keys().hasOnly(['text']) && request.resource.data.text is string && request.resource.data.text.size() <= 300);
       }
       match /goals/{event} {
-        allow get: if family() || staff();
-        allow create, update: if staff() && request.resource.data.keys().hasOnly(['time'])
+        allow get: if !individual() && (family() || staff());
+        allow create, update: if !individual() && (staff() && request.resource.data.keys().hasOnly(['time'])
           && event.matches('(serbest|sirt|kurbaga|kelebek|karisik)_[0-9]{2,4}_(25m|50m|eski)')
-          && request.resource.data.time.matches('[0-9:.,]{1,12}');
+          && request.resource.data.time.matches('[0-9:.,]{1,12}'));
       }
       // Veli çanta ve okul saatlerini, kulüp lisans ve evrak tarihlerini yazar. Eski goal, goalEvent ve makeup alanları değişmez.
       function familyKeys() { return ['kit','school','schoolStart']; }
@@ -327,12 +377,12 @@ service cloud.firestore {
       }
       function clock(v) { return v.matches('(|([01][0-9]|2[0-3]):[0-5][0-9])'); }
       function date(v) { return v.matches('(|[0-9]{4}-[0-9]{2}-[0-9]{2})'); }
-      allow get: if family() || staff();
-      allow create, update: if allowedChange()
+      allow get: if !individual() && (family() || staff());
+      allow create, update: if !individual() && (allowedChange()
         && request.resource.data.get('kit',[]) is list && request.resource.data.get('kit',[]).size() <= 8
         && request.resource.data.get('kit',[]).hasOnly(['Mayo','Bone','Gözlük','Havlu','Terlik','Matara','Atıştırmalık','Lisans'])
         && clock(request.resource.data.get('school','')) && clock(request.resource.data.get('schoolStart',''))
-        && date(request.resource.data.get('license','')) && date(request.resource.data.get('paper',''));
+        && date(request.resource.data.get('license','')) && date(request.resource.data.get('paper','')));
     }
     match /tyfCalendar/{id} {
       allow read: if true;
@@ -358,11 +408,11 @@ service cloud.firestore {
     }
     // Yapay zekâ program önerisi yalnız onu kaydeden antrenöre ve kulüp yöneticisine görünür.
     match /aiPrograms/{id} {
-      allow read: if signedIn() && (resource.data.coachId == request.auth.uid || hasRole(resource.data.clubId, ['admin']));
-      allow create: if hasRole(request.resource.data.clubId, ['coach', 'admin']) && request.resource.data.coachId == request.auth.uid
+      allow read: if !individual() && (signedIn() && (resource.data.coachId == request.auth.uid || hasRole(resource.data.clubId, ['admin'])));
+      allow create: if !individual() && (hasRole(request.resource.data.clubId, ['coach', 'admin']) && request.resource.data.coachId == request.auth.uid
         && request.resource.data.text is string && request.resource.data.text.size() <= 12000
-        && request.resource.data.period in ['gunluk', 'haftalik', 'aylik'];
-      allow delete: if signedIn() && resource.data.coachId == request.auth.uid;
+        && request.resource.data.period in ['gunluk', 'haftalik', 'aylik']);
+      allow delete: if !individual() && (signedIn() && resource.data.coachId == request.auth.uid);
     }
     match /comments/{id} {
       allow read: if isSuper() || isStaff(resource.data.clubId) || (signedIn() && resource.data.parentId == request.auth.uid);
@@ -382,13 +432,13 @@ service cloud.firestore {
     }
     // Duyuru yalnız gönderildiği kulübün üyelerine görünür; alıcı listesine başka kulüpten biri eklense de okuyamaz.
     match /notices/{id} {
-      allow read: if isSuper() || (signedIn() && resource.data.senderId == request.auth.uid)
-        || (signedIn() && request.auth.uid in resource.data.recipientIds && inClub(resource.data.clubId));
-      allow create: if signedIn() && request.resource.data.senderId == request.auth.uid && request.resource.data.recipientIds.size() <= 1000
+      allow read: if !individual() && (isSuper() || (signedIn() && resource.data.senderId == request.auth.uid)
+        || (signedIn() && request.auth.uid in resource.data.recipientIds && inClub(resource.data.clubId)));
+      allow create: if !individual() && (signedIn() && request.resource.data.senderId == request.auth.uid && request.resource.data.recipientIds.size() <= 1000
         && (isSuper() || hasRole(request.resource.data.clubId, ['admin', 'coach'])
           // Sekreter yalnız ödeme bildirimini, yalnız tek veliye gönderir.
           || (hasRole(request.resource.data.clubId, ['secretary']) && request.resource.data.kind == 'odeme' && request.resource.data.recipientIds.size() == 1))
-        && (!('raceDayId' in request.resource.data) || get(path('raceDays', request.resource.data.raceDayId)).data.coachId == request.auth.uid);
+        && (!('raceDayId' in request.resource.data) || get(path('raceDays', request.resource.data.raceDayId)).data.coachId == request.auth.uid));
     }
 
     // Kişi isteği iki kişi arasındadır, kabulü yalnız alıcı yapar.
@@ -421,10 +471,10 @@ service cloud.firestore {
         return isMember() && onlyChanges(['pinnedId'])
           && (n().pinnedId == null || (n().pinnedId is string && get(path('messages', n().pinnedId)).data.chatId == id));
       }
-      allow read: if isMember() || isSuper() || hasRole(resource.data.clubId, ['admin', 'secretary']);
-      allow create: if validDirect() || validGroup() || coachGroup();
-      allow update: if isSuper() || pinOnly() || (resource.data.get('direct', false) == false && (validGroup()
-        || (resource.data.get('createdBy', '') == request.auth.uid && coachGroup())));
+      allow read: if !solo('athlete') && (isMember() || isSuper() || hasRole(resource.data.clubId, ['admin', 'secretary']));
+      allow create: if !solo('athlete') && (validDirect() || validGroup() || coachGroup());
+      allow update: if !solo('athlete') && (isSuper() || pinOnly() || (resource.data.get('direct', false) == false && (validGroup()
+        || (resource.data.get('createdBy', '') == request.auth.uid && coachGroup()))));
     }
     match /messages/{id} {
       function m() { return request.resource.data; }
@@ -432,44 +482,44 @@ service cloud.firestore {
         return (m().kind == 'text' && m().text is string && m().text.size() > 0 && m().text.size() <= 4000 && !('url' in m()))
           || (m().kind in ['image', 'audio'] && safeFileUrl(m().url));
       }
-      allow read: if isMember();
-      allow create: if signedIn() && m().senderId == request.auth.uid && validBody()
+      allow read: if !solo('athlete') && (isMember());
+      allow create: if !solo('athlete') && (signedIn() && m().senderId == request.auth.uid && validBody()
         && m().keys().hasOnly(['chatId', 'memberIds', 'senderId', 'kind', 'text', 'url', 'createdAt'])
         && request.auth.uid in get(path('chats', m().chatId)).data.memberIds
-        && m().memberIds == get(path('chats', m().chatId)).data.memberIds;
+        && m().memberIds == get(path('chats', m().chatId)).data.memberIds);
       // Gönderen kendi mesajını geri alabilir.
-      allow delete: if signedIn() && resource.data.senderId == request.auth.uid;
+      allow delete: if !solo('athlete') && (signedIn() && resource.data.senderId == request.auth.uid);
     }
     match /calls/{id} {
       function k() { return request.resource.data; }
-      allow read: if isMember();
-      allow create: if signedIn() && k().callerId == request.auth.uid && k().calleeId != request.auth.uid && k().status == 'caliyor'
+      allow read: if !solo('athlete') && (isMember());
+      allow create: if !solo('athlete') && (signedIn() && k().callerId == request.auth.uid && k().calleeId != request.auth.uid && k().status == 'caliyor'
         && k().memberIds == [k().callerId, k().calleeId] && k().offer is string && k().offer.size() < 20000
-        && get(path('chats', k().chatId)).data.memberIds.hasAll(k().memberIds);
-      allow update: if (signedIn() && resource.data.calleeId == request.auth.uid && onlyChanges(['status', 'answer'])
+        && get(path('chats', k().chatId)).data.memberIds.hasAll(k().memberIds));
+      allow update: if !solo('athlete') && ((signedIn() && resource.data.calleeId == request.auth.uid && onlyChanges(['status', 'answer'])
           && k().status in ['bagli', 'bitti'] && k().get('answer', '').size() < 20000)
-        || (isMember() && onlyChanges(['status']) && k().status == 'bitti');
+        || (isMember() && onlyChanges(['status']) && k().status == 'bitti'));
     }
     // Grup araması: yalnız sohbetin üyeleri katılır ve sinyal alışverişi yapar.
     match /groupPeers/{id} {
-      allow read: if isMember();
-      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+      allow read: if !solo('athlete') && (isMember());
+      allow create: if !solo('athlete') && (signedIn() && request.resource.data.uid == request.auth.uid
         && id == request.resource.data.chatId + '_' + request.auth.uid
         && request.auth.uid in get(path('chats', request.resource.data.chatId)).data.memberIds
-        && request.resource.data.memberIds == get(path('chats', request.resource.data.chatId)).data.memberIds;
-      allow update: if signedIn() && resource.data.uid == request.auth.uid && (onlyChanges(['lastSeen'])
+        && request.resource.data.memberIds == get(path('chats', request.resource.data.chatId)).data.memberIds);
+      allow update: if !solo('athlete') && (signedIn() && resource.data.uid == request.auth.uid && (onlyChanges(['lastSeen'])
         || (request.resource.data.uid == request.auth.uid && request.resource.data.chatId == resource.data.chatId
-          && request.resource.data.memberIds == get(path('chats', resource.data.chatId)).data.memberIds));
-      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+          && request.resource.data.memberIds == get(path('chats', resource.data.chatId)).data.memberIds)));
+      allow delete: if !solo('athlete') && (signedIn() && resource.data.uid == request.auth.uid);
     }
     match /groupSignals/{id} {
-      allow read, delete: if isMember();
-      allow create: if signedIn() && request.auth.uid in request.resource.data.memberIds && request.resource.data.from == request.auth.uid
+      allow read, delete: if !solo('athlete') && (isMember());
+      allow create: if !solo('athlete') && (signedIn() && request.auth.uid in request.resource.data.memberIds && request.resource.data.from == request.auth.uid
         && request.resource.data.memberIds.size() == 2 && request.resource.data.to in request.resource.data.memberIds
         && request.resource.data.offer.size() < 20000
         && request.auth.uid in get(path('chats', request.resource.data.chatId)).data.memberIds
-        && request.resource.data.to in get(path('chats', request.resource.data.chatId)).data.memberIds;
-      allow update: if signedIn() && resource.data.to == request.auth.uid && onlyChanges(['answer']) && request.resource.data.answer.size() < 20000;
+        && request.resource.data.to in get(path('chats', request.resource.data.chatId)).data.memberIds);
+      allow update: if !solo('athlete') && (signedIn() && resource.data.to == request.auth.uid && onlyChanges(['answer']) && request.resource.data.answer.size() < 20000);
     }
     // Cihaz bildirim kayıtlarını istemci okuyamaz; yalnız Worker'ın servis hesabı okur.
     match /pushTokens/{id} {

@@ -28,6 +28,18 @@ export function useAthleteProgress(child:Student,date:string) {
   for(const r of races)if(!events.has(eventKey(r)))events.set(eventKey(r),r);
   return {all,own,races,events,family,streak,attended};
 }
+export function MonthlyGoal({child,month,editable=false}:{child:Student;month:string;editable?:boolean}) {
+  const path='seasonFamily/'+child.id+'/months';
+  const saved=useCollection<Row & {text:string}>(path,{id:month})[0];
+  const [message,setMessage]=useState('');
+  if(!editable)return <p>Aylık hedef · {saved?.text || 'Antrenör henüz hedef girmedi.'}</p>;
+  return <form key={child.id+month+(saved?.text??'')} onSubmit={async e=>{
+    e.preventDefault();
+    const text=String(new FormData(e.currentTarget).get('target')).trim();
+    try { await db.put(path,month,{text}); setMessage('Aylık hedef kaydedildi.'); }
+    catch {setMessage('Aylık hedef kaydedilemedi.');}
+  }}><label>Aylık hedef<input name="target" maxLength={300} required defaultValue={saved?.text}/></label><button>Aylık hedefi kaydet</button><small role="status">{message}</small></form>;
+}
 export function SeasonPerformance({child,students,date}:{child:Student;students:Student[];date:string}) {
   const {all,own,races,events,family,streak,attended}=useAthleteProgress(child,date);
   const month=date.slice(0,7);
@@ -45,7 +57,7 @@ export function SeasonPerformance({child,students,date}:{child:Student;students:
   const summary=child.firstName+' bu ay '+attended+' derse katıldı. '+(current?'Seçili branşta ayın en iyi yarış derecesi '+formatSwimTime(current.timeMs)+'. ':'Seçili branşta bu ay yarış kaydı bulunmuyor. ')+(pb?'Önceki kişisel rekorunu geliştirdi.':'');
   const split=races.filter(r=>eventKey(r)===key&&r.lapsMs?.length).sort((a,b)=>b.date.localeCompare(a.date))[0];
   return <><section className="card stack"><h2>Aylık gelişim ve kişisel hedef</h2><p>{month} · {attended} katılım · Son {streak} kayıtlı derse art arda katılım</p>
-    {streak>=3&&<strong>Rozet · Düzenli katılım</strong>}{pb&&<strong>Rozet · Yeni kişisel rekor</strong>}
+    <MonthlyGoal child={child} month={month} editable/>{streak>=3&&<strong>Rozet · Düzenli katılım</strong>}{pb&&<strong>Rozet · Yeni kişisel rekor</strong>}
     {best?<><label>Derece karşılaştırması<select value={key} onChange={e=>{setSelected(e.target.value);setGoal(null);setMsg('');}}>{[...events].map(([k,r])=><option key={k} value={k}>{eventLabel(r)}</option>)}</select></label>
       <p>Yarış en iyisi {formatSwimTime(best.timeMs)} · {dateTr(best.date)}{current&&' · Ayın en iyisi '+formatSwimTime(current.timeMs)}{previous&&current&&' · Önceki rekora göre '+((current.timeMs-previous.timeMs)/1000).toFixed(2)+' sn'}</p>
       {training&&best.pool&&<p>Antrenman en iyisi {formatSwimTime(training.timeMs)}. Yarışta süre farkı %{((best.timeMs-training.timeMs)/training.timeMs*100).toFixed(1)} (eksi değer daha hızlı).</p>}

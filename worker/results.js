@@ -79,7 +79,7 @@ export async function handleResults(request, env, json, path) {
   if (path === '/results/athletes') {
     const [clubs, athletes, files, meets] = await Promise.all([
       list(env, auth, 'clubs', ['name']),
-      list(env, auth, 'students', ['clubId', 'parentId', 'firstName', 'lastName', 'birthYear', 'gender']),
+      list(env, auth, 'students', ['clubId', 'parentId', 'federationClub', 'firstName', 'lastName', 'birthYear', 'gender']),
       list(env, auth, 'tyfResultFiles', ['sig', 'unreadable']),
       list(env, auth, 'tyfMeets', ['title', 'info', 'startDate', 'endDate', 'url', 'version']),
     ]);
