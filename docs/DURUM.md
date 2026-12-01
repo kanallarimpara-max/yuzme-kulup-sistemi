@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Kullanıcı docs/superpowers/specs/2026-12-01-veli-sayfasi-design.md tasarımını onaylayınca writing-plans becerisiyle uygulama planı yaz. Onaydan önce kod yazma. scripts/demo-ozellikler.mjs eski düzene göre, güncellenmeden canlıda çalıştırma
+Kullanıcı docs/superpowers/plans/2026-12-01-veli-sayfasi.md planını ve çalışma yöntemini onaylayınca yerel veli-sayfasi dalında Görev 1'den başla. scripts/demo-ozellikler.mjs eski düzende, canlıda çalıştırma
 
 ## Modüller
 
@@ -39,6 +39,7 @@ Kullanıcı docs/superpowers/specs/2026-12-01-veli-sayfasi-design.md tasarımın
 
 ## Son kayıtlar
 
+- 2026-12-01: Veli sayfası tasarımı onaylandı, 7 görevlik uygulama planı yazıldı (docs/superpowers/plans/2026-12-01-veli-sayfasi.md). Uygulama kodu değişmedi
 - 2026-12-01: Veli sayfası ve onaylı menü tasarımı yazıldı, kullanıcı onayı bekliyor (docs/superpowers/specs/2026-12-01-veli-sayfasi-design.md). Kod değişmedi. Demo aracı canlıda hiç veri yazmadan kapatıldı
 - 2026-12-01: Makale dizini canlıda yenilendi: 46613280470 numaralı iş başarılı, 31 lisansı doğrulanmış çalışma, günlükte 'Anlam vektörleri hazır.' satırı var. Set taslağı canlı hesapla denenmedi
 - 2026-12-01: Demo kulübüne yeni özelliklerin örnek verisini ekleyen araç (scripts/demo-ozellikler.mjs). Yalnız eksik kayıtları yazar. Emülatörde 451 kayıt ekledi, ikinci çalıştırmada hiçbir kayıt değişmedi, yanlış kulüpte yazmadan durdu. Antrenör ve veli ekranları yerelde denendi. Canlıda henüz çalıştırılmadı

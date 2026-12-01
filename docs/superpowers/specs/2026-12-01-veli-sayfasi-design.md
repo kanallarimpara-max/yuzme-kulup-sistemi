@@ -1,6 +1,6 @@
 # Veli sayfasını sadeleştirme ve onaylı menü
 
-Durum: **kullanıcı onayı bekliyor.** Onaydan önce kod yazılmaz.
+Durum: **kullanıcı 1 Aralık 2026 tarihinde onayladı.** Canlıya yayın ayrı onay ister.
 
 "Karar" kullanıcının söylediğidir. "Öneri" kullanıcının düzeltebileceği tasarım seçimidir.
 
