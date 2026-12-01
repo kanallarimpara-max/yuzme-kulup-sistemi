@@ -2,6 +2,7 @@
 //   kim-kazandi : 11-12 Yaş Türkiye Finali'nden gerçek altın-gümüş farkı (28,69 / 28,75; salise-veri.json). Hareket ortalama hızla canlandırmadır.
 //   son-set     : antrenör mizahı, kurgu
 //   yaris-velisi: veli mizahı, kurgu
+//   grup        : uygulama tanıtımı; sohbet kurgu, ekranlar yerel demo kulübünden (önce grup-ekran.mjs)
 // Kullanım: node scripts/tanitim/camia-reels.mjs <ad> [saniye...]   (saniye verilirse yalnız o kareleri çıkarır)
 import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { spawn, execFileSync } from 'node:child_process';
@@ -35,7 +36,56 @@ const GOLD = Number(race.gold); const SILVER = GOLD + race.gapMs / 1000;
 if (race.distance !== 50 || race.gapMs !== 60) throw new Error('Beklenen yarış değişti, metinleri yeniden kontrol et.');
 const tr = (n) => n.toFixed(2).replace('.', ',');
 
+const screen = (n) => `data:image/png;base64,${readFileSync(resolve('tanitim-videolari', 'kaynak', 'grup', `${n}.png`)).toString('base64')}`;
+// [saniye, gönderen, mesaj]; 0 olanlar kapak karesinde hazır durur.
+const CHAT = [
+  [0, 'Çanta annesi', 'Herkese iyi geceler 🌙'], [0, 'Yedek bone velisi', 'Ders kaçta?'], [0, 'Tribün babası', 'Yukarıda yazıyor 👆'], [0, 'Çanta annesi', 'Yukarısı neresi?'], [0, 'Yedek bone velisi', 'Ders kaçta?'],
+  [0.8, 'Tribün babası', 'Aidattan ne kaldı?'], [1.6, 'Çanta annesi', 'Bizimki hangi kulvarda?'], [2.2, 'Kronometreli veli', '2 ayran, biri tuzsuz olsun'], [2.9, 'Kronometreli veli', 'Pardon, yanlış grup 🙈'],
+  [3.4, 'Tribün babası', '👍'], [3.6, 'Çanta annesi', '👍'], [3.8, 'Yedek bone velisi', '👍'], [4.1, 'Çanta annesi', 'Hocam uyudunuz mu?'], [4.8, 'Yedek bone velisi', 'Hocam çevrimiçisiniz 👀'],
+];
+// [soru, ekran, uygulamadaki yer, gösterilen yükseklik]; görsel genişliği 846 piksel.
+const ANSWERS = [
+  ['Ders kaçta?', 'ders', 'Panelim', 626], ['Aidattan ne kaldı?', 'aidat', 'Sporcularım', 535],
+  ['Hangi kulvarda?', 'kulvar', 'Yarış programı', 602], ['Gelişimi nasıl?', 'beceri', 'Beceri karnesi', 806],
+];
+
 const REELS = {
+  grup: {
+    seconds: 22.5, bars: 12, seed: 88, transpose: 2, energies: [2, 2, 3, 1, 3, 3, 3, 3, 3, 3, 2, 2],
+    html: () => page('#ff6a45', '#1d1030', `
+.box{position:absolute;left:84px;width:846px;top:560px;height:920px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.m{flex:none;align-self:flex-start;max-width:800px;background:#fff;border-radius:34px;padding:18px 34px 22px;margin-top:20px;transform-origin:left bottom}
+.m:nth-child(even){align-self:flex-end;background:#1d1030;color:#fff;transform-origin:right bottom}
+.m small{display:block;font-size:30px;opacity:.72}.m b{font-size:56px;font-weight:600;line-height:1.15}
+#badge{position:absolute;left:570px;top:400px;width:360px;height:130px;border-radius:65px;background:#1d1030;color:#fff;font-size:88px;font-weight:500;display:grid;place-items:center;padding:0 30px}
+.full{position:absolute;inset:0;opacity:0}
+.q{position:absolute;left:84px;width:846px;top:260px}
+.card{position:absolute;left:84px;width:846px;top:540px;border-radius:30px;overflow:hidden;background:#fff;padding:34px}
+.card div{overflow:hidden}.card img{display:block;width:100%}
+.where{position:absolute;left:84px;top:430px;font-size:46px;color:#13505f}`, `
+<div class="brand">${logoSvg(50)}Kulvar360</div>
+<div class="abs" style="left:84px;width:846px;top:230px"><h1 style="font-size:94px">Yüzme kulübü grubu</h1><div class="mono" style="font-size:150px;font-weight:500;line-height:1;margin-top:44px">23.58</div></div>
+<div id="badge"><span><span id="n" class="mono">38</span> <small style="font-size:38px">mesaj</small></span></div>
+<div class="box">${CHAT.map(([, who, text], i) => `<div class="m" id="m${i}"><small>${who}</small><b>${text}</b></div>`).join('')}</div>
+<div class="full" id="turn" style="background:#1d1030;color:#fff"><div class="abs" style="left:84px;width:846px;top:520px"><h1 style="font-size:124px">Ya herkes cevabı <span style="color:#5fdcec">kendi ekranında</span> görseydi?</h1></div></div>
+${ANSWERS.map(([q, img, where, h], i) => `<div class="full" id="a${i}" style="background:#8fe3ee"><div class="brand">${logoSvg(50)}Kulvar360</div>
+  <h1 class="q" style="font-size:100px;white-space:nowrap">${q}</h1><div class="where">Uygulamada: ${where}</div>
+  <div class="card" id="c${i}"><div style="height:${h}px"><img src="${screen(img)}"></div></div>
+  <p class="abs" style="left:84px;top:1494px;font-size:28px;color:#13505f">Örnek veriler</p></div>`).join('')}
+<div class="full" id="end" style="background:#1d1030;color:#fff"><div class="brand">${logoSvg(50)}Kulvar360</div><div class="abs" style="left:84px;width:846px;top:330px">
+  <h1 style="font-size:136px">Hoca artık uyuyabilir. 😴</h1>
+  <div id="e2" style="margin-top:80px"><p style="font-size:62px;font-weight:600;line-height:1.25;color:#5fdcec">Kulübünde 2 hafta<br>ücretsiz dene</p><p style="font-size:46px;color:#cfc6de;margin-top:18px">@kulvar.360</p></div>
+  <h1 id="e3" style="font-size:84px;margin-top:90px;color:#ff8a6b">Bunu kulüp grubuna gönder</h1></div></div>`, `
+const M=${JSON.stringify(CHAT.map((c) => c[0]))};const A0=7.5,AD=2.8125,N=${ANSWERS.length};
+window.render=(t)=>{
+  M.forEach((at,i)=>{const e=$('m'+i);const on=at===0||t>=at;e.style.display=on?'block':'none';const k=at===0?1:ease((t-at)/0.22);e.style.transform='scale('+(0.8+0.2*k)+')';e.style.opacity=k;});
+  $('n').textContent=Math.round(38+209*Math.pow(clamp((t-0.4)/4.9),2));
+  show('turn',5.625,null,t,0.12);
+  for(let i=0;i<N;i++){const at=A0+i*AD;$('a'+i).style.opacity=t>=at?1:0;const k=ease((t-at)/0.35);$('c'+i).style.transform='translateY('+(1-k)*160+'px)';}
+  show('end',A0+N*AD,null,t,0.12);pop('e2',A0+N*AD+0.8,t);pop('e3',A0+N*AD+1.6,t);
+};`),
+  },
+
   'kim-kazandi': {
     seconds: 16.875, bars: 9, seed: 61, transpose: -1, energies: [2, 3, 1, 1, 2, 3, 3, 3, 2],
     html: () => {

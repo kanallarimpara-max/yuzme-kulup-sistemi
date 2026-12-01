@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Kayseri ve Heybeliada mesajları kullanıcı onayını bekliyor, onaysız gönderme. Sonra Reels sonuçlarını başlangıç sayılarıyla karşılaştır. Yerel veli-sayfasi dalı incelemede HAZIR DEĞİL, birleştirme. Bulgular .superpowers/sdd/2026-12-01-veli-sayfasi/progress.md içinde. Demo aracını canlıda çalıştırma
+Yeni Reels'lerin izlenme ve paylaşım sayılarını docs/instagram-veri-plani.md içindeki başlangıç değerleriyle karşılaştır. Veli sayfası yerel veli-sayfasi dalında, inceleme düzeltmeleri kullanıcı onayı bekliyor
 
 ## Modüller
 
@@ -39,6 +39,7 @@ Kayseri ve Heybeliada mesajları kullanıcı onayını bekliyor, onaysız gönde
 
 ## Son kayıtlar
 
+- 2026-12-01: Instagram: 'Yüzme kulübü grubu, saat 23.58' uygulama tanıtım Reels'i paylaşıldı ve profilde doğrulandı (DgaT3QkztvK). Ekranlar kurgusal demo verisiyle çekildi
 - 2026-12-01: Instagram: üç yeni Reels (veli mizahı, Kim kazandı, son set) paylaşıldı ve profilde doğrulandı, biyografi yenilendi. Dört kulübün takip durumu docs/instagram-veri-plani.md içinde (telefon numarası yok)
 - 2026-12-01: Instagram: 'Dünya rekorunu gerçek sürede izle' Reels'i ve 'Altınla gümüş arası 0,06 saniye' gönderisi paylaşıldı, profilde doğrulandı. Yeni içerik yönü ve takvim docs/instagram-veri-plani.md içinde. Eski günlük görev açık, kullanıcı durdurmalı
 - 2026-12-01: Veli sayfası tasarımı onaylandı, 7 görevlik uygulama planı yazıldı (docs/superpowers/plans/2026-12-01-veli-sayfasi.md). Uygulama kodu değişmedi

@@ -25,10 +25,13 @@ Bu yetki kişilere mesaj, başka hesaplara yorum, toplu takip, para harcama ve h
 | 1.12.2026 | Reels: Yarış günü yüzme velisi (mizah) | https://www.instagram.com/kulvar.360/reel/DgaQtRYzSNz/ | `scripts/tanitim/camia-reels.mjs yaris-velisi` |
 | 1.12.2026 | Reels: Kim kazandı? A mı, B mi? (0,06 saniye) | https://www.instagram.com/kulvar.360/reel/DgaQ4_Czv-1/ | `camia-reels.mjs kim-kazandi` |
 | 1.12.2026 | Reels: Antrenör "son set" deyince (mizah) | https://www.instagram.com/kulvar.360/reel/DgaRE2FTYCn/ | `camia-reels.mjs son-set` |
+| 1.12.2026 | Reels: Yüzme kulübü grubu, saat 23.58 (uygulama tanıtımı, mizah) | https://www.instagram.com/kulvar.360/reel/DgaT3QkztvK/ | `grup-ekran.mjs`, `camia-reels.mjs grup` |
 
 Biyografi 1.12.2026'da değişti: "Yüzmenin verisi, yarışları ve havuz halleri / Yüzücü, veli ve antrenörler için / Kulüplere yönetim sistemi: 2 hafta ücretsiz dene".
 
-Kapak notu: Instagram web'de ilk kare kapak oluyor, başka kare seçilemedi. Yeni Reels'lerin ilk karesi kapak gibi dolu tasarlanır ("son set" kapağında tahta boş kaldı).
+Kapak notu: Instagram web'de ilk kare kapak oluyor, başka kare seçilemedi. Yeni Reels'lerin ilk karesi kapak gibi dolu tasarlanır ("son set" kapağında tahta boş kaldı). Profil ızgarası kapağın üst kısmını keser; ana başlık 330 pikselden aşağıda başlamalı (23.58 Reels'inde başlığın üst kenarı ızgarada biraz kesildi).
+
+Tanıtım Reels'indeki ekranlar yayındaki sürümün koduyla, yerel demo kulübünün kurgusal verileriyle çekildi. Yayınlanmamış veli sayfası gösterilmedi.
 
 Doğrulama: 24,95 rekoru World Aquatics dünya rekorları listesinde (25 m, erkekler) 1.12.2026'da günceldi. Salise verisi TYF'nin 1005890 numaralı yarışındaki 54 bireysel yarıştan hesaplandı; altın derecelerinin 54'ü de önceki listeyle aynıydı.
 
