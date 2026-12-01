@@ -28,10 +28,6 @@ export async function refreshRanks(): Promise<RankRefreshState> {
   return (await (await call('/ranks/refresh', { method: 'POST' })).json()).state;
 }
 
-export async function seasonMeal(body:{phase:string;load:string;plant:boolean;junior:boolean;easy:boolean}):Promise<{menu:number;reason:string;quote:string;source:import('./season').Study}> {
-  return (await call('/season/meal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json();
-}
-
 export type MenuReview = {
   date: string; needed: boolean; choice: number; reason: string; ai: boolean; note: string; quote?: string;
   source?: { id: string; title: string; authors: string; license: string; notice: string };
@@ -57,6 +53,23 @@ export const prepareSeasonMenu = (input: { lessonId: string; date: string; choic
 export const approveSeasonMenu = (input: { lessonId: string; date: string; versions: Record<string, string> }): Promise<MenuReview> =>
   inOrder(`${input.lessonId}/${input.date}`, () => postMenu('approve', input));
 export const todaySeasonMenu = (studentId: string): Promise<TodayMenu> => postMenu('today', { studentId });
+
+export type MenuState = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; menu: TodayMenu['menu'] };
+/** Veli menüsü: yenilemede eski menü hemen gizlenir. Yalnız son isteğin, istendiği güne ait yanıtı gösterilir. */
+export function menuLoader(load: () => Promise<TodayMenu>, today: () => string, show: (state: MenuState) => void) {
+  let turn = 0;
+  return {
+    async refresh() {
+      const mine = turn += 1;
+      const asked = today();
+      show({ kind: 'loading' });
+      const result = await load().catch(() => null);
+      if (mine !== turn) return;
+      show(!result ? { kind: 'error' } : { kind: 'ready', menu: result.date === asked && today() === asked ? result.menu : null });
+    },
+    stop() { turn += 1; },
+  };
+}
 
 const inMenuRange = (today: string, day: string) => day >= today && dayDiff(day, today) <= MENU_DAYS;
 /** Antrenörün sezon sayfasında hazırlanan günler: bugün, yarın ve uygunsa seçili gün. */

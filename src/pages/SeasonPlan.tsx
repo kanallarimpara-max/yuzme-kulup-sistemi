@@ -13,7 +13,8 @@ import { CyclePlanner } from './SeasonCycle';
 import { SeasonTraining } from './SeasonTraining';
 import { SeasonMenuReview } from './SeasonMenuReview';
 import { SeasonDocuments, StaffAthlete } from './SeasonStaffAthlete';
-import { FamilySeason, SeasonPerformance } from './SeasonAthlete';
+import { SeasonPerformance } from './SeasonAthlete';
+import { SeasonParent } from './SeasonParent';
 
 type Target=Row & {clubId:string;lessonId:string;title:string;start:string;end:string;priority:Priority;source:'tyf'|'kulup'|'ozel';eventId:string;time:string;finish?:string;raceDayId?:string};
 export type Load=Row & {effort:number;minutes:number;date:string;source?:string};
@@ -28,6 +29,26 @@ export const phaseTip:Record<Phase,string>={
   recovery:'Yarış sonrası yorgunluğa göre dinlenme veya rahat yüzme seç. Bir sonraki yükü antrenörle değerlendir.',
   past:'Bu hedefin toparlanma dönemi tamamlandı. Yeni bir hedef seçebilirsin.'
 };
+/** Dersin hedefleri. Takvime bağlı yarışta güncel ad ve tarih kullanılır. */
+export function useTargets(lesson:Lesson) {
+  const calendar=useRaceCalendar();
+  const clubRaces=useCollection<ClubRace>('clubRaces',{clubId:lesson.clubId});
+  const stored=useCollection<Target>('seasonTargets',{clubId:lesson.clubId,eq:['lessonId',lesson.id]});
+  const targets=stored.map(t=>{
+    const linked=t.source==='tyf'?calendar.events.find(e=>e.id===t.eventId):t.source==='kulup'?clubRaces.find(e=>e.id===t.eventId):null;
+    return {...t,title:linked?.title??t.title,start:linked?.startDate??t.start,end:linked?.endDate??t.end,missing:t.source!=='ozel'&&!linked};
+  }).sort((a,b)=>a.start.localeCompare(b.start));
+  return {calendar,clubRaces,targets};
+}
+/** Veli ders seçmez; birden çok çocuğu varsa yalnız çocuğunu seçer. */
+function ParentSeason({kids,lessons}:{kids:Student[];lessons:Lesson[]}) {
+  const [childId,setChildId]=useState('');
+  const child=kids.find(s=>s.id===childId)??kids[0];
+  const lesson=lessons.find(l=>l.id===child?.lessonId);
+  return <div className="page"><header className="page-head"><h1>Sezon planı</h1></header>
+    {kids.length>1&&<label>Sporcu<select value={child?.id} onChange={e=>setChildId(e.target.value)}>{kids.map(s=><option key={s.id} value={s.id}>{s.firstName} {s.lastName}</option>)}</select></label>}
+    {child&&lesson?<SeasonParent key={child.id} child={child} lesson={lesson}/>:<p className="muted">Sezon planı için kayıtlı bir ders gerekli.</p>}</div>;
+}
 export default function SeasonPlan() {
   const {user}=useSession();
   const [picked,setPicked]=useState(''),[childId,setChildId]=useState('');
@@ -35,10 +56,11 @@ export default function SeasonPlan() {
   const staff=user?.role==='admin'||user?.role==='coach';
   const lessons=useCollection<Lesson>('lessons',clubId?{clubId}:{skip:true});
   const kids=useCollection<Student>('students',studentScope(user));
-  const allowed=lessons.filter(l=>user?.role==='coach'?l.coachIds.includes(user.id):staff||kids.some(s=>s.lessonId===l.id));
+  const allowed=lessons.filter(l=>user?.role!=='coach'||l.coachIds.includes(user.id));
   const lesson=allowed.find(l=>l.id===picked)??allowed[0];
   const students=kids.filter(s=>s.lessonId===lesson?.id);
   const child=students.find(s=>s.id===childId)??students[0];
+  if(user?.role==='parent')return <ParentSeason kids={kids} lessons={lessons}/>;
   return <div className="page"><header className="page-head"><h1>Sezon planı</h1></header>
     {staff&&kids.length>0&&<SeasonDocuments students={kids}/>}
     {lesson ? <><div className="form-grid"><label>Ders<select value={lesson.id} onChange={e=>setPicked(e.target.value)}>{allowed.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
@@ -47,11 +69,9 @@ export default function SeasonPlan() {
 }
 
 function SeasonLesson({lesson,staff,child,students}:{lesson:Lesson;staff:boolean;child?:Student;students:Student[]}) {
-  const calendar=useRaceCalendar();
+  const {calendar,clubRaces,targets}=useTargets(lesson);
   const {user}=useSession();
   const entries=useCollection<RaceEntry>('raceEntries',athleteRecordScope(user));
-  const clubRaces=useCollection<ClubRace>('clubRaces',{clubId:lesson.clubId});
-  const stored=useCollection<Target>('seasonTargets',{clubId:lesson.clubId,eq:['lessonId',lesson.id]});
   const [date,setDate]=useState(toIso(new Date())),[chosen,setChosen]=useState('');
   const [source,setSource]=useState('tyf'),[ref,setRef]=useState(''),[title,setTitle]=useState('');
   const [start,setStart]=useState(date),[end,setEnd]=useState(date),[time,setTime]=useState('09:00'),[priority,setPriority]=useState<Priority>('A');
@@ -65,12 +85,7 @@ function SeasonLesson({lesson,staff,child,students}:{lesson:Lesson;staff:boolean
   const races=source==='tyf'?calendar.events:clubRaces;
   const available=races.filter(r=>r.endDate>=date);
   const event=available.find(r=>r.id===ref)??available[0];
-  const targets=stored.map(t=>{
-    const linked=t.source==='tyf'?calendar.events.find(e=>e.id===t.eventId):t.source==='kulup'?clubRaces.find(e=>e.id===t.eventId):null;
-    return {...t,title:linked?.title??t.title,start:linked?.startDate??t.start,end:linked?.endDate??t.end,missing:t.source!=='ozel'&&!linked};
-  }).sort((a,b)=>a.start.localeCompare(b.start));
   const target=targets.find(t=>t.id===chosen)??targets.find(t=>dayDiff(date,t.end)<=2)??targets.at(-1);
-  const raceDay=!!target&&date>=target.start&&date<=target.end;
   const hour=previewHour||planHour(date,now.toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'}),localHour,lesson.startTime,target);
   const phase=target?sessionPhase(target,date,hour):null;
   const sessionEvents=target&&child?raceEvents(target,entries,child.id,date):[];
@@ -106,8 +121,8 @@ function SeasonLesson({lesson,staff,child,students}:{lesson:Lesson;staff:boolean
     {staff&&<CyclePlanner lesson={lesson} targets={targets} date={date} child={child}/>}
     {user?.role==='coach'&&<CoachMenu lesson={lesson} date={date} students={students} entries={entries} targets={targets} saves={nutritionSaves}/>}
     {staff&&<SeasonTraining key={[lesson.id,date,target?.id,phase,child?.id].join('/')} lesson={lesson} date={date} phase={phase} load={load} events={sessionEvents} taperDay={target?14-dayDiff(target.start,date):0}/>}
-    {child&&<><SeasonPerformance key={child.id} child={child} students={students} staff={staff} date={date}/>
-    {staff?<StaffAthlete key={child.id+'_'+date} child={child} date={date} onSaved={()=>setNutritionSaves(n=>n+1)}/>:<FamilySeason key={child.id+'_'+date+'_'+target?.id} child={child} lesson={lesson} date={date} phase={phase} raceDay={raceDay} time={target&&raceDay?target.time:lesson.startTime} raceStart={target?.start} raceTime={target?.time} actualRace={raceDay&&phase==='race'} load={load}/>}</>}
+    {child&&<><SeasonPerformance key={child.id} child={child} students={students} date={date}/>
+    <StaffAthlete key={child.id+'_'+date} child={child} date={date} onSaved={()=>setNutritionSaves(n=>n+1)}/></>}
   </>;
 }
 
