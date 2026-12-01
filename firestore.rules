@@ -271,56 +271,41 @@ service cloud.firestore {
         && d().keys().hasOnly(['clubId','lessonId','date','effort','minutes','createdAt','source']) && d().get('source','sezon') == 'sezon'
         && d().effort is int && d().effort >= 1 && d().effort <= 10 && d().minutes is int && d().minutes >= 1 && d().minutes <= 240;
     }
-    match /seasonMakeupSlots/{slot} {
-      function s() {return request.resource.data;}
-      function after() {return getAfter(/databases/$(database)/documents/seasonFamily/$(s().studentId)/makeups/$(s().date)).data;}
-      allow create, update: if signedIn() && (hasRole(s().clubId,['admin']) || (hasRole(s().clubId,['coach']) && request.auth.uid == s().coachId))
-        && s().keys().hasOnly(['studentId','coachId','clubId','time','date','active']) && s().active is bool
-        && slot == s().coachId+'_'+s().date+'_'+s().time && s().time.matches('([01][0-9]|2[01]):00')
-        && get(path('students',s().studentId)).data.clubId == s().clubId
-        // Antrenör değişmişse eski saat yalnız boşaltılabilir, yeniden ayrılamaz.
-        && (get(path('students',s().studentId)).data.coachId == s().coachId || (resource != null && !s().active))
-        && (resource == null || (resource.data.clubId == s().clubId && (!resource.data.active || resource.data.studentId == s().studentId)))
-        && after().time == s().time && after().coachId == s().coachId && after().status == (s().active ? 'onay' : 'iptal');
+    // Telafi rezervasyonu kapandı: eski kayıtlar durur, yeni kayıt ve değişiklik yapılamaz. seasonMakeupSlots ve seasonMenus kuralsızdır, istemciye kapalıdır.
+    // Beslenme ve alerji sağlık verisidir: yalnız çocuğun antrenörü ve kulüp yöneticisi görür.
+    match /athleteNutrition/{id} {
+      function child() { return get(path('students',id)).data; }
+      function staff() { return hasRole(child().clubId,['admin']) || (hasRole(child().clubId,['coach']) && child().coachId == request.auth.uid); }
+      function n() { return request.resource.data; }
+      function day(v) { return v is string && v.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'); }
+      function plan(v) { return v is string && v.size() <= 1000; }
+      function valid() {
+        return n().keys().hasOnly(['clubId','allergens','plant','general','heavy','taper','preRace','afterRace','checkedAt','consentAt'])
+          && n().clubId == child().clubId && n().plant is bool && day(n().checkedAt) && (n().consentAt == '' || day(n().consentAt))
+          && n().allergens is list && n().allergens.size() <= 7
+          && n().allergens.hasOnly(['sut','yumurta','balik','gluten','soya','baklagil','diger'])
+          && plan(n().general) && plan(n().heavy) && plan(n().taper) && plan(n().preRace) && plan(n().afterRace)
+          // Açık rıza kaydı yoksa hiçbir sağlık bilgisi tutulamaz.
+          && (n().consentAt != '' || (n().allergens.size() == 0 && !n().plant
+            && n().general == '' && n().heavy == '' && n().taper == '' && n().preRace == '' && n().afterRace == ''));
+      }
+      allow get: if staff();
+      allow create, update: if staff() && valid();
     }
     match /seasonFamily/{id} {
       function child() { return get(path('students',id)).data; }
       function family() { return signedIn() && inClub(child().clubId) && child().parentId == request.auth.uid; }
       function staff() { return hasRole(child().clubId,['admin']) || (hasRole(child().clubId,['coach']) && child().coachId == request.auth.uid); }
       match /makeups/{day} {
-        function b() {return request.resource.data;}
-        function slotAfter() {
-          let key=b().coachId+'_'+day+'_'+b().time;
-          return getAfter(path('seasonMakeupSlots',key)).data;
-        }
-        function linked(active) {return slotAfter().studentId == id && slotAfter().active == active;}
-        function valid() {return day.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && b().date == day && b().clubId == child().clubId
-          && b().coachId == child().coachId && b().time.matches('([01][0-9]|2[01]):00')
-          && b().keys().hasOnly(['date','time','clubId','coachId','status']);}
         allow read: if family() || staff();
-        allow create: if (family() || staff()) && valid() && b().status == 'talep';
-        allow update: if (family() || staff()) && valid() && (
-          (resource.data.status != 'onay' && b().status in ['talep','iptal'])
-          || (staff() && onlyChanges(['status']) && (
-            (resource.data.status == 'talep' && b().status == 'onay' && linked(true)) ||
-            (resource.data.status == 'onay' && b().status == 'iptal' && linked(false)))))
-          // Antrenör değiştikten sonra: bekleyen talebi aile veya kulüp, onaylı randevuyu yalnız yönetici iptal eder.
-          || (onlyChanges(['status']) && b().status == 'iptal' && (
-            (resource.data.status == 'talep' && (family() || staff()))
-            || (resource.data.status == 'onay' && hasRole(child().clubId,['admin']) && linked(false))));
       }
+      // Velilerin eski beslenme tercihi yalnız teyit için okunur.
       match /settings/{setting} {
-        allow get: if setting == 'meals' && (family() || staff());
-        allow create, update: if setting == 'meals' && (family() || staff()) && request.resource.data.keys().hasOnly(['plant','special','heavy','taper','preRace','afterRace'])
-          && request.resource.data.get('heavy','') is string && request.resource.data.get('heavy','').size()<=800
-          && request.resource.data.get('taper','') is string && request.resource.data.get('taper','').size()<=800
-          && request.resource.data.get('preRace','') is string && request.resource.data.get('preRace','').size()<=800
-          && request.resource.data.get('afterRace','') is string && request.resource.data.get('afterRace','').size()<=800
-          && request.resource.data.plant is bool && request.resource.data.special is string && request.resource.data.special.size() <= 1000;
+        allow get: if setting == 'meals' && staff();
       }
       match /diary/{day} {
-        allow read: if family() || staff();
-        allow create, update: if (family() || staff()) && day.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && day == request.resource.data.date
+        allow read: if staff();
+        allow create, update: if staff() && day.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && day == request.resource.data.date
           && request.resource.data.keys().hasOnly(['date','minutes','effort','recovery'])
           && request.resource.data.minutes is int && request.resource.data.minutes >= 1 && request.resource.data.minutes <= 360
           && request.resource.data.effort is int && request.resource.data.effort >= 1 && request.resource.data.effort <= 10
@@ -328,20 +313,26 @@ service cloud.firestore {
       }
       match /goals/{event} {
         allow get: if family() || staff();
-        allow create, update: if (family() || staff()) && request.resource.data.keys().hasOnly(['time'])
+        allow create, update: if staff() && request.resource.data.keys().hasOnly(['time'])
           && event.matches('(serbest|sirt|kurbaga|kelebek|karisik)_[0-9]{2,4}_(25m|50m|eski)')
           && request.resource.data.time.matches('[0-9:.,]{1,12}');
       }
+      // Veli çanta ve okul saatlerini, kulüp lisans ve evrak tarihlerini yazar. Eski goal, goalEvent ve makeup alanları değişmez.
+      function familyKeys() { return ['kit','school','schoolStart']; }
+      function staffKeys() { return ['license','paper']; }
+      function allowedChange() {
+        let changed = resource == null ? request.resource.data.keys().toSet() : request.resource.data.diff(resource.data).affectedKeys();
+        let own = changed.difference((resource == null ? ['createdAt'] : []).toSet());
+        return (family() && own.hasOnly(familyKeys())) || (staff() && own.hasOnly(staffKeys()));
+      }
+      function clock(v) { return v.matches('(|([01][0-9]|2[0-3]):[0-5][0-9])'); }
+      function date(v) { return v.matches('(|[0-9]{4}-[0-9]{2}-[0-9]{2})'); }
       allow get: if family() || staff();
-      allow create, update: if (family() || staff()) && request.resource.data.keys().hasOnly(['kit','school','makeup','license','paper','goal','goalEvent','createdAt'])
+      allow create, update: if allowedChange()
         && request.resource.data.get('kit',[]) is list && request.resource.data.get('kit',[]).size() <= 8
         && request.resource.data.get('kit',[]).hasOnly(['Mayo','Bone','Gözlük','Havlu','Terlik','Matara','Atıştırmalık','Lisans'])
-        && request.resource.data.get('goal','').matches('[0-9:.,]{0,12}')
-        && request.resource.data.get('goalEvent','') is string && request.resource.data.get('goalEvent','').size() <= 80
-        && request.resource.data.get('school','').matches('(|([01][0-9]|2[0-3]):[0-5][0-9])')
-        && request.resource.data.get('makeup','').matches('(|[0-9]{4}-[0-9]{2}-[0-9]{2})')
-        && request.resource.data.get('license','').matches('(|[0-9]{4}-[0-9]{2}-[0-9]{2})')
-        && request.resource.data.get('paper','').matches('(|[0-9]{4}-[0-9]{2}-[0-9]{2})');
+        && clock(request.resource.data.get('school','')) && clock(request.resource.data.get('schoolStart',''))
+        && date(request.resource.data.get('license','')) && date(request.resource.data.get('paper',''));
     }
     match /tyfCalendar/{id} {
       allow read: if true;

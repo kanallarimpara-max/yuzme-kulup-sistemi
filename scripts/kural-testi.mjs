@@ -87,6 +87,10 @@ await env.withSecurityRulesDisabled(async (ctx) => {
   for (const [name, rows] of Object.entries(seed)) {
     for (const [id, row] of Object.entries(rows)) await setDoc(doc(f, name, id), row);
   }
+  await setDoc(doc(f, 'seasonFamily', 's1'), { kit: ['Bone'], goal: '27.40', goalEvent: 'serbest/50/25m', makeup: '2027-01-07' });
+  await setDoc(doc(f, 'seasonFamily', 's1', 'settings', 'meals'), { plant: true, special: 'Eski not' });
+  await setDoc(doc(f, 'seasonFamily', 's1', 'goals', 'serbest_50_25m'), { time: '32.00' });
+  await setDoc(doc(f, 'seasonMenus', 'm1'), { payload: '{}' });
   // sGecen: eski antrenörü coach1 ile biri onaylı, biri bekleyen iki telafi.
   for (const [date, status] of [['2027-02-01', 'onay'], ['2027-02-02', 'talep']]) await setDoc(doc(f, 'seasonFamily', 'sGecen', 'makeups', date), { date, time: '10:00', clubId: 'c1', coachId: 'coach1', status });
   await setDoc(doc(f, 'seasonMakeupSlots', 'coach1_2027-02-01_10:00'), { date: '2027-02-01', time: '10:00', clubId: 'c1', coachId: 'coach1', studentId: 'sGecen', active: true });
@@ -124,48 +128,73 @@ const target = {clubId:'c1',lessonId:'l1',title:'Test',priority:'A',source:'ozel
 const load = {clubId:'c1',lessonId:'l1',date:'2026-12-01',minutes:45,effort:4};
 const makeDay='2027-01-07';
 const booking={date:makeDay,time:'16:00',clubId:'c1',coachId:'coach1',status:'talep'};
-const makeRef=f=>doc(f,'seasonFamily','s1','makeups',makeDay);
-const slotRef=f=>doc(f,'seasonMakeupSlots','coach1_'+makeDay+'_16:00');
-const pairBooking=(f,active)=>{
-  const batch=writeBatch(f);
-  batch.update(makeRef(f),{status:active?'onay':'iptal'});
-  batch.set(slotRef(f),{date:makeDay,time:'16:00',clubId:'c1',coachId:'coach1',studentId:'s1',active});
-  return batch.commit();
-};
-const moved=(f,active,day='2027-02-01')=>{
-  const batch=writeBatch(f);
-  batch.update(doc(f,'seasonFamily','sGecen','makeups',day),{status:active?'onay':'iptal'});
-  batch.set(doc(f,'seasonMakeupSlots','coach1_'+day+'_10:00'),{date:day,time:'10:00',clubId:'c1',coachId:'coach1',studentId:'sGecen',active});
-  return batch.commit();
-};
+const diary={date:makeDay,effort:6,minutes:55,recovery:'iyi'};
+const diaryRef=f=>doc(f,'seasonFamily','s1','diary',makeDay);
+const goalRef=f=>doc(f,'seasonFamily','s1','goals','serbest_50_25m');
+const mealRef=f=>doc(f,'seasonFamily','s1','settings','meals');
+const family=f=>doc(f,'seasonFamily','s1');
+const N={clubId:'c1',allergens:['sut'],plant:false,general:'',heavy:'',taper:'',preRace:'',afterRace:'',checkedAt:'2026-12-01',consentAt:'2026-12-01'};
+const nutrition=f=>doc(f,'athleteNutrition','s1');
 const seasonConfig={clubId:'c1',lessonId:'l1',coachId:'coach1',active:true,from:makeDay,base:1000,pool:25,css:90,race:75,sprint50:0,sprint25:0,stroke:'Serbest'};
 const checks = [
   ok('Atanan antrenör takvim eşitlemesini açar',()=>setDoc(doc(C,'seasonPlans','l1'),seasonConfig)),
   no('Veli arka plan sezon planını etkinleştiremez',()=>setDoc(doc(A,'seasonPlans','l1'),seasonConfig)),
-  ok('Veli telafi talebi açar',()=>setDoc(makeRef(A),booking)),
-  no('Veli kendi telafisini onaylayamaz',()=>pairBooking(A,true)),
-  no('Saatsiz telafi onaylanamaz',()=>updateDoc(makeRef(C),{status:'onay'})),
-  ok('Antrenör telafiyi ve zaman dilimini beraber kaydeder',()=>pairBooking(C,true)),
-  no('Veli onaylanmış saati değiştiremez',()=>updateDoc(makeRef(A),{time:'17:00',status:'talep'})),
-  ok('Antrenör rezervasyonu ve saati beraber serbest bırakır',()=>pairBooking(C,false)),
-  no('Yeni antrenör eski antrenörün randevusunu boşaltamaz',()=>moved(as('coach2'),false)),
-  no('Eski antrenör artık kendi sporcusu olmayan randevuyu değiştiremez',()=>moved(C,false)),
-  no('Veli onaylı eski randevuyu iptal edemez',()=>updateDoc(doc(A,'seasonFamily','sGecen','makeups','2027-02-01'),{status:'iptal'})),
-  no('Yönetici saati boşaltmadan eski randevuyu iptal edemez',()=>updateDoc(doc(M,'seasonFamily','sGecen','makeups','2027-02-01'),{status:'iptal'})),
-  no('Başka kulübün yöneticisi eski randevuyu iptal edemez',()=>moved(X,false)),
-  ok('Yönetici eski randevuyu ve saati beraber iptal eder',()=>moved(M,false)),
-  no('Eski antrenörün saati o sporcu için yeniden ayrılamaz',()=>moved(M,true)),
-  no('Eski antrenöre bekleyen talep onaylanamaz',()=>moved(M,true,'2027-02-02')),
-  ok('Veli eski antrenöre bekleyen talebini iptal eder',()=>updateDoc(doc(A,'seasonFamily','sGecen','makeups','2027-02-02'),{status:'iptal'})),
-  ok('Veli gerçekleşen eforu bildirir',()=>setDoc(doc(A,'seasonFamily','s1','diary',makeDay),{date:makeDay,effort:6,minutes:55,recovery:'iyi'})),
+  ...[['Veli',A],['Antrenör',C],['Yönetici',M]].flatMap(([who,f])=>[
+    no(who+' yeni telafi açamaz',()=>setDoc(doc(f,'seasonFamily','s1','makeups',makeDay),booking)),
+    no(who+' tek başına telafi saati açamaz',()=>setDoc(doc(f,'seasonMakeupSlots','coach1_'+makeDay+'_16:00'),{date:makeDay,time:'16:00',clubId:'c1',coachId:'coach1',studentId:'s1',active:true})),
+  ]),
+  no('Yönetici onaylı eski telafiyi ve saatini iptal edemez',()=>{
+    const b=writeBatch(M);
+    b.update(doc(M,'seasonFamily','sGecen','makeups','2027-02-01'),{status:'iptal'});
+    b.set(doc(M,'seasonMakeupSlots','coach1_2027-02-01_10:00'),{date:'2027-02-01',time:'10:00',clubId:'c1',coachId:'coach1',studentId:'sGecen',active:false});
+    return b.commit();
+  }),
+  ...[['Veli',A],['Çocuğun antrenörü',as('coach2')],['Yönetici',M]].flatMap(([who,f])=>[
+    ok(who+' eski telafiyi okur',()=>getDoc(doc(f,'seasonFamily','sGecen','makeups','2027-02-02'))),
+    no(who+' eski telafiyi değiştiremez',()=>updateDoc(doc(f,'seasonFamily','sGecen','makeups','2027-02-02'),{status:'iptal'})),
+  ]),
+  ok('Sporcunun antrenörü yük yazar',()=>setDoc(diaryRef(C),diary)),
+  ok('Yönetici yük yazar',()=>setDoc(diaryRef(M),diary)),
   ok('Sporcunun antrenörü yük günlüğünü görür',()=>getDocs(collection(C,'seasonFamily','s1','diary'))),
+  ok('Yönetici yük günlüğünü görür',()=>getDocs(collection(M,'seasonFamily','s1','diary'))),
+  no('Veli yük kaydını okuyamaz',()=>getDocs(collection(A,'seasonFamily','s1','diary'))),
+  no('Veli yük kaydı yazamaz',()=>setDoc(diaryRef(A),diary)),
   no('Aynı kulüpteki başka antrenör yük günlüğünü göremez',()=>getDocs(collection(as('coach2'),'seasonFamily','s1','diary'))),
   no('Sekreter yük ve ağrı bilgisini göremez',()=>getDocs(collection(S,'seasonFamily','s1','diary'))),
-  no('Sekreter beslenme planını göremez',()=>getDoc(doc(S,'seasonFamily','s1','settings','meals'))),
-  no('Başka veli yük günlüğünü listeleyemez',()=>getDocs(collection(as('parentB'),'seasonFamily','s1','diary'))),
-  no('Kişisel beslenme planı başka kulüpten okunamaz',()=>getDoc(doc(X,'seasonFamily','s1','settings','meals'))),
-  ok('Veli iki branşta ayrı hedef saklar',async()=>{for(const event of ['serbest_50_25m','sirt_100_50m'])await setDoc(doc(A,'seasonFamily','s1','goals',event),{time:'32.00'});return getDoc(doc(A,'seasonFamily','s1','goals','serbest_50_25m'));}),
-  no('Başka veli branş hedefini okuyamaz',()=>getDoc(doc(as('parentB'),'seasonFamily','s1','goals','serbest_50_25m'))),
+  ok('Antrenör eski beslenme tercihlerini okur',()=>getDoc(mealRef(C))),
+  ok('Yönetici eski beslenme tercihlerini okur',()=>getDoc(mealRef(M))),
+  no('Veli eski beslenme tercihlerini okuyamaz',()=>getDoc(mealRef(A))),
+  no('Sekreter beslenme planını göremez',()=>getDoc(mealRef(S))),
+  no('Kişisel beslenme planı başka kulüpten okunamaz',()=>getDoc(mealRef(X))),
+  ...[['Veli',A],['Antrenör',C],['Yönetici',M]].map(([who,f])=>no(who+' eski beslenme tercihini değiştiremez',()=>setDoc(mealRef(f),{plant:true,special:''}))),
+  ok('Antrenör iki branşta ayrı hedef saklar',async()=>{for(const event of ['serbest_50_25m','sirt_100_50m'])await setDoc(doc(C,'seasonFamily','s1','goals',event),{time:'32.00'});return getDoc(goalRef(C));}),
+  ok('Yönetici hedefi yazar',()=>setDoc(goalRef(M),{time:'31.50'})),
+  ok('Yönetici hedefi okur',()=>getDoc(goalRef(M))),
+  ok('Veli hedefi okur',()=>getDoc(goalRef(A))),
+  no('Veli hedefi yazamaz',()=>setDoc(goalRef(A),{time:'30.00'})),
+  no('Başka veli branş hedefini okuyamaz',()=>getDoc(goalRef(as('parentB')))),
+  ok('Sporcunun antrenörü beslenme bilgisini yazar',()=>setDoc(nutrition(C),N)),
+  ok('Sporcunun antrenörü beslenme bilgisini okur',()=>getDoc(nutrition(C))),
+  ok('Yönetici beslenme bilgisini yazar',()=>setDoc(nutrition(M),N)),
+  ok('Yönetici beslenme bilgisini okur',()=>getDoc(nutrition(M))),
+  ok('Antrenör henüz girilmemiş beslenme kaydını açar',()=>getDoc(doc(as('coach2'),'athleteNutrition','s2'))),
+  ...[['Veli',A],['Sekreter',S],['Başka antrenör',as('coach2')],['Başka kulüp',X]].flatMap(([who,f])=>[
+    no(who+' beslenme bilgisini okuyamaz',()=>getDoc(nutrition(f))),
+    no(who+' beslenme bilgisini yazamaz',()=>setDoc(nutrition(f),N)),
+  ]),
+  no('Rızasız alerji kaydedilemez',()=>setDoc(nutrition(C),{...N,consentAt:''})),
+  no('Rızasız bitkisel beslenme kaydedilemez',()=>setDoc(nutrition(C),{...N,allergens:[],plant:true,consentAt:''})),
+  ...['general','heavy','taper','preRace','afterRace'].map(k=>no('Rızasız '+k+' planı kaydedilemez',()=>setDoc(nutrition(C),{...N,allergens:[],consentAt:'',[k]:'Plan'}))),
+  no('Bilinmeyen alerjen kaydedilemez',()=>setDoc(nutrition(C),{...N,allergens:['cilek']})),
+  no('Başka kulüp kimliğiyle beslenme kaydı yazılamaz',()=>setDoc(nutrition(C),{...N,clubId:'c2'})),
+  no('1000 karakterden uzun plan kaydedilemez',()=>setDoc(nutrition(C),{...N,general:'x'.repeat(1001)})),
+  no('Kontrol tarihi olmadan beslenme kaydı yazılamaz',()=>setDoc(nutrition(C),{...N,checkedAt:''})),
+  ok('Rıza geri alınınca boş sağlık bilgisi kaydedilir',()=>setDoc(nutrition(C),{...N,allergens:[],consentAt:''})),
+  no('Beslenme kaydı silinemez',()=>deleteDoc(nutrition(M))),
+  ...[['Veli',A],['Antrenör',C],['Yönetici',M]].flatMap(([who,f])=>[
+    no(who+' menü kaydını doğrudan okuyamaz',()=>getDoc(doc(f,'seasonMenus','m1'))),
+    no(who+' menü kaydını doğrudan yazamaz',()=>setDoc(doc(f,'seasonMenus','m1'),{payload:'{}'})),
+  ]),
   no('Başka kulüp yük geçmişini okuyamaz',()=>getDocs(q(X,'seasonLoads',['clubId','c1'],['lessonId','l1']))),
   ok('Antrenör kendi dersine sezon hedefi ekler',()=>setDoc(doc(C,'seasonTargets','t1'),target)),
   no('Diğer antrenör sezon hedefini değiştiremez',()=>setDoc(doc(as('coach2'),'seasonTargets','t1'),target)),
@@ -173,8 +202,21 @@ const checks = [
   ok('Veli kendi kulübündeki dersin hedefini görür',()=>getDocs(q(A,'seasonTargets',['clubId','c1'],['lessonId','l1']))),
   ok('Yönetici ders yükü yazar',()=>setDoc(doc(M,'seasonLoads','l1_2026-12-01'),load)),
   no('Veli ders yükü yazamaz',()=>setDoc(doc(A,'seasonLoads','l1_2026-12-01'),load)),
-  ok('Veli çantasını kaydeder',()=>setDoc(doc(A,'seasonFamily','s1'),{kit:['Bone']})),
-  ok('Atanmış antrenör çocuğun hedefini kaydeder',()=>updateDoc(doc(C,'seasonFamily','s1'),{goal:'27.40',goalEvent:'serbest/50/25m'})),
+  ok('Veli çanta ve okul saatlerini yazar, eski alanlar kalır',async()=>{
+    await setDoc(family(A),{kit:['Mayo'],schoolStart:'08:30',school:'15:30'},{merge:true});
+    if((await getDoc(family(A))).data().goal!=='27.40')throw Error('Eski hedef silindi');
+  }),
+  ok('Yönetici aile kaydını okur',()=>getDoc(family(M))),
+  ok('Antrenör aile kaydını okur',()=>getDoc(family(C))),
+  ...['license','paper'].map(k=>no('Veli '+k+' tarihini yazamaz',()=>setDoc(family(A),{[k]:'2027-01-01'},{merge:true}))),
+  ...[['Antrenör',C],['Yönetici',M]].flatMap(([who,f])=>[
+    ...['license','paper'].map(k=>ok(who+' '+k+' tarihini yazar',()=>setDoc(family(f),{[k]:who==='Antrenör'?'2027-01-01':'2027-02-01'},{merge:true}))),
+    no(who+' okul saatini değiştiremez',()=>setDoc(family(f),{school:'16:00'},{merge:true})),
+    no(who+' çantayı değiştiremez',()=>setDoc(family(f),{kit:['Terlik']},{merge:true})),
+  ]),
+  ...[['Veli',A],['Antrenör',C],['Yönetici',M]].map(([who,f])=>no(who+' eski hedef alanını değiştiremez',()=>setDoc(family(f),{goal:'20.00'},{merge:true}))),
+  no('Veli eski alanları silerek kaydı değiştiremez',()=>setDoc(family(A),{kit:['Bone']})),
+  ok('Çocuğun antrenörü boş aile kaydında lisans girer',()=>setDoc(doc(as('coach2'),'seasonFamily','s2'),{license:'2027-01-01',createdAt:1},{merge:true})),
   no('Veli başka çocuğun aile planını okuyamaz',()=>getDoc(doc(A,'seasonFamily','s2'))),
   no('Veli başka çocuğun aile planına yazamaz',()=>setDoc(doc(A,'seasonFamily','s2'),{kit:[]})),
   no('Yönetici yayın dizinine yazamaz',()=>setDoc(doc(M,'seasonLibrary','current'),{payload:'[]'})),
