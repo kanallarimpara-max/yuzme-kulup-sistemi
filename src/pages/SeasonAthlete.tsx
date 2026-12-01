@@ -24,6 +24,14 @@ const meals = {
   recovery: 'İlk iki gün normal öğünlere ve sıvı alımına dönün. Seans sonrası örneğin yoğurt ve meyve, ana öğünde pilav, sebze ve baklagil seçilebilir.',
   past: 'Bir sonraki yarışa kadar ailenin olağan öğün düzenini sürdürün.'
 };
+const mindset: Record<Phase, string[]> = {
+  base: ['Her antrenmanda tek bir teknik hedef seç.', 'Antrenmandan sonra iyi yaptığın bir şeyi yaz.'],
+  specific: ['Yarıştaki ilk dönüşünü gözünde canlandır.', 'Kısa bir odak sözü seç ve antrenmanda dene.'],
+  taper: ['Uyku ve okul düzenini koru.', 'Yeni bir şey denemek yerine bildiğin rutine güven.'],
+  race: ['Derece yerine kontrol edebildiğin bir harekete odaklan.', 'Çağrıdan önce rahat nefes al, odak sözünü söyle. Nefesini tutma.', 'Hata yaparsan bir sonraki dönüşe odaklan.'],
+  recovery: ['Yarışta iyi giden iki şeyi yaz.', 'Geliştirmek istediğin tek konuyu antrenörünle konuş.'],
+  past: ['Yeni hedefi sporcu ve antrenör birlikte seçsin.'],
+};
 export function FamilySeason({child,lesson,date,phase,time,load,raceStart,raceTime,raceDay,actualRace}:{raceDay:boolean;child:Student;lesson:Lesson;date:string;phase:Phase|null;time:string;load?:Load;raceStart?:string;raceTime?:string;actualRace:boolean}) {
   const {user}=useSession();
   const record=useCollection<Family>('seasonFamily',{id:child.id})[0];
@@ -44,8 +52,8 @@ export function FamilySeason({child,lesson,date,phase,time,load,raceStart,raceTi
       {load&&<p>Bugünkü plan {load.minutes} dakika, zorluk {load.effort}/10. {load.minutes>=60||load.effort>=7?'Uzun veya zor seans için çantaya su ve dönüşte tüketilebilecek bir ara öğün koyun.':'Kısa seans için matara ve olağan öğün saatlerini planlayın.'}</p>}
       {actualRace&&<p>{time} seansı için ana öğün aralığı {mealClock(time,4)}–{mealClock(time,3)}. {Number(time.slice(0,2))<4?'Aralığın bir bölümü önceki güne denk gelir. ':''}Erken yarışlarda uykuyu ve mide rahatlığını gözeterek alışılmış düzeni kullanın.</p>}
       <small>Çocuk ve ergenlerde bireysel gereksinimleri çocuk hekimi veya spor diyetisyeniyle değerlendirin. <RefLink url={SOURCES.food}>Amerikan Pediatri Akademisi aile rehberi</RefLink></small>
-      <h3>Start öncesi odak</h3><p>Sporcu kendi kontrolündeki bir hareketi seçebilir. Örneğin “dönüşte duvardan güçlü it” sözünü önce antrenmanda deneyip yarışta kullanabilir.</p>
-      <small><RefLink url="https://pubmed.ncbi.nlm.nih.gov/31185808/">Genç yüzücülerde iç konuşma ve hedef belirleme çalışması</RefLink></small>
+      <h3>Yarış psikolojisi ipuçları</h3><ul>{mindset[phase??'base'].map(tip=><li key={tip}>{tip}</li>)}</ul><p>Sporcu kendi kontrolündeki bir hareketi seçebilir. Örneğin “dönüşte duvardan güçlü it” sözünü önce antrenmanda deneyip yarışta kullanabilir.</p>
+      <small><RefLink url="https://pubmed.ncbi.nlm.nih.gov/31185808/">Genç yüzücülerde iç konuşma ve hedef belirleme çalışması</RefLink>. Diğer ipuçları genel öneridir. Kaygı günlük yaşamı etkiliyorsa çocuk psikoloğuna danışın.</small>
     </section>
     <MealPlan restDay={!scheduled&&!load&&!raceDay} child={child} date={date} time={time} phase={phase} actualRace={actualRace} raceStart={raceStart} raceTime={raceTime} load={load}/>
     <SeasonMakeup child={child} lesson={lesson} legacy={record?.makeup}/>

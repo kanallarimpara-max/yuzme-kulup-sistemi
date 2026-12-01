@@ -1,9 +1,11 @@
 import { writeFileSync } from 'node:fs';
 const api = 'https://www.ebi.ac.uk/europepmc/webservices/rest/';
-const MAX=35; // Worker daha büyük dizini kabul etmez.
+const MAX=45; // Worker daha büyük dizini kabul etmez.
 const topics = [
   // Yeni yayınlar arasında kaybolmasın diye kısa yarış temposu ayrı ve ilk sırada aranır.
   'TITLE_ABS:"ultra-short race pace" OR TITLE_ABS:USRPT',
+  'TITLE_ABS:"critical speed" OR TITLE_ABS:"aerobic training" OR TITLE:"aerobic performance"',
+  'TITLE:start OR TITLE:turn OR TITLE:turns OR TITLE:underwater',
   'TITLE_ABS:taper* OR TITLE_ABS:periodization',
   'TITLE_ABS:"warm-up" OR TITLE_ABS:"warm up"',
   'TITLE_ABS:"race pace" OR TITLE_ABS:"interval training" OR TITLE_ABS:"sprint training"',
@@ -44,16 +46,16 @@ function methodExcerpt(xml) {
 }
 const studies=new Map();
 for (const topic of topics) {
-  const query='(TITLE:swimmers OR TITLE:"competitive swimming") AND ('+topic+') AND OPEN_ACCESS:Y AND LICENSE:"cc by" AND SRC:MED NOT (PUB_TYPE:"Retracted Publication" OR PUB_TYPE:"Retraction of Publication" OR PUB_TYPE:Preprint)';
+  const query='(TITLE:swimmers OR TITLE:"competitive swimming" OR ((TITLE:swimming OR TITLE:"front crawl") AND ABSTRACT:swimmers)) AND ('+topic+') AND OPEN_ACCESS:Y AND LICENSE:"cc by" AND SRC:MED NOT (PUB_TYPE:"Retracted Publication" OR PUB_TYPE:"Retraction of Publication" OR PUB_TYPE:Preprint)';
   const url=new URL('search',api);
   url.search=new URLSearchParams({query,resultType:'core',format:'json',pageSize:'15',sort:'P_PDATE_D desc'}).toString();
   const hits=JSON.parse(await read(url)).resultList.result;
   let used=0;
   for (const h of hits) {
-    if (used>=5 || studies.size>=MAX) break;
+    if (used>=4 || studies.size>=MAX) break;
     if (!/^PMC\d+$/.test(h.pmcid) || h.license!=='cc by' || !h.abstractText || !h.authorString || !h.pubTypeList?.pubType.includes('Journal Article') ||
-        h.pubTypeList.pubType.some(t=>/review|editorial|comment|meta.analysis/i.test(t)) ||
-        /retract|review|opportunities, challenges|protocol for|artistic swim|para.swim|open.water|caffeine|diabetes|supplement|water polo|hypoxi|animal|apnea|breath.hold/i.test(h.title)) continue;
+        h.pubTypeList.pubType.some(t=>/review|editorial|comment|letter|meta.analysis/i.test(t)) ||
+        /retract|review|opportunities, challenges|protocol for|artistic swim|para.swim|open.water|caffeine|diabetes|supplement|water polo|hypoxi|animal|fish|fin swimming|methylation|body composition|cerebral palsy|apnea|breath.hold/i.test(h.title)) continue;
     if (studies.has(h.pmcid)) {used++;continue;}
     const xml=await read(new URL(h.pmcid+'/fullTextXML',api));
     const permissions=xml.match(/<permissions\b[^>]*>([\s\S]*?)<\/permissions>/i)?.[1] ?? '';
@@ -73,6 +75,14 @@ if(process.argv.includes('--bundle')) {
   writeFileSync('src/data/seasonStudies.json',JSON.stringify(library,null,2)+'\n');
 } else {
   const {jobClient}=await import('./tyf-is.mjs');
-  await (await jobClient())('/season/publish',library);
+  const job=await jobClient();
+  await job('/season/publish',library);
+  try {
+    for(let i=0;i<library.studies.length;i+=8) await job('/season/embed',{first:i===0,studies:library.studies.slice(i,i+8)});
+    console.log('Anlam vektörleri hazır.');
+  } catch(error) {
+    // Dizin yayımlandı. Vektörler tamamlanana kadar set araması kelime eşleşmesini kullanır.
+    console.log('::warning::Anlam vektörleri tamamlanamadı: '+error.message);
+  }
 }
 console.log(studies.size+' lisansı doğrulanmış yüzme çalışması.');

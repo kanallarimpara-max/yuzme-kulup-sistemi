@@ -178,6 +178,8 @@ const checks = [
   no('Veli başka çocuğun aile planını okuyamaz',()=>getDoc(doc(A,'seasonFamily','s2'))),
   no('Veli başka çocuğun aile planına yazamaz',()=>setDoc(doc(A,'seasonFamily','s2'),{kit:[]})),
   no('Yönetici yayın dizinine yazamaz',()=>setDoc(doc(M,'seasonLibrary','current'),{payload:'[]'})),
+  no('Antrenör anlam vektörlerini okuyamaz',()=>getDoc(doc(C,'seasonVectors','current'))),
+  no('Yönetici anlam vektörlerine yazamaz',()=>setDoc(doc(M,'seasonVectors','current'),{model:'x'})),
   // Taksit makbuzu ve düzeltme geçmişi
   ok('sekreter tahsilatı geçmişe yazarak işler', () => updateDoc(doc(S, 'enrollments', 'e3'), { installments: paid, history: [payLog('sec1')] })),
   no('geçmişe yazmadan taksit değiştirilemez', () => updateDoc(doc(S, 'enrollments', 'e3'), { installments: [] })),

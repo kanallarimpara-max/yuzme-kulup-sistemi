@@ -52,10 +52,11 @@ export function priorVolume(workouts:Workout[],start:string) {
 }
 
 const phaseBlocks:Record<Exclude<Phase,'past'>,[string,string,string]> = {
-  base:['Teknik drill ve kontrollü ayak çalışması · EN1','Aerobik devamlılık · EN2','Rahat yüzme · EN1'],
-  specific:['Teknik ve dönüş · EN1','Kısa yarış temposu · SP1','Aktif toparlanma · EN1'],
-  taper:['Akıcı teknik · EN1','Kısa yarış temposu ve çıkış · SP3','Rahat yüzme · EN1'],
-  race:['Alışılmış su ısınması · EN1','Start, dönüş ve kısa yarış temposu · SP3','Rahat yüzme · EN1'],
+  // Ortadaki ad yalnız toparlanma döneminde kullanılır; diğer dönemlerde ana seti mainSet belirler.
+  base:['Teknik drill ve kontrollü ayak çalışması · EN1','','Rahat yüzme · EN1'],
+  specific:['Teknik ve dönüş · EN1','','Aktif toparlanma · EN1'],
+  taper:['Akıcı teknik · EN1','','Rahat yüzme · EN1'],
+  race:['Alışılmış su ısınması · EN1','','Rahat yüzme · EN1'],
   recovery:['Rahat giriş · EN1','Düşük şiddetli teknik, rahat hareket açıklığı · EN1','Rahat bitiriş · EN1']
 };
 export function measuredTimes(rows:SwimResult[],date:string,student:string,stroke:string,pool:string){
@@ -77,9 +78,31 @@ export function zonePaces(css:number,race100:number,race50?:number,race25?:numbe
  *  Bütün sezonu tek istekte hazırlamak ücretsiz Worker'ın işlemci sınırını aşar. */
 export const SYNC_DAYS=14;
 export const syncUntil=(from:string)=>new Date(Date.parse(from+'T12:00:00Z')+SYNC_DAYS*86400000).toISOString().slice(0,10);
+type Kind='easy'|'aerobic'|'pace'|'critical'|'tolerance'|'starts'|'speed'|'sprint';
+/** Yarışa özgü dönemde ana set türü ders sırasına göre döner. */
+const ROTATION:Kind[]=['pace','critical','tolerance','starts','speed'];
+/** Kara bölümünün süresi. Yalnız ders saatinde yer varsa eklenir, plan yüküne de yazılır. */
+export const LAND_MINUTES=10;
+type Main={kind:Kind;name:string;speed:number;rest:number;distance:number};
+function mainSet(kind:Kind,phase:Phase,paces:ReturnType<typeof zonePaces>,pool:number):Main {
+  const set=(name:string,speed:number,rest:number,distance=pool)=>({kind,name,speed,rest,distance});
+  if(kind==='easy')return set(phaseBlocks.recovery[1],paces.EN1,10);
+  if(kind==='aerobic')return set('Aerobik temel · EN2',paces.EN2,10);
+  if(kind==='critical')return set('Ölçülen kritik hızda kontrollü tempo · EN3',paces.EN3,20);
+  if(kind==='tolerance')return set('Laktat toleransı, 50 m yarış temposu · SP1',paces.SP1,60,50);
+  if(kind==='speed'&&paces.SP2)return set('Kısa yüksek hızlı tekrar ve toparlanma · SP2',paces.SP2,60);
+  if(kind==='starts')return pool===25&&paces.SP3?set('Çıkış, su altı ve dönüş hızı · SP3',paces.SP3,90):set('Dönüş ve duvardan çıkış odaklı yarış temposu · SP1',paces.SP1,45);
+  if(kind==='sprint'&&pool===25&&paces.SP3)return set('Kısa çıkış hızı ve tam toparlanma · SP3',paces.SP3,90);
+  return {...set(phase==='specific'?'USRPT, kısa tekrarlarla yarış temposu · SP1':'Kısa tekrarlarla yarış temposu · SP1',paces.SP1,20),kind:'pace'};
+}
 export function seasonSessions(lesson:Lesson,targets:RaceTarget[],from:string,base:number,css:number,racePace:number,stroke:string,pool:number,sprint50?:number,sprint25?:number,until='9999-12-31') {
   if(!Number.isFinite(base)||base<4*pool||!(css>0&&racePace>0)||![25,50].includes(pool))return [];
-  return sessionDates(lesson).filter(d=>d>=from&&d<=until).flatMap(date=>{
+  // Set sırası ve kuvvet günleri dersin ilk gününden hesaplanır; eşitleme penceresi ilerleyince değişmez.
+  const all=sessionDates(lesson), strengthDays=new Set<string>();
+  let last='';
+  for(const date of all)if(!last||dayDiff(date,last)>=3){strengthDays.add(date);last=date;}
+  return all.flatMap((date,order)=>{
+    if(date<from||date>until)return [];
     const target=phaseTarget(targets,date,lesson.startTime);
     if(!target)return [];
     const phase=sessionPhase(target,date,lesson.startTime);
@@ -88,57 +111,61 @@ export function seasonSessions(lesson:Lesson,targets:RaceTarget[],from:string,ba
     const cut=taperFraction(date<=target.end?Math.max(0,left):left,target.priority);
     const lengths=Math.max(3,Math.round(base*(phase==='recovery'?0.4:1-cut)/pool));
     const focused=phase==='specific'||phase==='taper'||phase==='race';
-    const main=Math.max(1,Math.floor(lengths*(focused?0.18:0.55)));
-    const warm=Math.max(1,Math.floor((lengths-main)/2));
-    const reps=[warm,main,lengths-main-warm];
+    const share=Math.max(1,Math.floor(lengths*(focused?0.18:0.55)));
     const paces=zonePaces(css,racePace,sprint50,sprint25);
-    const variant=Math.floor(dayDiff(date,lesson.startDate)/7)%3;
-    const sets=phaseBlocks[phase].flatMap((name,i)=>{
-      let speed=paces.EN1;
-      let rest=10;
-      if(i===1&&phase==='base'){
-        speed=paces.EN2;
-        name='Aerobik temel · EN2';
-      }else if(i===1&&focused){
-        speed=paces.SP1;rest=20;name='Kısa tekrarlarla yarış temposu · SP1';
-        if(phase==='specific'&&variant===1){
-          speed=paces.EN3;name='Ölçülen kritik hızda kontrollü tempo · EN3';
-        }else if(phase==='specific'&&variant===2&&paces.SP2){
-          speed=paces.SP2;rest=60;name='Kısa yüksek hızlı tekrar ve toparlanma · SP2';
-        }else if(phase!=='specific'&&pool===25&&paces.SP3){
-          speed=paces.SP3;rest=90;name='Kısa çıkış hızı ve tam toparlanma · SP3';
-        }
-      }
-      return Array.from({length:reps[i]},()=>({name,stroke,distance:pool,reps:1,intervalMs:Math.round(speed*pool*10),restMs:rest*1000}));
-    });
-    const minutes=Math.ceil(sets.reduce((sum,s)=>sum+s.intervalMs+s.restMs,0)/60000);
-    const available=(instant(date,lesson.endTime)-instant(date,lesson.startTime))/60000;
-    const units=phase==='recovery'?2:phase==='specific'?7:phase==='base'?5:4;
-    return [{date,phase,target,meters:lengths*pool,cut,sets,minutes,effort:units,fits:minutes<=Math.min(240,available)}];
+    const limit=Math.min(240,(instant(date,lesson.endTime)-instant(date,lesson.startTime))/60000);
+    const build=(kind:Kind)=>{
+      const main=mainSet(kind,phase,paces,pool);
+      const step=main.distance/pool, mainLengths=Math.floor(share/step)*step;
+      if(!mainLengths)return null;
+      const warm=Math.max(1,Math.floor((lengths-mainLengths)/2));
+      const repeat=(name:string,count:number,distance:number,speed:number,rest:number)=>Array.from({length:count},()=>({name,stroke,distance,reps:1,intervalMs:Math.round(speed*distance*10),restMs:rest*1000}));
+      const sets=[...repeat(phaseBlocks[phase][0],warm,pool,paces.EN1,10),
+        ...repeat(main.name,mainLengths/step,main.distance,main.speed,main.rest),
+        ...repeat(phaseBlocks[phase][2],lengths-mainLengths-warm,pool,paces.EN1,10)];
+      return {kind:main.kind,sets,minutes:Math.ceil(sets.reduce((sum,x)=>sum+x.intervalMs+x.restMs,0)/60000)};
+    };
+    const wanted:Kind=phase==='recovery'?'easy':phase==='base'?'aerobic':phase==='specific'?ROTATION[order%ROTATION.length]:'sprint';
+    let built=build(wanted);
+    // Uzun dinlenmeli set derse sığmazsa gün boş kalmaz, kısa tekrarlı yarış temposuna dönülür.
+    if(focused&&(!built||built.minutes>limit))built=build('pace');
+    if(!built)return [];
+    const due=phase==='recovery'?'hareket':phase==='base'&&strengthDays.has(date)?'kuvvet':'';
+    const land:''|'hareket'|'kuvvet'=due&&built.minutes+LAND_MINUTES<=limit?due:'';
+    const minutes=built.minutes+(land?LAND_MINUTES:0);
+    const effort=phase==='recovery'?2:phase==='specific'?7:phase==='base'?5:4;
+    return [{date,phase,target,meters:lengths*pool,cut,sets:built.sets,kind:built.kind,land,landSkipped:!!due&&!land,minutes,effort,fits:minutes<=limit}];
   });
 }
 /** Açıklama metni değişince artırılır; eşitleme önceden yazılmış yakın dersleri de yeniler. */
-export const NOTE_VERSION=2;
-/** Otomatik antrenmanın ana setini açıklar. Araştırma bulgusu ile planlama varsayımını ayrı ayrı yazar. */
+export const NOTE_VERSION=3;
+const dose='Bu doz için doğrudan bir araştırma kullanılmadı; süre ve tekrar sayısı planlama varsayımıdır.';
+const readiness='Sporcunun yaşı veya deneyimi uygun değilse antrenör bu seti teknik çalışmayla değiştirir.';
+const reasons:Record<Kind,[string,string?]>={
+  easy:['Yarış sonrasında hacim olağan seansın %40’ına iner ve tempo rahat tutulur. Bu oran bir planlama varsayımıdır; dinlenme veya hafif yüzmeyi sporcunun durumuna göre antrenör seçer.'],
+  aerobic:['Amaç, tekniği koruyarak sürdürülebilir tempoda yüzmektir. Üst düzey yüzücülerin 25 haftalık kayıtlarında antrenmanın çoğu düşük ve orta şiddetteydi. Bu bulgu, çocuklar için doz önerisi değildir.',SOURCES.period],
+  critical:['Tempo, girilen 200 ve 400 m ölçümlerinden hesaplanan kritik hızdır. Kan laktatı ölçülmemiştir.',SOURCES.critical],
+  pace:['Kısa tekrarla yarış temposunu teknik bozulmadan korumak amaçlanır. Yaklaşık 13 yaşındaki 18 yüzücüde 20×25 m yarış temposu seti, 5×50 m sete göre daha yüksek hız ve daha düşük algılanan zorluk gösterdi. Çalışma tek seansın etkisini ölçtü; uzun vadeli gelişimi göstermez.',SOURCES.pace],
+  tolerance:['50 m tekrarlar, 100 m yarış temposunu yorgunluk altında sürdürmeyi hedefler. '+dose+' '+readiness],
+  starts:['Uzun dinlenme, her çıkış ve dönüşü dinç ve doğru teknikle yapmak içindir. '+dose],
+  speed:['Uzun dinlenme, yüksek hızdaki tekrarların kalitesini korumak içindir. '+dose+' '+readiness],
+  sprint:['Hacim azalırken kısa ve hızlı tekrarlar korunur. Uzun dinlenme, her tekrara dinç başlamak içindir. '+dose],
+};
+/** Otomatik antrenmanı açıklar. Araştırma bulgusu ile planlama varsayımını ayrı ayrı yazar. */
 export function sessionNote(s:ReturnType<typeof seasonSessions>[number]) {
   // Isınma ve bitiriş setleri adlarıyla ayrılır; ana set ortadaki bloktur.
   const names=[...new Set(s.sets.map(x=>x.name))];
   const main=s.sets.filter(x=>x.name===names[1]);
-  const zone=names[1].split(' · ').at(-1)!;
-  const why:Record<string,[string,string?]>={
-    EN1:['Yarış sonrasında hacim olağan seansın %40’ına iner ve tempo rahat tutulur. Bu oran bir planlama varsayımıdır; dinlenme veya hafif yüzmeyi sporcunun durumuna göre antrenör seçer.'],
-    EN2:['Amaç, tekniği koruyarak sürdürülebilir tempoda yüzmektir. Üst düzey yüzücülerin 25 haftalık kayıtlarında antrenmanın çoğu düşük ve orta şiddetteydi. Bu bulgu, çocuklar için doz önerisi değildir. Kuvvet dayanıklılığı bölümünü yaşa uygun olarak antrenör ekler.',SOURCES.period],
-    EN3:['Tempo, girilen 200 ve 400 m ölçümlerinden hesaplanan kritik hızdır. Kan laktatı ölçülmemiştir.',SOURCES.critical],
-    SP1:['Kısa tekrarla yarış temposunu teknik bozulmadan korumak amaçlanır. Yaklaşık 13 yaşındaki 18 yüzücüde 20×25 m yarış temposu seti, 5×50 m sete göre daha yüksek hız ve daha düşük algılanan zorluk gösterdi. Çalışma tek seansın etkisini ölçtü; uzun vadeli gelişimi göstermez.',SOURCES.pace],
-    SP2:['Uzun dinlenme, yüksek hızdaki tekrarların kalitesini korumak içindir. Bu doz için doğrudan bir araştırma kullanılmadı.'],
-    SP3:['Uzun dinlenme, her kısa tekrara dinç başlamak içindir. Bu doz için doğrudan bir araştırma kullanılmadı.'],
-  };
-  const [text,source]=why[zone];
+  const [text,source]=reasons[s.kind];
   const lines=[s.meters+' m · '+s.target.priority+' yarışı · Antrenörün onayladığı grup temposu.',
     'Ana set '+main.length+'×'+main[0].distance+' m, tekrarlar arasında '+main[0].restMs/1000+' sn dinlenme. '+text,
-    'Tekrar sayısı ders hacminden, mesafe havuz boyundan hesaplandı. Dinlenme süresi planlama varsayımıdır; antrenör gruba göre değiştirir.'];
+    'Tekrar sayısı ders hacminden hesaplandı. '+(s.kind==='tolerance'?'50 m, yarış temposunu kısa tekrarlara bölmek için seçildi. ':'Mesafe havuz boyudur. ')+'Dinlenme süresi planlama varsayımıdır. Farklı bir set gerekiyorsa antrenör o güne kendi antrenmanını girer.'];
   if(source)lines.push('Kaynak: '+source);
+  if(s.land==='kuvvet')lines.push('Kara bölümü · Kuvvet dayanıklılığı ('+LAND_MINUTES+' dk): 2 tur. Her turda 8 çömelme, 8 diz üstünde şınav, 8 hafif lastik çekişi ve 15 sn plank. Hareketler arasında 30–60 sn dinlenin. Antrenör gözetiminde yapın; teknik bozulursa veya ağrı olursa durun. Tur ve tekrar sayıları başlangıç varsayımıdır; antrenör çocuğun yaşına göre azaltır. Çocuklarda kuvvet çalışmasına ilişkin genel pediatri raporu aşağıdadır.','Kaynak: '+SOURCES.strength);
+  if(s.land==='hareket')lines.push('Kara bölümü · Rahat esneklik ('+LAND_MINUTES+' dk): 2 tur. Her turda 8 yavaş omuz dairesi, 8 kedi-deve, her yana 8 kalça dairesi ve 8 ayak bileği dairesi. Ağrısız aralıkta kalın, zorlayarak esnetmeyin. Bu bölüm planlama önerisidir.');
+  if(s.landSkipped)lines.push('Ders süresinde yer kalmadığı için kara bölümü eklenmedi.');
   if(s.cut>0&&s.phase!=='recovery')lines.push('Yarış yaklaştığı için hacim %'+Math.round(s.cut*100)+' azaltıldı. %40–60 aralığı planlama kuralıdır. Üst düzey yüzücülerle yapılan bir çalışmada hacim azaltmaya aşırı yorgun giren grup aynı gelişimi göstermedi; bu yüzden önce yorgunluğu kontrol edin.','Kaynak: '+SOURCES.taper);
+  lines.push('Bu plan antrenör değerlendirmesinin veya sağlık uzmanı görüşünün yerini tutmaz.');
   return lines.join('\n');
 }
 export function weeklyLoad(history:{date:string;minutes:number;effort:number}[],date:string){

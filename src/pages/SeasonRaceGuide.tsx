@@ -9,7 +9,11 @@ function protocol(event:string) {
     text.includes('kelebek')?'Kelebekte kol ve ayak ritmi, çift el dokunuşu ve dönüş.':
     text.includes('karışık')?'Stil sırasını ve stiller arası geçişleri prova et.':'Serbestte nefes ritmi, çıkış ve dönüşü prova et.';
   const pace=distance&&distance<=100?'Kısa yarış hızlanmalarından sonra dinlen.':distance>=400?'Açılış ritmini kontrollü dene ve havuzdan dinç çık.':'İlk uzunluğun temposunu ve dönüş çıkışını dene.';
-  return [skill,pace];
+  const land=text.includes('sırt')?'Geriye omuz daireleri, duvarda kol kaydırma ve gövde dönüşü yap.':
+    text.includes('kurba')?'Kalçayı ve ayak bileğini ağrısız aralıkta hareket ettir, hafif çömelme yap.':
+    text.includes('kelebek')?'İki kolla öne ve geriye omuz dairesi yap, gövdeyi rahatça dalgalandır.':
+    text.includes('karışık')?'Omuz, gövde, kalça ve ayak bileğini sırayla hareket ettir.':'Öne ve geriye omuz daireleri ve gövde dönüşü yap.';
+  return [skill,pace,land];
 }
 export function SeasonRaceGuide({events}:{events:string[]}) {
   const [manual,setManual]=useState('Serbest'),[meters,setMeters]=useState(100);
@@ -17,6 +21,6 @@ export function SeasonRaceGuide({events}:{events:string[]}) {
   return <section className="card stack"><h2>Yarış ısınması</h2>{!events.length&&<div className="form-grid">
     <label>Start listesi bulunmayan yarışın stili<select value={manual} onChange={e=>setManual(e.target.value)}>{['Serbest','Sırt','Kurbağalama','Kelebek','Karışık'].map(s=><option key={s}>{s}</option>)}</select></label>
     <label>Mesafe<select value={meters} onChange={e=>setMeters(+e.target.value)}>{[50,100,200,400,800,1500].map(m=><option key={m} value={m}>{m} m</option>)}</select></label></div>}
-    {races.map(name=><article key={name}><h3>{name}</h3><ol><li>Karada alışılmış hafif dinamik hareketlerle omuz, gövde ve kalçayı hazırla.</li><li>Havuzda rahat yüzüşle başlayıp yarış stiline geç. {protocol(name)[0]}</li><li>{protocol(name)[1]} Çağrı saatini kontrol et.</li></ol></article>)}
+    {races.map(name=><article key={name}><h3>{name}</h3><ol><li>Karada alışılmış hafif hareketlerle başla. {protocol(name)[2]} Ağrı veren hareketi bırak.</li><li>Havuzda rahat yüzüşle başlayıp yarış stiline geç. {protocol(name)[0]}</li><li>{protocol(name)[1]} Çağrı saatini kontrol et.</li></ol></article>)}
     <small>Mesafe ve stil uyarlamalarını antrenör sporcunun alıştığı rutine göre seçer. <a href={SOURCES.warm} target="_blank" rel="noreferrer">100 m serbest ısınma araştırması</a></small></section>;
 }

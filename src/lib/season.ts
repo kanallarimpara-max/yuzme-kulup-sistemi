@@ -36,16 +36,21 @@ export function indexStudies(studies:Study[]):StudyIndex {
   const idf=Object.fromEntries([...freq].map(([word,n])=>[word,1+Math.log((docs.length+1)/(n+1))]));
   return {idf,documents:Object.fromEntries(studies.map((s,i)=>[s.id,vector(docs[i],idf)]))};
 }
-export function retrieve(studies:Study[],phase:Phase,stroke:string,index=indexStudies(studies),zone='') {
+/** Kelime aramasında ve anlam vektöründe aynı sorgu kullanılır. */
+export function searchText(phase:Phase,stroke:string,zone='') {
   const extra:Record<string,string>={EN1:'technique aerobic recovery',EN2:'endurance critical swimming speed',EN3:'threshold oxygen uptake',SP1:'lactate tolerance race pace',SP2:'sprint lactate production',SP3:'peak speed start turn sprint'};
-  const q=Object.entries(vector(terms(queries[phase]+' '+stroke+' '+(extra[zone]??'')),index.idf));
+  return queries[phase]+' '+stroke+' '+(extra[zone]??'');
+}
+/** semantic: çalışma kimliğine göre anlam benzerliği. Verilmezse yalnız kelime eşleşmesi kullanılır. */
+export function retrieve(studies:Study[],phase:Phase,stroke:string,index=indexStudies(studies),zone='',semantic?:Record<string,number>) {
+  const q=Object.entries(vector(terms(searchText(phase,stroke,zone)),index.idf));
   const eligible=studies.filter(study=>{
     if(!zone)return true;
     // Uyku, soğuk uygulama ve yükselti çalışmaları bir yüzme setinin mesafesine veya dinlenmesine dayanak olmaz.
     if(/nutrition|nutrient|legume|airway|clinical assessment|sleep|cryostim|water therapy|altitude/i.test(study.title))return false;
     return !(['EN1','EN2'].includes(zone)&&/sprint interval|high.intensity|highly.intense|plyometric|heavy resistance|post.activation|potentiation/i.test(study.title));
   });
-  return eligible.map(study=>({study,score:q.reduce((n,[t,w])=>n+w*(index.documents[study.id]?.[t]??0),0)}))
+  return eligible.map(study=>({study,score:q.reduce((n,[t,w])=>n+w*(index.documents[study.id]?.[t]??0),0)+(semantic?.[study.id]??0)}))
     .filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,3).map(x=>x.study);
 }
 export function sendOff(distance:number,pace100:number,rest:number) {
@@ -57,6 +62,7 @@ export function mealClock(time:string,hoursBefore:number) {
   return String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0');
 }
 export const SOURCES={
+  strength:'https://doi.org/10.1542/peds.2020-1011',
   pace:'https://pmc.ncbi.nlm.nih.gov/articles/PMC10537129/',
   critical:'https://ojs.ub.uni-konstanz.de/cpa/article/download/2156/2012',
   period:'https://doi.org/10.3389/fphys.2019.00363',

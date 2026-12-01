@@ -54,8 +54,8 @@ export function MealPlan({child,date,time,load,phase,actualRace,raceStart,raceTi
   const shopping=[...new Set(meals.flatMap(m=>m.foods))];
   return <section className="card stack"><h2>Günün menüsü · {dateTr(date)}</h2>
     {restDay?<small>Bugün için ders veya ders yükü kaydı yok. Olağan öğün örneği gösteriliyor.</small>:!load&&<small>Gün için ders yükü girilmedi. Örnek saatler 45 dakikalık seansa göre hesaplandı.</small>}
-    {preRace&&<p>Yarışa son 48 saat. Alışılmış, rahat sindirilen karbonhidrat kaynaklarını planlayın.</p>}
-    {phase==='taper'&&<p>Hacim azalırken öğün saatlerini sürdürün. Çocuğun açlığına ve uzman planına göre porsiyon seçin.</p>}
+    {preRace&&<p>{raceStart===date?'Yarış günü':'Yarışa son 48 saat'}. Öğün ve ara öğünlerde alışılmış, rahat sindirilen bir karbonhidrat kaynağı var. Porsiyonu çocuğun açlığına göre seçin. Gram hesabıyla karbonhidrat yüklemesi yapmayın.</p>}
+    {phase==='taper'&&<p>Menü günlük yüke uyar. Uzun veya zor seans yoksa o seans için eklenen besinler de çıkar. Ana öğünleri atlamayın; çocuğun kilosunu düşürmek için porsiyon kısmayın.</p>}
     <label><input type="checkbox" checked={plantMenu} onChange={e=>setPlant(e.target.checked)}/>Bitkisel menü</label>
     {!restDay&&<label>Varsa sonraki seans saati<input type="time" value={second} onChange={e=>setSecond(e.target.value)}/></label>}
     {!restDay&&second&&second<=time&&<small>İkinci seans aynı gün ilk seanstan sonra olmalı.</small>}

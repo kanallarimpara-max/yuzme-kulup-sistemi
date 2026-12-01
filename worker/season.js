@@ -1,7 +1,8 @@
 import { firestoreToken, consumeAiQuota } from './push.js';
 import { verifyGithub } from './standards.js';
+import { BATCH, EMBED_MODEL, embedStudies, similarity } from './seasonVectors.js';
 import { menuOptions } from '../src/lib/seasonMeals.ts';
-import { phaseNames, indexStudies, retrieve, focuses, zones } from '../src/lib/season.ts';
+import { phaseNames, indexStudies, retrieve, searchText, focuses, zones } from '../src/lib/season.ts';
 
 const root=env=>'https://firestore.googleapis.com/v1/projects/'+env.FIREBASE_PROJECT_ID+'/databases/(default)/documents';
 const auth=async env=>({Authorization:'Bearer '+await firestoreToken(env),'Content-Type':'application/json'});
@@ -11,12 +12,24 @@ const validStudy=s=>/^PMC\d+$/.test(s?.id) && /^https:\/\/creativecommons\.org\/
 export async function publishLibrary(request,env,json) {
   if (!await verifyGithub(request,env,'sezon-yayinlari.yml')) return json({error:'Yetkisiz.'},401);
   const body=await request.json();
-  if (!Array.isArray(body?.studies) || body.studies.length<5 || body.studies.length>35 || !body.studies.every(validStudy)) return json({error:'Geçersiz kaynak dizini.'},400);
+  if (!Array.isArray(body?.studies) || body.studies.length<5 || body.studies.length>45 || !body.studies.every(validStudy)) return json({error:'Geçersiz kaynak dizini.'},400);
   const payload=JSON.stringify(body.studies);
   const vectors=JSON.stringify(indexStudies(body.studies));
   if(new TextEncoder().encode(payload+vectors).length>950000) return json({error:'Kaynak dizini çok büyük.'},413);
   const res=await fetch(root(env)+'/seasonLibrary/current',{method:'PATCH',headers:await auth(env),body:JSON.stringify({fields:{vectors:{stringValue:vectors},payload:{stringValue:payload},checkedAt:{stringValue:new Date().toISOString()}}})});
   return res.ok ? json({count:body.studies.length}) : json({error:'Dizin kaydedilemedi.'},502);
+}
+
+/** Dizin yayımlandıktan sonra aynı görev vektörleri parça parça yazar. İlk parça eski belgeyi değiştirir; hepsi gelene kadar kelime araması kullanılır. */
+export async function embedLibrary(request,env,json) {
+  if (!await verifyGithub(request,env,'sezon-yayinlari.yml')) return json({error:'Yetkisiz.'},401);
+  const {first,studies}=await request.json();
+  if(typeof first!=='boolean'||!Array.isArray(studies)||!studies.length||studies.length>BATCH||!studies.every(validStudy))return json({error:'Geçersiz makale parçası.'},400);
+  const {vectors}=await embedStudies(env.AI,studies);
+  const fields={model:{stringValue:EMBED_MODEL},...Object.fromEntries(Object.entries(vectors).map(([id,v])=>[id,{stringValue:v}]))};
+  const mask=first?'':'?'+Object.keys(fields).map(k=>'updateMask.fieldPaths='+k).join('&');
+  const res=await fetch(root(env)+'/seasonVectors/current'+mask,{method:'PATCH',headers:await auth(env),body:JSON.stringify({fields})});
+  return res.ok?json({count:studies.length}):json({error:'Vektörler kaydedilemedi.'},502);
 }
 
 export async function draftSeason(request,env,uid,json,model) {
@@ -31,9 +44,18 @@ export async function draftSeason(request,env,uid,json,model) {
   if(!library.ok) return json({error:'Yayın dizini henüz hazır değil.'},503);
   const fields=(await library.json()).fields;
   const studies=JSON.parse(fields.payload.stringValue);
-  const articles=retrieve(studies,b.phase,b.stroke,fields.vectors?JSON.parse(fields.vectors.stringValue):indexStudies(studies),b.zone);
-  if(!articles.length) return json({error:'Bu istek için kaynak bulunamadı.'},422);
+  const index=fields.vectors?JSON.parse(fields.vectors.stringValue):indexStudies(studies);
   if(!await consumeAiQuota(env,uid)) return json({error:'Günlük analiz hakkı doldu.'},429);
+  let scores;
+  const saved=await fetch(root(env)+'/seasonVectors/current',{headers});
+  if(saved.ok){
+    try{
+      const {model:stored,...rest}=(await saved.json()).fields;
+      scores=await similarity(env.AI,{model:stored.stringValue,vectors:Object.fromEntries(Object.entries(rest).map(([id,v])=>[id,v.stringValue]))},studies,searchText(b.phase,b.stroke,b.zone));
+    }catch{/* Bozuk vektör belgesi kelime aramasını durdurmaz. */}
+  }
+  const articles=retrieve(studies,b.phase,b.stroke,index,b.zone,scores);
+  if(!articles.length) return json({error:'Bu istek için kaynak bulunamadı.'},422);
   return generateSeasonSet(env.AI,model,b,articles,json);
 }
 

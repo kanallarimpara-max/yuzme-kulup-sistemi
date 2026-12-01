@@ -5,6 +5,7 @@ import { previousMonth, sendMonthlyReportNotices, sendPaymentReminders, trToday 
 import { sameClubRecipients } from './push.js';
 import { pickWrites, validResult } from './results.js';
 import { MIN_GAP, refreshRanks, refreshState, saveRankStatus } from './rankRefresh.js';
+import { embedStudies, similarity } from './seasonVectors.js';
 import { activeMeets, listedMeets, meetCandidates } from './tyfMeets.js';
 
 const PROJECT = 'test-projesi';
@@ -121,7 +122,7 @@ const upload = async (type, size = 10, t = valid) => {
 const seasonRequest = {method:'POST',body:JSON.stringify({phase:'specific',stroke:'freestyle',zone:'EN2',reps:6,distance:50,rest:20})};
 const checks = [
   ['Oturumsuz sezon görevleri ve öğün isteği reddedilir',async()=>{
-    for(const path of ['/season/job-sync','/season/sync','/season/meal'])assert.equal((await call(path,null,{method:'POST',body:'{}'})).status,401);
+    for(const path of ['/season/job-sync','/season/sync','/season/meal','/season/embed'])assert.equal((await call(path,null,{method:'POST',body:'{}'})).status,401);
   }],
   ['Sezon taslağı yalnız koça veya yöneticiye ve doğrulanmış alıntıyla döner', async () => {
     const key='users/u1?mask.fieldPaths=role';
@@ -142,6 +143,29 @@ const checks = [
       answer.sentence=400;
       assert.equal((await call('/season/draft',valid,seasonRequest)).status,422);
     } finally {env.AI.run=oldRun;delete firestore[key];delete firestore['seasonLibrary/current'];aiCount=0;}
+  }],
+  ['Anlam araması en yakın çalışmayı öne alır, vektör yoksa veya model hata verirse kelime araması sürer', async () => {
+    const meaning=text=>Array.from({length:256},(_,i)=>i===(/turn/i.test(text)?1:2)?1:0.01);
+    const ai={run:async(_,{text})=>({data:text.map(meaning)})};
+    const studies=[{id:'PMC1',title:'Swim turn skills',abstract:'x'},{id:'PMC2',title:'Endurance',abstract:'y'}];
+    const stored=await embedStudies(ai,studies);
+    const scores=await similarity(ai,stored,studies,'turn speed');
+    assert.ok(scores.PMC1>0.9&&scores.PMC2<0.2);
+    assert.equal(await similarity(ai,stored,[...studies,{id:'PMC3'}],'turn'),undefined);
+    assert.equal(await similarity({run:async()=>{throw Error('kapalı');}},stored,studies,'turn'),undefined);
+    assert.equal(await similarity({run:async()=>({data:[[1,2]]})},stored,studies,'turn'),undefined);
+    assert.equal(await similarity(ai,{...stored,model:'eski'},studies,'turn'),undefined);
+    await assert.rejects(embedStudies({run:async()=>({})},studies));
+
+    // Uç: vektör belgesi bozuk olsa da set üretilir.
+    const key='users/u1?mask.fieldPaths=role',oldRun=env.AI.run;
+    const quote='Swimmers performed better after race pace training.';
+    firestore[key]={role:str('coach')};
+    firestore['seasonLibrary/current']={payload:str(JSON.stringify([{id:'PMC123',title:'Race pace training',abstract:quote}]))};
+    firestore['seasonVectors/current']={PMC123:str('bozuk')};
+    env.AI.run=async()=>({response:JSON.stringify({id:'PMC123',sentence:0,set:{distance:50,reps:3,rest:20},design:'Teknik için tasarım tercihi.',focus:'tempo',cue:'Tempoyu izle.',reason:'Kısa seti uygula.'})});
+    try {assert.equal((await call('/season/draft',valid,seasonRequest)).status,200);}
+    finally {env.AI.run=oldRun;for(const k of [key,'seasonLibrary/current','seasonVectors/current'])delete firestore[k];aiCount=0;}
   }],
   ['Öğün örneği ekrandaki menüyle aynıdır, çocuk için yetişkin çalışması kullanılmaz', async () => {
     const key='users/u1?mask.fieldPaths=role';

@@ -63,7 +63,7 @@ export async function seasonSync(request,env,json,uid){
     const prev=old.find(w=>w.id===id);
     if(prev&&!generated(prev))continue;
     keep.add(s.date);
-    const revision=JSON.stringify([NOTE_VERSION,s.target.priority,Math.round(s.cut*100),s.target.id,s.target.title,s.phase,s.meters,p.css,p.race,p.stroke,p.pool,p.sprint50,p.sprint25,s.sets.map(r=>[r.name,r.intervalMs,r.restMs]).filter((v,i,a)=>!i||v[0]!==a[i-1][0])]);
+    const revision=JSON.stringify([NOTE_VERSION,s.kind,s.land,s.landSkipped,s.target.priority,Math.round(s.cut*100),s.target.id,s.target.title,s.phase,s.meters,p.css,p.race,p.stroke,p.pool,p.sprint50,p.sprint25,s.sets.map(r=>[r.name,r.intervalMs,r.restMs]).filter((v,i,a)=>!i||v[0]!==a[i-1][0])]);
     if(prev?.revision!==revision)put('workouts',id,{clubId:p.clubId,coachId:p.coachId,lessonId:p.lessonId,date:s.date,sets:s.sets,seasonPlan:p.lessonId,revision,
       title:phaseNames[s.phase]+' · '+s.target.title,description:sessionNote(s)},prev);
     const load=loads.find(l=>l.date===s.date);

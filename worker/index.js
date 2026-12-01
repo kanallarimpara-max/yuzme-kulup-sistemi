@@ -8,7 +8,7 @@ import { handleResults } from './results.js';
 import { handleCalendar } from './calendar.js';
 import { refreshRanks } from './rankRefresh.js';
 import { seasonSync } from './seasonSync.js';
-import { publishLibrary, draftSeason,mealEvidence } from './season.js';
+import { publishLibrary, embedLibrary, draftSeason,mealEvidence } from './season.js';
 import { sendMonthlyReportNotices, sendPaymentReminders } from './reminders.js';
 
 const JWK_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
@@ -162,6 +162,7 @@ export default {
       return handleResults(request, env, json, url.pathname).catch(() => json({ error: 'İşlem tamamlanamadı.' }, 502));
     }
     if (request.method === 'POST' && url.pathname === '/season/job-sync') return seasonSync(request,env,json).catch(()=>json({error:'Sezon eşitlemesi tamamlanamadı.'},502));
+    if (request.method === 'POST' && url.pathname === '/season/embed') return embedLibrary(request,env,json).catch(()=>json({error:'Vektörler hazırlanamadı.'},502));
     if (request.method === 'POST' && url.pathname === '/season/publish') return publishLibrary(request,env,json).catch(()=>json({error:'Dizin yayımlanamadı.'},502));
     const uid = await verifyToken(request, env);
     if (!uid) return json({ error: 'Oturum gerekli.' }, 401);

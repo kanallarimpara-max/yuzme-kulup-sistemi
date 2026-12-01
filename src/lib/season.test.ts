@@ -34,29 +34,54 @@ describe('Sezon uygulaması',()=>{
     expect(plan.flatMap(m=>m.foods)).not.toContain('Yumurta');
   });
   it('yarış öncesi menüde yüksek lifli besin, bitkisel menüde hayvansal besin bulunmaz',()=>{
-    const fibre=['Bulgur','Tam buğday makarnası','Tam tahıllı ekmek','Mercimek','Nohut','Fasulye','Armut','Elma','Mevsim sebzesi'];
+    const fibre=['Bulgur','Tam buğday makarnası','Tam tahıllı ekmek','Mercimek','Nohut','Fasulye','Armut','Elma','Renkli mevsim sebzeleri'];
     for(const plant of [true,false])for(const choice of [0,1,2]){
       const shown=[...dailyMeals('2027-01-01','09:30',60,8,'taper',false,plant,true,'16:00',choice),...dailyMeals('2027-01-01','09:30',60,8,'race',true,plant,false,'',choice),...restMeals('taper',plant,true,choice)].flatMap(m=>m.foods);
       expect(shown.filter(f=>fibre.includes(f))).toEqual([]);
-      if(plant)expect([...shown,...dailyMeals('2027-01-01','09:30',60,8,'base',false,true,false,'',choice).flatMap(m=>m.foods)].filter(f=>['Yumurta','Tavuk','Balık','Yoğurt'].includes(f))).toEqual([]);
+      if(plant)expect([...shown,...dailyMeals('2027-01-01','09:30',60,8,'base',false,true,false,'',choice).flatMap(m=>m.foods)].filter(f=>['Yumurta','Tavuk','Balık','Yoğurt','Ayran'].includes(f))).toEqual([]);
       // Yapay zekâya sunulan seçenek ekrandaki öğünde aynen bulunur.
       const normal=dailyMeals('2027-01-01','09:30',60,8,'base',false,plant,false,'',choice).flatMap(m=>m.foods);
       expect(normal).toEqual(expect.arrayContaining(Object.values(menuOptions(plant,false)[choice])));
     }
+    const foods=(minutes:number,easy:boolean)=>dailyMeals('2027-01-01','09:30',minutes,4,'taper',false,false,easy,'',0).flatMap(m=>m.foods);
+    expect(foods(90,false)).toContain('Ayran');
+    expect(foods(40,false)).not.toContain('Ayran');
+    expect(foods(40,true)).toContain('Beyaz ekmek');
+    expect(restMeals('taper',false,true).every(m=>m.foods.some(f=>['Pirinç','Patates','Makarna','Beyaz ekmek'].includes(f)))).toBe(true);
     expect(restMeals('base',false,false).every(m=>!m.when&&!m.label.includes('Seans'))).toBe(true);
   });
   it('her otomatik antrenman mesafe ve dinlenme gerekçesini setle aynı yazar',()=>{
     const lesson={startDate:'2026-10-01',endDate:'2027-01-08',startTime:'18:00',endTime:'20:00',weekdays:[0,1,2,3,4,5,6]} as Lesson;
-    const seen=new Set<string>();
+    const seen=new Set<string>(),kinds=new Set<string>(),lands=new Set<string>();
     for(const pool of [25,50])for(const s of seasonSessions(lesson,[main],lesson.startDate,2000,90,75,'Serbest',pool,34,16)){
       const names=[...new Set(s.sets.map(x=>x.name))], rows=s.sets.filter(x=>x.name===names[1]), note=sessionNote(s);
-      seen.add(names[1].split(' · ').at(-1)!);
+      seen.add(names[1].split(' · ').at(-1)!);kinds.add(s.kind);lands.add(s.land);
       expect(names).toHaveLength(3);
-      expect(note).toContain('Ana set '+rows.length+'×'+pool+' m, tekrarlar arasında '+rows[0].restMs/1000+' sn');
+      expect(s.sets.reduce((n,x)=>n+x.reps*x.distance,0)).toBe(s.meters);
+      expect(note.includes('Kara bölümü')).toBe(s.land!=='');
+      expect(note).toContain('Ana set '+rows.length+'×'+(s.kind==='tolerance'?50:pool)+' m, tekrarlar arasında '+rows[0].restMs/1000+' sn');
       expect(note.includes('hacim %'+Math.round(s.cut*100)+' azaltıldı')).toBe(s.cut>0&&s.phase!=='recovery');
       expect(note).not.toContain('undefined');
     }
     expect([...seen].sort()).toEqual(['EN1','EN2','EN3','SP1','SP2','SP3']);
+    expect([...kinds].sort()).toEqual(['aerobic','critical','easy','pace','speed','sprint','starts','tolerance']);
+    expect([...lands].sort()).toEqual(['','hareket','kuvvet']);
+  });
+  it('kuvvet günleri en az üç gün arayla gelir, eşitleme penceresi ilerleyince plan değişmez',()=>{
+    const lesson={startDate:'2026-10-01',endDate:'2027-01-08',startTime:'18:00',endTime:'20:00',weekdays:[0,1,2,3,4,5,6]} as Lesson;
+    const run=(from:string,l=lesson,base=2000)=>seasonSessions(l,[main],from,base,90,75,'Serbest',25,34,16);
+    const strong=run(lesson.startDate).filter(s=>s.land==='kuvvet').map(s=>s.date);
+    expect(strong.length).toBeGreaterThan(5);
+    strong.slice(1).forEach((d,i)=>expect(dayDiff(d,strong[i])).toBeGreaterThanOrEqual(3));
+    expect(run('2026-11-05')).toEqual(run(lesson.startDate).filter(s=>s.date>='2026-11-05'));
+    // Ders kısaysa kara bölümü dersi uzatmaz ve uzun dinlenmeli set günü boş bırakmaz.
+    const tight=run(lesson.startDate,{...lesson,endTime:'18:45'},2000);
+    expect(tight.some(s=>s.land==='kuvvet')).toBe(false);
+    const free=run(lesson.startDate).filter(s=>s.phase==='specific');
+    const pace=free.find(s=>s.kind==='pace')!.minutes, slow=Math.max(...free.map(s=>s.minutes));
+    expect(slow).toBeGreaterThan(pace);
+    const end='18:'+String(pace);
+    if(pace<60)expect(run(lesson.startDate,{...lesson,endTime:end}).filter(s=>s.phase==='specific').every(s=>s.fits)).toBe(true);
   });
   it('bitiş anı ve tam 48 saatte fazı değiştirir',()=>{
     expect(sessionPhase(main,main.end,'16:59')).toBe('race');
