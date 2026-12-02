@@ -39,6 +39,7 @@ Bireysel paket ve veli katılım güncellemelerini yayına al, satış koşullar
 
 ## Son kayıtlar
 
+- 2026-12-03: Yarışta dağıtım için QR kodlu tek yüz A5 Kulvar360 afişi hazırlandı
 - 2026-12-02: Veliye çocuk bazında aylık antrenman günleri ve tam yoklama geçmişi eklendi
 - 2026-12-02: Bireysel sporcu ve antrenör paketleri, satış onayı, özel öğrenci takibi ve aylık veli hedefi eklendi
 - 2026-12-02: Veli sezon ekranı ve antrenör onaylı menüler güncel ana sürüme birleştirildi
