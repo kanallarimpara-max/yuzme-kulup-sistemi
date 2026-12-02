@@ -39,6 +39,7 @@ Bireysel paket ve veli katılım güncellemelerini yayına al, satış koşullar
 
 ## Son kayıtlar
 
+- 2026-12-03: Performans analizi, antrenman üretimi ve yarış beslenmesini anlatan görselli A5 afiş hazırlandı
 - 2026-12-03: Yarış, sezon planı ve kulüp yönetimini anlatan çift yüzlü A5 tanıtım afişi hazırlandı
 - 2026-12-03: Yarışta dağıtım için QR kodlu tek yüz A5 Kulvar360 afişi hazırlandı
 - 2026-12-02: Veliye çocuk bazında aylık antrenman günleri ve tam yoklama geçmişi eklendi
