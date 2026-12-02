@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useSession } from '../lib/session';
 import { useCollection } from '../lib/store';
 import { salaryScope, studentScope } from '../lib/access';
@@ -50,6 +51,7 @@ function ClubDashboard() {
         <div>{club?.logoUrl && <img src={club.logoUrl} alt={`${club.name} logosu`} style={{ borderRadius: 10, height: 48, marginBottom: 8, width: 48, objectFit: 'cover' }} />}<h1>{now.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' })}</h1><p className="page-meta">{ROLE_LABEL[user.role]} · {user.name}</p></div>
         <p className="muted">{club?.name}</p>
       </header>
+      {isParent && <Link to="/sporcularim">Çocuğumun antrenmana katıldığı günler</Link>}
       {staffChildren.map(s=><div key={s.id}><h2>{s.firstName} {s.lastName}</h2><AthleteRank studentId={s.id}/></div>)}
       {user.role === 'admin' && club && <SetupGuide club={club} />}
       <section className="stats">
