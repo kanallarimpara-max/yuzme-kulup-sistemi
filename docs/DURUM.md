@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Cumartesi 50 m kurbağalama seçme ve yarı final sonuçlarını resmî kaynaktan kontrol et, Pazar 13.25 finalinden sonra sonuç Reels'i hazırla
+Kullanıcıyla Instagram içerik tarzını netleştir; onaylanmayan içerik paylaşma
 
 ## Modüller
 
@@ -39,6 +39,7 @@ Cumartesi 50 m kurbağalama seçme ve yarı final sonuçlarını resmî kaynakta
 
 ## Son kayıtlar
 
+- 2026-12-03: Emre Sakçı gümüş Reels'i kullanıcı isteğiyle Instagram'dan silindi
 - 2026-12-03: Instagram: 'Pekin'den gümüş' Reels paylaşıldı (Emre Sakçı 100 m kurbağalama 55,78, scripts/tanitim/gumus-reels.mjs). Kaynaklar SwimSwam ve Olympics.com programı
 - 2026-12-03: 'Yüzme ucuz spor' Reels dosyaları kullanıcı isteğiyle silindi (mayo-reels.mjs, mayo-ses.py, video ve ses kayıtları)
 - 2026-12-03: 'Yüzme ucuz spor' Reels içeriği kullanıcı isteğiyle bırakıldı; Market fiyatı bekleyen görev kaldırıldı

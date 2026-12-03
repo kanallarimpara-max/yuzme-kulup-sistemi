@@ -30,7 +30,7 @@ Bu yetki kişilere mesaj, başka hesaplara yorum, toplu takip, para harcama ve h
 | 1.12.2026 | Reels: Yüzme tarihinin en garip finali, 50 m kulüp yönetimi (karakterli tanıtım filmi) | https://www.instagram.com/kulvar.360/reel/DgaabsrzUi-/ | `final-ekran.mjs`, `final-yaris.mjs` |
 | 1.12.2026 | Reels: Aidat günü finali, 100 m çok karışık (film serisi, 2. bölüm) | https://www.instagram.com/kulvar.360/reel/Dgae_RUzxOD/ | `final-yaris.mjs aidat` |
 | 1.12.2026 | Reels: Yarış sabahı veli grubu, sen hangisisin? (23.58'in devamı, 16,9 sn) | https://www.instagram.com/kulvar.360/reel/DgaxGYdzxo-/ | `camia-reels.mjs sabah` |
-| 3.12.2026 | Reels: Pekin'den gümüş, Emre Sakçı 100 m kurbağalama 55,78 (15 sn). Kaynak SwimSwam 3. gün final özeti ve Olympics.com programı | https://www.instagram.com/kulvar.360/reel/DgfWoS2zzgQ/ | `gumus-reels.mjs` |
+| 3.12.2026 | Reels: Pekin'den gümüş (Emre Sakçı) paylaşıldı, kullanıcı beğenmediği için aynı gün silindi | silindi | `gumus-reels.mjs` |
 
 Biyografi 1.12.2026'da değişti: "Yüzmenin verisi, yarışları ve havuz halleri / Yüzücü, veli ve antrenörler için / Kulüplere yönetim sistemi: 2 hafta ücretsiz dene".
 
