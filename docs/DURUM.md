@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Kullanıcı Market'e 5 ürünü daha uygun fiyatla ekleyince Reels'i konuşma sahnesiyle birleştirip yayınla
+Market'e 5 ürün eklenince MARKET fiyatlarını mayo-reels.mjs içine yazıp videoyu yeniden üret ve Instagram'da paylaş
 
 ## Modüller
 
@@ -39,6 +39,7 @@ Kullanıcı Market'e 5 ürünü daha uygun fiyatla ekleyince Reels'i konuşma sa
 
 ## Son kayıtlar
 
+- 2026-12-03: 'Yüzme ucuz spor' Reels'i tamamen çizim animasyona çevrildi (scripts/tanitim/mayo-reels.mjs): üç karakter, bekleme alanı, kamera yakınlaşmaları, ağız ve tepki hareketleri, çizim ürün kartları, toplam sayacı, Market telefon ekranı, kasa sesi, ortam sesi ve müzik. 30 sn
 - 2026-12-03: 'Alt tarafı bir mayo' Reels grafik bölümü hazırlandı (scripts/tanitim/mayo-reels.mjs): sezon fişi, 54.989,50 TL toplam, 'Ucuz?' ve Kulvar360 Market son karesi. Kısa el ilanı seçenekleri (el-ilani-kisa.mjs) de eklendi
 - 2026-12-03: 'Her kulvarın bir hedefi var / Her hedefin bir kulvarı var' A5 el ilanı hazırlandı (scripts/tanitim/el-ilani-hedef.mjs, output/pdf/Kulvar360-Her-Kulvarin-Hedefi-A5.pdf). Havuz yukarıdan, 4 kulvarda sporcu, veli, antrenör ve kulüp hedefi, 5. kulvar boş ve QR dokunma panelinde; QR üç boyutta çözümlendi, değerler örnek
 - 2026-12-03: Kulüpteki rollerden oluşan bir rakamı ile Instagram el afişi hazırlandı
