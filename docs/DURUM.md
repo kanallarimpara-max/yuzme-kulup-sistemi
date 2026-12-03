@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Veli sayfası bulguları C1, C2, I1–I5 ve M1'i testle düzelt, sonra bireysel paketler ve veli devamını onayla yayınla
+Cumartesi 50 m kurbağalama seçme ve yarı final sonuçlarını resmî kaynaktan kontrol et, Pazar 13.25 finalinden sonra sonuç Reels'i hazırla
 
 ## Modüller
 
@@ -39,6 +39,7 @@ Veli sayfası bulguları C1, C2, I1–I5 ve M1'i testle düzelt, sonra bireysel 
 
 ## Son kayıtlar
 
+- 2026-12-03: Instagram: 'Pekin'den gümüş' Reels paylaşıldı (Emre Sakçı 100 m kurbağalama 55,78, scripts/tanitim/gumus-reels.mjs). Kaynaklar SwimSwam ve Olympics.com programı
 - 2026-12-03: 'Yüzme ucuz spor' Reels dosyaları kullanıcı isteğiyle silindi (mayo-reels.mjs, mayo-ses.py, video ve ses kayıtları)
 - 2026-12-03: 'Yüzme ucuz spor' Reels içeriği kullanıcı isteğiyle bırakıldı; Market fiyatı bekleyen görev kaldırıldı
 - 2026-12-03: 'Yüzme ucuz spor' animasyon Reels'ine Türkçe seslendirme eklendi (scripts/tanitim/mayo-ses.py, edge-tts): arkadaş, yüzücü velisi ve diğer veli konuşuyor, ağızlar sesin yüksekliğine göre oynuyor, 'Alt tarafı…' yankısı, altyazılar ses süresine göre

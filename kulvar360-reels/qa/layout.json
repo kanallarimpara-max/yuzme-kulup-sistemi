@@ -1,0 +1,698 @@
+[
+  {
+    "time": 0.8,
+    "text": "YÜZME HAVUZU\nYÜZME UCUZ SPOR DİYEN KİŞİ:\n“Alt tarafı\nbir mayo…”\nYüzme de ne ya?",
+    "images": [],
+    "bounds": [
+      {
+        "text": "Yüzme ucuz spor diyen kişi:",
+        "x": 80,
+        "y": 230,
+        "right": 930,
+        "bottom": 263,
+        "scroll": false
+      },
+      {
+        "text": "“Alt tarafıbir mayo…”",
+        "x": 80,
+        "y": 295,
+        "right": 930,
+        "bottom": 481.875,
+        "scroll": false
+      },
+      {
+        "text": "Yüzme de ne ya?",
+        "x": 85,
+        "y": 1380,
+        "right": 930,
+        "bottom": 1446,
+        "scroll": false
+      }
+    ],
+    "prices": []
+  },
+  {
+    "time": 5.9,
+    "text": "YÜZME HAVUZU\nYÜZME UCUZ SPOR DİYEN KİŞİ:\nUCUZ SPOR\nİŞTE.\nUcuz spor işte.",
+    "images": [],
+    "bounds": [
+      {
+        "text": "Yüzme ucuz spor diyen kişi:",
+        "x": 80,
+        "y": 230,
+        "right": 930,
+        "bottom": 263,
+        "scroll": false
+      },
+      {
+        "text": "UCUZ SPORİŞTE.",
+        "x": 80,
+        "y": 295,
+        "right": 930,
+        "bottom": 481.875,
+        "scroll": false
+      },
+      {
+        "text": "Ucuz spor işte.",
+        "x": 85,
+        "y": 1380,
+        "right": 930,
+        "bottom": 1446,
+        "scroll": false
+      }
+    ],
+    "prices": []
+  },
+  {
+    "time": 8.1,
+    "text": "YÜZME HAVUZU\nYÜZÜCÜ VELİSİNİN ZİHNİ:\nBir saniye.\n...",
+    "images": [],
+    "bounds": [
+      {
+        "text": "Yüzücü velisinin zihni:",
+        "x": 80,
+        "y": 230,
+        "right": 930,
+        "bottom": 263,
+        "scroll": false
+      },
+      {
+        "text": "Bir saniye.",
+        "x": 80,
+        "y": 320,
+        "right": 930,
+        "bottom": 413.4375,
+        "scroll": false
+      },
+      {
+        "text": "...",
+        "x": 80,
+        "y": 1280,
+        "right": 930,
+        "bottom": 1332,
+        "scroll": false
+      }
+    ],
+    "prices": []
+  },
+  {
+    "time": 10.3,
+    "text": "YÜZÜCÜ VELİSİNİN ZİHNİ / 01\nYarış mayosu\nARENA\nArena Powerskin Primo LE\n32.989,90 TL\nyuzucumarketi.com · 03.12.2026 ürün sayfası fiyatı\nSeçili ürünler; fiyatlar değişebilir.",
+    "images": [
+      {
+        "width": 1570,
+        "height": 1920,
+        "loaded": true
+      }
+    ],
+    "bounds": [
+      {
+        "text": "Yüzücü velisinin zihni / 01",
+        "x": 80,
+        "y": 220,
+        "right": 930,
+        "bottom": 253,
+        "scroll": false
+      },
+      {
+        "text": "Yarış mayosu",
+        "x": 80,
+        "y": 275,
+        "right": 930,
+        "bottom": 359,
+        "scroll": false
+      },
+      {
+        "text": "Arena Powerskin Primo LE",
+        "x": 80,
+        "y": 1150,
+        "right": 930,
+        "bottom": 1187.390625,
+        "scroll": false
+      },
+      {
+        "text": "32.989,90 TL",
+        "x": 80,
+        "y": 1220,
+        "right": 930,
+        "bottom": 1324,
+        "scroll": false
+      },
+      {
+        "text": "yuzucumarketi.com · 03.12.2026 ürün sayfası fiyatıSeçili ürünler; fiyatlar değişebilir.",
+        "x": 80,
+        "y": 1410,
+        "right": 930,
+        "bottom": 1470.875,
+        "scroll": false
+      }
+    ],
+    "prices": [
+      3298990
+    ]
+  },
+  {
+    "time": 13.3,
+    "text": "YÜZÜCÜ VELİSİNİN ZİHNİ / 02\nYarış gözlüğü\nARENA\nArena Cobra Edge Swipe Mirror\n8.499,90 TL\nyuzucumarketi.com · 03.12.2026 ürün sayfası fiyatı\nSeçili ürünler; fiyatlar değişebilir.",
+    "images": [
+      {
+        "width": 1200,
+        "height": 1800,
+        "loaded": true
+      }
+    ],
+    "bounds": [
+      {
+        "text": "Yüzücü velisinin zihni / 02",
+        "x": 80,
+        "y": 220,
+        "right": 930,
+        "bottom": 253,
+        "scroll": false
+      },
+      {
+        "text": "Yarış gözlüğü",
+        "x": 80,
+        "y": 275,
+        "right": 930,
+        "bottom": 359,
+        "scroll": false
+      },
+      {
+        "text": "Arena Cobra Edge Swipe Mirror",
+        "x": 80,
+        "y": 1150,
+        "right": 930,
+        "bottom": 1187.390625,
+        "scroll": false
+      },
+      {
+        "text": "8.499,90 TL",
+        "x": 80,
+        "y": 1220,
+        "right": 930,
+        "bottom": 1324,
+        "scroll": false
+      },
+      {
+        "text": "yuzucumarketi.com · 03.12.2026 ürün sayfası fiyatıSeçili ürünler; fiyatlar değişebilir.",
+        "x": 80,
+        "y": 1410,
+        "right": 930,
+        "bottom": 1470.875,
+        "scroll": false
+      }
+    ],
+    "prices": [
+      849990
+    ]
+  },
+  {
+    "time": 16.3,
+    "text": "YÜZÜCÜ VELİSİNİN ZİHNİ / 03\nBone\nARENA\nArena HD Cap Animalier\n1.499,90 TL\nyuzucumarketi.com · 03.12.2026 ürün sayfası fiyatı\nSeçili ürünler; fiyatlar değişebilir.",
+    "images": [
+      {
+        "width": 1200,
+        "height": 1800,
+        "loaded": true
+      }
+    ],
+    "bounds": [
+      {
+        "text": "Yüzücü velisinin zihni / 03",
+        "x": 80,
+        "y": 220,
+        "right": 930,
+        "bottom": 253,
+        "scroll": false
+      },
+      {
+        "text": "Bone",
+        "x": 80,
+        "y": 275,
+        "right": 930,
+        "bottom": 359,
+        "scroll": false
+      },
+      {
+        "text": "Arena HD Cap Animalier",
+        "x": 80,
+        "y": 1150,
+        "right": 930,
+        "bottom": 1187.390625,
+        "scroll": false
+      },
+      {
+        "text": "1.499,90 TL",
+        "x": 80,
+        "y": 1220,
+        "right": 930,
+        "bottom": 1324,
+        "scroll": false
+      },
+      {
+        "text": "yuzucumarketi.com · 03.12.2026 ürün sayfası fiyatıSeçili ürünler; fiyatlar değişebilir.",
+        "x": 80,
+        "y": 1410,
+        "right": 930,
+        "bottom": 1470.875,
+        "scroll": false
+      }
+    ],
+    "prices": [
+      149990
+    ]
+  },
+  {
+    "time": 19.3,
+    "text": "YÜZÜCÜ VELİSİNİN ZİHNİ / 04\nYüzücü çantası\nARENA\nArena All Set Backpack 45L AO\n7.999,90 TL\nyuzucumarketi.com · 03.12.2026 ürün sayfası fiyatı\nSeçili ürünler; fiyatlar değişebilir.",
+    "images": [
+      {
+        "width": 1200,
+        "height": 1800,
+        "loaded": true
+      }
+    ],
+    "bounds": [
+      {
+        "text": "Yüzücü velisinin zihni / 04",
+        "x": 80,
+        "y": 220,
+        "right": 930,
+        "bottom": 253,
+        "scroll": false
+      },
+      {
+        "text": "Yüzücü çantası",
+        "x": 80,
+        "y": 275,
+        "right": 930,
+        "bottom": 359,
+        "scroll": false
+      },
+      {
+        "text": "Arena All Set Backpack 45L AO",
+        "x": 80,
+        "y": 1150,
+        "right": 930,
+        "bottom": 1187.390625,
+        "scroll": false
+      },
+      {
+        "text": "7.999,90 TL",
+        "x": 80,
+        "y": 1220,
+        "right": 930,
+        "bottom": 1324,
+        "scroll": false
+      },
+      {
+        "text": "yuzucumarketi.com · 03.12.2026 ürün sayfası fiyatıSeçili ürünler; fiyatlar değişebilir.",
+        "x": 80,
+        "y": 1410,
+        "right": 930,
+        "bottom": 1470.875,
+        "scroll": false
+      }
+    ],
+    "prices": [
+      799990
+    ]
+  },
+  {
+    "time": 22.3,
+    "text": "YÜZÜCÜ VELİSİNİN ZİHNİ / 05\nAntrenman mayosu\nARENA\nArena M Sun Swim Jammer\n3.999,90 TL\nyuzucumarketi.com · 03.12.2026 ürün sayfası fiyatı\nSeçili ürünler; fiyatlar değişebilir.",
+    "images": [
+      {
+        "width": 1200,
+        "height": 1800,
+        "loaded": true
+      }
+    ],
+    "bounds": [
+      {
+        "text": "Yüzücü velisinin zihni / 05",
+        "x": 80,
+        "y": 220,
+        "right": 930,
+        "bottom": 253,
+        "scroll": false
+      },
+      {
+        "text": "Antrenman mayosu",
+        "x": 80,
+        "y": 275,
+        "right": 930,
+        "bottom": 359,
+        "scroll": false
+      },
+      {
+        "text": "Arena M Sun Swim Jammer",
+        "x": 80,
+        "y": 1150,
+        "right": 930,
+        "bottom": 1187.390625,
+        "scroll": false
+      },
+      {
+        "text": "3.999,90 TL",
+        "x": 80,
+        "y": 1220,
+        "right": 930,
+        "bottom": 1324,
+        "scroll": false
+      },
+      {
+        "text": "yuzucumarketi.com · 03.12.2026 ürün sayfası fiyatıSeçili ürünler; fiyatlar değişebilir.",
+        "x": 80,
+        "y": 1410,
+        "right": 930,
+        "bottom": 1470.875,
+        "scroll": false
+      }
+    ],
+    "prices": [
+      399990
+    ]
+  },
+  {
+    "time": 25.5,
+    "text": "HANİ UCUZ SPORDU?\nTOPLAM\n54.989,50 TL\nGüncel fiyatlarla · Beş seçili ürün\nBen bunu niye\nhesapladım?\n03.12.2026 · yuzucumarketi.com",
+    "images": [
+      {
+        "width": 1570,
+        "height": 1920,
+        "loaded": true
+      },
+      {
+        "width": 1200,
+        "height": 1800,
+        "loaded": true
+      },
+      {
+        "width": 1200,
+        "height": 1800,
+        "loaded": true
+      },
+      {
+        "width": 1200,
+        "height": 1800,
+        "loaded": true
+      },
+      {
+        "width": 1200,
+        "height": 1800,
+        "loaded": true
+      }
+    ],
+    "bounds": [
+      {
+        "text": "Hani ucuz spordu?",
+        "x": 80,
+        "y": 245,
+        "right": 930,
+        "bottom": 278,
+        "scroll": false
+      },
+      {
+        "text": "TOPLAM",
+        "x": 80,
+        "y": 620,
+        "right": 930,
+        "bottom": 668,
+        "scroll": false
+      },
+      {
+        "text": "54.989,50 TL",
+        "x": 80,
+        "y": 710,
+        "right": 930,
+        "bottom": 829,
+        "scroll": false
+      },
+      {
+        "text": "Güncel fiyatlarla · Beş seçili ürün",
+        "x": 80,
+        "y": 875,
+        "right": 930,
+        "bottom": 904.890625,
+        "scroll": false
+      },
+      {
+        "text": "Ben bunu niyehesapladım?",
+        "x": 86.30406188964844,
+        "y": 1106.76025390625,
+        "right": 603.6959075927734,
+        "bottom": 1287.83349609375,
+        "scroll": false
+      },
+      {
+        "text": "03.12.2026 · yuzucumarketi.com",
+        "x": 80,
+        "y": 1470,
+        "right": 930,
+        "bottom": 1500.4375,
+        "scroll": false
+      }
+    ],
+    "prices": [],
+    "total": "5498950"
+  },
+  {
+    "time": 28.1,
+    "text": "HANİ UCUZ SPORDU?\nTOPLAM\n54.989,50 TL\nGüncel fiyatlarla · Beş seçili ürün\nBen bunu niye\nhesapladım?\n03.12.2026 · yuzucumarketi.com",
+    "images": [
+      {
+        "width": 1570,
+        "height": 1920,
+        "loaded": true
+      },
+      {
+        "width": 1200,
+        "height": 1800,
+        "loaded": true
+      },
+      {
+        "width": 1200,
+        "height": 1800,
+        "loaded": true
+      },
+      {
+        "width": 1200,
+        "height": 1800,
+        "loaded": true
+      },
+      {
+        "width": 1200,
+        "height": 1800,
+        "loaded": true
+      }
+    ],
+    "bounds": [
+      {
+        "text": "Hani ucuz spordu?",
+        "x": 80,
+        "y": 245,
+        "right": 930,
+        "bottom": 278,
+        "scroll": false
+      },
+      {
+        "text": "TOPLAM",
+        "x": 80,
+        "y": 620,
+        "right": 930,
+        "bottom": 668,
+        "scroll": false
+      },
+      {
+        "text": "54.989,50 TL",
+        "x": 80,
+        "y": 710,
+        "right": 930,
+        "bottom": 829,
+        "scroll": false
+      },
+      {
+        "text": "Güncel fiyatlarla · Beş seçili ürün",
+        "x": 80,
+        "y": 875,
+        "right": 930,
+        "bottom": 904.890625,
+        "scroll": false
+      },
+      {
+        "text": "Ben bunu niyehesapladım?",
+        "x": 86.30406188964844,
+        "y": 1106.76025390625,
+        "right": 603.6959075927734,
+        "bottom": 1287.83349609375,
+        "scroll": false
+      },
+      {
+        "text": "03.12.2026 · yuzucumarketi.com",
+        "x": 80,
+        "y": 1470,
+        "right": 930,
+        "bottom": 1500.4375,
+        "scroll": false
+      }
+    ],
+    "prices": [],
+    "total": "5498950"
+  },
+  {
+    "time": 31,
+    "text": "Kulvar360\nAlışverişten\nönce bir de\nburaya bak.\nYÜZME HAYATININ HER KULVARINDA.\nYüzme ekipmanı alışverişinden önce,",
+    "images": [
+      {
+        "width": 150,
+        "height": 150,
+        "loaded": true
+      }
+    ],
+    "bounds": [
+      {
+        "text": "Kulvar360",
+        "x": 80,
+        "y": 260,
+        "right": 930,
+        "bottom": 344,
+        "scroll": false
+      },
+      {
+        "text": "Alışveriştenönce bir deburaya bak.",
+        "x": 80,
+        "y": 485,
+        "right": 930,
+        "bottom": 765.3125,
+        "scroll": false
+      },
+      {
+        "text": "YÜZME HAYATININ HER KULVARINDA.",
+        "x": 80,
+        "y": 1070,
+        "right": 930,
+        "bottom": 1108,
+        "scroll": false
+      },
+      {
+        "text": "Yüzme ekipmanı alışverişinden önce,",
+        "x": 85,
+        "y": 1380,
+        "right": 930,
+        "bottom": 1446,
+        "scroll": false
+      }
+    ],
+    "prices": []
+  },
+  {
+    "time": 36.5,
+    "text": "Kulvar360\nÜye ol.\nMarket’i\nkeşfet.\nYÜZME HAYATININ HER KULVARINDA.\nMarket bölümünü keşfet.",
+    "images": [
+      {
+        "width": 150,
+        "height": 150,
+        "loaded": true
+      }
+    ],
+    "bounds": [
+      {
+        "text": "Kulvar360",
+        "x": 80,
+        "y": 260,
+        "right": 930,
+        "bottom": 344,
+        "scroll": false
+      },
+      {
+        "text": "Üye ol.Market’ikeşfet.",
+        "x": 80,
+        "y": 485,
+        "right": 930,
+        "bottom": 765.3125,
+        "scroll": false
+      },
+      {
+        "text": "YÜZME HAYATININ HER KULVARINDA.",
+        "x": 80,
+        "y": 1070,
+        "right": 930,
+        "bottom": 1108,
+        "scroll": false
+      },
+      {
+        "text": "Market bölümünü keşfet.",
+        "x": 85,
+        "y": 1380,
+        "right": 930,
+        "bottom": 1446,
+        "scroll": false
+      }
+    ],
+    "prices": []
+  },
+  {
+    "time": 41.5,
+    "text": "Kulvar360\nYüzme hayatının\nher kulvarında.\nŞimdi keşfet.\n@kulvar.360 · Detaylar profilde\nYüzme hayatının her kulvarında.",
+    "images": [
+      {
+        "width": 150,
+        "height": 150,
+        "loaded": true
+      }
+    ],
+    "bounds": [
+      {
+        "text": "",
+        "x": 390,
+        "y": 330,
+        "right": 620,
+        "bottom": 560,
+        "scroll": false
+      },
+      {
+        "text": "Kulvar360",
+        "x": 80,
+        "y": 589,
+        "right": 930,
+        "bottom": 694,
+        "scroll": false
+      },
+      {
+        "text": "Yüzme hayatınınher kulvarında.",
+        "x": 80,
+        "y": 780,
+        "right": 930,
+        "bottom": 918.875,
+        "scroll": false
+      },
+      {
+        "text": "Şimdi keşfet.",
+        "x": 349.90625,
+        "y": 1050,
+        "right": 660.078125,
+        "bottom": 1149,
+        "scroll": false
+      },
+      {
+        "text": "@kulvar.360 · Detaylar profilde",
+        "x": 80,
+        "y": 1240,
+        "right": 930,
+        "bottom": 1286,
+        "scroll": false
+      },
+      {
+        "text": "Yüzme hayatının her kulvarında.",
+        "x": 85,
+        "y": 1380,
+        "right": 930,
+        "bottom": 1446,
+        "scroll": false
+      }
+    ],
+    "prices": []
+  }
+]

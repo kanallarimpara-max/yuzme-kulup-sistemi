@@ -1,0 +1,127 @@
+{
+  "fps": 30,
+  "duration": 44,
+  "totalKurus": 5498950,
+  "displayPrices": [
+    "32.989,90",
+    "8.499,90",
+    "1.499,90",
+    "7.999,90",
+    "3.999,90"
+  ],
+  "subtitles": [
+    {
+      "start": 0.291666,
+      "end": 1.174166,
+      "text": "Yüzme de ne ya?"
+    },
+    {
+      "start": 2.04375,
+      "end": 3.2387490000000003,
+      "text": "Alt tarafı bir mayo,"
+    },
+    {
+      "start": 3.3041660000000004,
+      "end": 4.592916000000001,
+      "text": "bir bone, bir de gözlük."
+    },
+    {
+      "start": 5.470833,
+      "end": 6.561666,
+      "text": "Ucuz spor işte."
+    },
+    {
+      "start": 29.245238095238093,
+      "end": 31.42238095238095,
+      "text": "Yüzme ekipmanı alışverişinden önce,"
+    },
+    {
+      "start": 31.554761904761904,
+      "end": 33.172380952380955,
+      "text": "bir de Kulvar360’a"
+    },
+    {
+      "start": 33.102380952380955,
+      "end": 33.60095238095238,
+      "text": "göz at."
+    },
+    {
+      "start": 35.086051694915255,
+      "end": 35.658417796610166,
+      "text": "Üye ol."
+    },
+    {
+      "start": 36.474328813559325,
+      "end": 37.89849491525424,
+      "text": "Market bölümünü keşfet."
+    },
+    {
+      "start": 39.12952755905511,
+      "end": 40.414815748031494,
+      "text": "Kulvar360."
+    },
+    {
+      "start": 41.24950787401575,
+      "end": 42.92642992125984,
+      "text": "Yüzme hayatının her kulvarında."
+    }
+  ],
+  "tracks": [
+    {
+      "id": "opening",
+      "start": 0.2,
+      "tempo": 1,
+      "duration": 7.20275
+    },
+    {
+      "id": "solution",
+      "start": 29.15,
+      "tempo": 1.05,
+      "duration": 5.465625
+    },
+    {
+      "id": "signup",
+      "start": 35,
+      "tempo": 1.18,
+      "duration": 3.827375
+    },
+    {
+      "id": "closing",
+      "start": 39.05,
+      "tempo": 1.27,
+      "duration": 4.72975
+    }
+  ],
+  "productWindows": [
+    {
+      "id": "yaris",
+      "start": 9,
+      "end": 12,
+      "displayPrice": "32.989,90"
+    },
+    {
+      "id": "gozluk",
+      "start": 12,
+      "end": 15,
+      "displayPrice": "8.499,90"
+    },
+    {
+      "id": "bone",
+      "start": 15,
+      "end": 18,
+      "displayPrice": "1.499,90"
+    },
+    {
+      "id": "canta",
+      "start": 18,
+      "end": 21,
+      "displayPrice": "7.999,90"
+    },
+    {
+      "id": "antrenman",
+      "start": 21,
+      "end": 24,
+      "displayPrice": "3.999,90"
+    }
+  ]
+}
