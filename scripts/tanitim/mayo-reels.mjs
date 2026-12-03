@@ -26,16 +26,32 @@ const ITEMS = [
 const MARKET = { bone: null, jammer: null, canta: null, gozluk: null, yaris: null };
 const BIG_TOTAL = 14.6;
 const DINGS = [5.25, 7.25, 9.25, 11.25];
-const SUBS = [
-  [0.4, 2.9, 'Yüzme ne ya? Alt tarafı bir mayo, bir bone, bir gözlük.'],
-  [2.9, 4.6, 'Ucuz spor!'],
-  [14.9, 15.9, '“Alt tarafı…”', 'echo'],
-  [16.6, 18.9, 'Evet… Bir mayo.'],
-  [19.4, 21.7, 'Sen bir de Kulvar360’ın marketine bak.'],
-  [21.9, 23, 'Göstersene.'],
-];
-const TALK = { friend: [[0.4, 4.6]], parent: [[16.9, 18.7], [21.9, 22.8]], other: [[19.4, 21.6]] };
-const TOP = [[3.3, 5, 'Yüzücü velisi bunu duyunca…']];
+// Seslendirme: scripts/tanitim/mayo-ses.py üretir. [dosya, konuşan, başlangıç sn, hız çarpanı, altyazı]
+// Sessizlik kırpılır; ağız hareketi sesin kare başına yüksekliğinden çıkar. Yankı yalnız sestir, ağız oynamaz.
+const VOICE_DIR = resolve('tanitim-videolari', 'kaynak', 'mayo-ses');
+const VOICES = [
+  ['arkadas-1', 'friend', 0.3, 1.15, 'Yüzme ne ya? Alt tarafı bir mayo, bir bone, bir gözlük.'],
+  ['arkadas-2', 'friend', 3.95, 1, 'Ucuz spor!'],
+  ['yanki', null, 14.9, 1, '“Alt tarafı…”'],
+  ['veli-1', 'parent', 16.55, 1, 'Evet… Bir mayo.'],
+  ['diger', 'other', 19.3, 1, 'Sen bir de Kulvar360’ın marketine bak.'],
+  ['veli-2', 'parent', 22.05, 1, 'Göstersene.'],
+].map(([file, who, start, tempo, sub]) => {
+  const wav = resolve(VOICE_DIR, `${file}.hazir.wav`);
+  execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', resolve(VOICE_DIR, `${file}.mp3`), '-af',
+    `silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,atempo=${tempo}`, '-ar', '44100', '-ac', '1', wav]);
+  const pcm = execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-i', wav, '-f', 's16le', '-ac', '1', '-ar', '44100', '-']);
+  const per = 44100 / FPS; const env = [];
+  for (let i = 0; i * per * 2 < pcm.length; i += 1) {
+    let s = 0; let n = 0;
+    for (let j = Math.floor(i * per); j < Math.min((i + 1) * per, pcm.length / 2); j += 1) { const v = pcm.readInt16LE(j * 2) / 32768; s += v * v; n += 1; }
+    env.push(Math.sqrt(s / Math.max(1, n)));
+  }
+  const peak = [...env].sort((a, b) => a - b)[Math.floor(env.length * 0.8)] || 1;
+  return { file, who, start, wav, sub, env: env.map((v) => +Math.min(1, v / peak).toFixed(3)), end: start + env.length / FPS };
+});
+const SUBS = VOICES.map((v) => [v.start - 0.05, v.end + 0.25, v.sub, v.who ? '' : 'echo']);
+const TOP = [[4.25, 5.1, 'Yüzücü velisi bunu duyunca…']];
 const PHONE_AT = 23; const END_AT = 27;
 
 const C = { bg: '#07131a', card: '#f6f3ea', ink: '#14202a', text: '#f2f7fa', text2: '#b9c9d3', accentText: '#5fdcec', red: '#d8323f', gold: '#f0bf4c', line: '#1b2a33' };
@@ -172,24 +188,25 @@ ${TOP.map(([, , s], i) => `<p class="top" id="t${i}">${s}</p>`).join('')}
   <p class="tag">Detaylar profilde · <b>@kulvar.360</b></p>
   <p class="note">Fiyatlar bir yüzme mağazasının 3 Aralık 2026 etiket fiyatlarıdır.</p></div></div>
 <script>
-const ITEMS=${JSON.stringify(ITEMS.map(([, , k, a, b]) => [k, a, b]))},SUBS=${JSON.stringify(SUBS.map(([a, b]) => [a, b]))},TOP=${JSON.stringify(TOP.map(([a, b]) => [a, b]))},TALK=${JSON.stringify(TALK)};
+const VOICES=${JSON.stringify(VOICES.map(({ who, start, end, env }) => ({ who, start, end, env })))},ITEMS=${JSON.stringify(ITEMS.map(([, , k, a, b]) => [k, a, b]))},SUBS=${JSON.stringify(SUBS.map(([a, b]) => [a, b]))},TOP=${JSON.stringify(TOP.map(([a, b]) => [a, b]))};
 const BIG=${BIG_TOTAL},PHONE_AT=${PHONE_AT},END_AT=${END_AT};
 const clamp=(x)=>Math.max(0,Math.min(1,x));const ease=(x)=>1-Math.pow(1-clamp(x),3);const io=(x)=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;};
 const $=(id)=>document.getElementById(id);const mix=(a,b,k)=>a+(b-a)*k;
 const tl=(k)=>Math.floor(k/100).toLocaleString('tr-TR')+','+String(k%100).padStart(2,'0')+' TL';
 const win=(t,a,b,f=.2)=>clamp((t-a)/f)*(1-clamp((t-b+f)/f));
 // Kamera durakları: [saniye, merkez x, merkez y, ölçek]; ardışık duraklar arasında yumuşak geçiş.
-const CAM=[[0,540,1180,1.3],[3.1,540,1180,1.32],[3.6,540,945,2.3],[5,540,819,2.3],[16,540,830,2.5],[16.2,380,1000,1.55],[19,380,1000,1.6],[19.2,710,1020,1.5],[23,740,1020,1.6]];
+const CAM=[[0,540,1180,1.3],[3.95,540,1180,1.32],[4.25,540,945,2.3],[5,540,819,2.3],[16,540,830,2.5],[16.2,380,1000,1.55],[19,380,1000,1.6],[19.2,710,1020,1.5],[23,740,1020,1.6]];
 function cam(t){let i=0;while(i<CAM.length-1&&CAM[i+1][0]<=t)i++;const a=CAM[i],b=CAM[Math.min(i+1,CAM.length-1)];
   const k=b[0]>a[0]?io((t-a[0])/(b[0]-a[0])):0;const hard=b[0]-a[0]<0.3;const kk=hard?(t>=b[0]?1:0):k;
   // 3.1→3.6 ve 16→16.2 gibi kısa aralıklar hızlı yakınlaşmadır; uzun aralıklar yavaş itiştir.
   return [mix(a[1],b[1],k),mix(a[2],b[2],k),mix(a[3],b[3],k)];}
 const MOUTH={smile:'M-26 0 Q0 24 26 0',forced:'M-24 4 Q0 14 24 4',flat:'M-20 8 L20 8',frown:'M-20 12 Q0 2 20 12',open:'M-18 0 Q0 30 18 0 Q0 6 -18 0Z',mid:'M-14 2 Q0 18 14 2 Q0 4 -14 2Z'};
 function face(id,t,{mouth,look=[0,0],lid=0,brows=[0,0],tilt=0,dx=0,dy=0}){
-  const talking=(TALK[id]||[]).some(([a,b])=>t>=a&&t<b);
+  const v=VOICES.find((x)=>x.who===id&&t>=x.start&&t<x.end);
+  const amp=v?(v.env[Math.floor((t-v.start)*${FPS})]||0):0;const talking=!!v;
   const blink=((t*1000+id.length*733)%3700)<120;
   const m=$(id).querySelector('.mouth');let d=MOUTH[mouth];
-  if(talking){const ph=Math.floor(t*9+id.length)%3;d=ph===0?MOUTH.open:ph===1?MOUTH.mid:MOUTH.flat;}
+  if(talking){const f=Math.floor(t*${FPS});d=amp>.6?(f%4<3?MOUTH.open:MOUTH.mid):amp>.25?(f%3?MOUTH.mid:MOUTH.open):amp>.08?MOUTH.mid:MOUTH.flat;}
   m.setAttribute('d',d);m.setAttribute('fill',d.endsWith('Z')?'#7a2630':'none');
   $(id).querySelectorAll('.pupil').forEach((p,i)=>{p.setAttribute('transform','translate('+look[0]+' '+look[1]+')');});
   $(id).querySelectorAll('.lid').forEach((l)=>l.setAttribute('height',blink?40:lid*22));
@@ -201,7 +218,7 @@ window.render=(t)=>{
   const [cx,cy,s]=cam(t);$('cam').setAttribute('transform','translate(540 960) scale('+s+') translate('+(-cx)+' '+(-cy)+')');
   $('ripples').setAttribute('transform','translate('+((t*25)%60-30)+' 0)');
   // Arkadaş: kendinden emin, veliye bakar, "Ucuz spor!" diye elini kaldırır; 19 sn sonra telefona uzanır.
-  const gest=win(t,2.9,4.6,.25);
+  const gest=win(t,3.9,4.9,.25);
   face('friend',t,{mouth:t<16?'smile':'mid',look:t>=19.2?[8,2]:[8,0],brows:[t<5?4:0,t<5?4:0],tilt:t>=21.9?6:-4,dx:t>=21.9?ease((t-21.9)/.6)*30:0});
   $('friend-armR').setAttribute('transform','rotate('+(-gest*120)+' 90 -220)');
   // Veli: zoraki gülümseme, tek kaş, göz kısma, çantayı sıkma, gülümseme kaybolur.
@@ -278,8 +295,10 @@ const filter = [
   `[1:a]volume='if(between(t,5,13)+gte(t,23),1,0)':eval=frame,afade=t=in:st=23:d=0.6[m]`,
   `anoisesrc=color=brown:amplitude=0.5:d=${SECONDS}:r=44100,lowpass=f=700,highpass=f=80,volume='if(lt(t,5)+between(t,16,23),0.5,if(between(t,5,16),0.18,0.12))':eval=frame[amb]`,
   ...dings.map(([s, v], i) => `${ding},volume=${v},adelay=${Math.round(s * 1000)}:all=1[d${i}]`),
-  `[m][amb]${dings.map((_, i) => `[d${i}]`).join('')}amix=inputs=${dings.length + 2}:normalize=0,afade=t=out:st=${SECONDS - 1.2}:d=1.2,loudnorm=I=-14:TP=-1.2:LRA=11[a]`,
+  // Konuşmalar; yankı boğuk ve tekrarlı, düşüncenin içinden gelir.
+  ...VOICES.map((v, i) => `[${i + 2}:a]${v.who ? 'volume=1.7' : 'lowpass=f=2500,aecho=0.8:0.7:180|360:0.5|0.3,volume=1.2'},adelay=${Math.round(v.start * 1000)}:all=1[v${i}]`),
+  `[m][amb]${dings.map((_, i) => `[d${i}]`).join('')}${VOICES.map((_, i) => `[v${i}]`).join('')}amix=inputs=${dings.length + VOICES.length + 2}:normalize=0,afade=t=out:st=${SECONDS - 1.2}:d=1.2,loudnorm=I=-14:TP=-1.2:LRA=11[a]`,
 ].join(';');
-execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', silent, '-i', music, '-filter_complex', filter, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-t', String(SECONDS), '-movflags', '+faststart', FILE]);
+execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', silent, '-i', music, ...VOICES.flatMap((v) => ['-i', v.wav]), '-filter_complex', filter, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-t', String(SECONDS), '-movflags', '+faststart', FILE]);
 rmSync(silent); rmSync(music);
 console.log(FILE);
