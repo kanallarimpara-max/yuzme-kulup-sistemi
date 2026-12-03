@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Yeni tanitim video tarzi icin kullanicidan yon al
+Kullanici onayi gelince icerikleri aralikli paylas
 
 ## Modüller
 
@@ -39,6 +39,7 @@ Yeni tanitim video tarzi icin kullanicidan yon al
 
 ## Son kayıtlar
 
+- 2026-12-03: Kusbakisi havuz tarzinda 8 Reels (hayalet-yaris, havuz-reels), 4 post ve 2 carousel (gonderi-paket) uretildi; paylasilmadi
 - 2026-12-03: Instagram: 4 uygulama tanitim Reels'i paylasildi (tanitim-5.mjs), on kayit paylasilmadi; kullanici tarzi begenmedi
 - 2026-12-03: Instagram: Emre Sakçı 'Pekin'den gümüş' 5 karelik 4:5 carousel paylaşıldı (scripts/tanitim/gumus-carousel.mjs)
 - 2026-12-03: Emre Sakçı gümüş Reels'i kullanıcı isteğiyle Instagram'dan silindi
