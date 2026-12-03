@@ -39,6 +39,7 @@ Yayından önce veli sayfası inceleme bulgularını (C1, C2, I1-I5, M1; .superp
 
 ## Son kayıtlar
 
+- 2026-12-03: 'Her kulvarın bir hedefi var / Her hedefin bir kulvarı var' A5 el ilanı hazırlandı (scripts/tanitim/el-ilani-hedef.mjs, output/pdf/Kulvar360-Her-Kulvarin-Hedefi-A5.pdf). Havuz yukarıdan, 4 kulvarda sporcu, veli, antrenör ve kulüp hedefi, 5. kulvar boş ve QR dokunma panelinde; QR üç boyutta çözümlendi, değerler örnek
 - 2026-12-03: Kulüpteki rollerden oluşan bir rakamı ile Instagram el afişi hazırlandı
 - 2026-12-03: Her kulvarın hedefi farklı temalı Instagram el afişi hazırlandı
 - 2026-12-03: Kısa metinli 'Kolda değil, cepte.' A5 el ilanı hazırlandı (scripts/tanitim/el-ilani-kol.mjs, output/pdf/Kulvar360-Kolda-Degil-Cepte-A5.pdf). Kola yazılan seri-kulvar fikri, tek başlık ve Instagram QR'ı (üç boyutta çözümlenerek doğrulandı). Kalem yazı tipi Permanent Marker (Apache 2.0) yerel kaynak klasöründe
