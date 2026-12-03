@@ -32,6 +32,7 @@ Bu yetki kişilere mesaj, başka hesaplara yorum, toplu takip, para harcama ve h
 | 1.12.2026 | Reels: Yarış sabahı veli grubu, sen hangisisin? (23.58'in devamı, 16,9 sn) | https://www.instagram.com/kulvar.360/reel/DgaxGYdzxo-/ | `camia-reels.mjs sabah` |
 | 3.12.2026 | Reels: Pekin'den gümüş (Emre Sakçı) paylaşıldı, kullanıcı beğenmediği için aynı gün silindi | silindi | `gumus-reels.mjs` |
 | 3.12.2026 | Carousel (5 kare, 4:5): Pekin'den gümüş, Emre Sakçı; kapak, kürsü, ara dereceler, Türkiye rekoru farkı, 50 m programı | https://www.instagram.com/kulvar.360/p/DgfXSoUjfwp/ | `gumus-carousel.mjs` |
+| 3.12.2026 | 4 uygulama tanıtım Reels'i (kronometre, canlı sonuç, yoklama, aidat; 15 sn, demo ekranlı telefon). Ön kayıt paylaşılmadı. Kullanıcı Türkçeyi ve kurguyu beğenmedi; yeni tarz bekleniyor | Profilde | `tanitim-5.mjs` |
 
 Biyografi 1.12.2026'da değişti: "Yüzmenin verisi, yarışları ve havuz halleri / Yüzücü, veli ve antrenörler için / Kulüplere yönetim sistemi: 2 hafta ücretsiz dene".
 

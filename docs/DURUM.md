@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-5 uygulama tanıtım Reels'i hazırla, kullanıcıya göster, onaylananları paylaş
+Yeni tanitim video tarzi icin kullanicidan yon al
 
 ## Modüller
 
@@ -39,6 +39,7 @@
 
 ## Son kayıtlar
 
+- 2026-12-03: Instagram: 4 uygulama tanitim Reels'i paylasildi (tanitim-5.mjs), on kayit paylasilmadi; kullanici tarzi begenmedi
 - 2026-12-03: Instagram: Emre Sakçı 'Pekin'den gümüş' 5 karelik 4:5 carousel paylaşıldı (scripts/tanitim/gumus-carousel.mjs)
 - 2026-12-03: Emre Sakçı gümüş Reels'i kullanıcı isteğiyle Instagram'dan silindi
 - 2026-12-03: Instagram: 'Pekin'den gümüş' Reels paylaşıldı (Emre Sakçı 100 m kurbağalama 55,78, scripts/tanitim/gumus-reels.mjs). Kaynaklar SwimSwam ve Olympics.com programı
