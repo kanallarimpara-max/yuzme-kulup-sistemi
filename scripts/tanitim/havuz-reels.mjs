@@ -63,6 +63,55 @@ const REELS = {
     hook: ['Bir sezon.', 'Tek grafik.', ''], sub: '50 m serbest · 12 yaş · örnek veriler', pool: 25, seed: 1907,
     lanes: [], gap: null, custom: 'grafik', end: END_DEFAULT,
   },
+  // Uygulama özelliği Reels'leri (yalnız uygulamada gerçekten olan ekranlar: src/pages altında).
+  yoklama: {
+    hook: ['Bugün kim', 'antrenmana', 'geldi?'], sub: 'Örnek antrenman', pool: 25, seed: 2101, loop: true,
+    lanes: [{ label: 'Geldi', speed: 1.5, offset: 0, kind: 'main' }, { label: 'Geldi', speed: 1.3, offset: 12, kind: 'main' }, { label: 'Geldi', speed: 1.6, offset: 25, kind: 'main' }, { label: '?', speed: 1.2, offset: 38, kind: 'ghost' }],
+    gap: { big: 'Yoklama', l1: 'Kulvar360\'ta listeden<br>işaretle, devamsızlık<br>raporu kendiliğinden<br>çıksın.', l2: 'Defter yok, kayıp sayfa yok.' },
+    end: { title: `Yoklama<br>defteri<br><span style="color:${INK}">artık<br>telefonda.</span>` },
+  },
+  aidat: {
+    hook: ['Bu ay', 'aidatı kim', 'ödemedi?'], sub: 'Örnek kulüp', pool: 25, seed: 2202, loop: true,
+    lanes: [{ label: 'Ödendi', speed: 1.45, offset: 0, kind: 'main' }, { label: 'Ödendi', speed: 1.3, offset: 15, kind: 'main' }, { label: 'Bekliyor', speed: 1.55, offset: 28, kind: 'red' }, { label: 'Taksit 2/3', speed: 1.25, offset: 40, kind: 'plain' }],
+    gap: { big: 'Aidat', l1: 'Kulvar360\'ta aidat<br>ve taksitler tek listede.<br>Kim ödedi, kim bekliyor<br>bir bakışta.', l2: '' },
+    end: { title: `Defter yok.<br><span style="color:${INK}">Hesap<br>net.</span>` },
+  },
+  onkayit: {
+    hook: ['Yeni sezon.', 'Kayıt kuyruğu', 'yine uzun mu?'], sub: 'Örnek kulüp', pool: 25, seed: 2303, loop: true,
+    lanes: [{ label: 'Yeni', speed: 1.4, offset: 0, kind: 'main' }, { label: 'Yeni', speed: 1.25, offset: 10, kind: 'main' }, { label: 'Yeni', speed: 1.5, offset: 22, kind: 'main' }, { label: 'Yeni', speed: 1.3, offset: 33, kind: 'main' }],
+    gap: { big: 'Tek link', l1: 'Kulvar360 Ön Kayıt:<br>linki paylaş, veli<br>formu telefondan<br>doldursun.', l2: 'Başvurular tek listede düşer.' },
+    end: { title: `Kuyruk yok.<br><span style="color:${INK}">Kayıt<br>linkte.</span>` },
+  },
+  baraj: {
+    hook: ['Bu derece', 'barajı geçti mi?', ''], sub: '50 m serbest · 25 m havuz · örnek', pool: 25, seed: 2404,
+    lanes: [{ label: 'Örnek baraj', total: 33.50, kind: 'ghost' }, { label: 'Yüzücü', total: 33.21, kind: 'main' }],
+    gap: { big: '−0,29', l1: 'Derece girildiği an<br>Kulvar360 baraj farkını<br>gösterir.', l2: 'Barajlar reglamana göre, örnek değerler.' },
+    end: { title: `Baraj<br>hesabı<br><span style="color:${INK}">kâğıtta<br>kalmasın.</span>` },
+  },
+  siralama: {
+    hook: ['Türkiye\'de', 'kaçıncı', 'sıradasın?'], sub: '50 m serbest · örnek seri', pool: 25, seed: 2505,
+    lanes: [{ label: '', total: 33.62, kind: 'plain', noTag: true }, { label: 'Sen', total: 32.98, kind: 'main' }, { label: '', total: 33.10, kind: 'plain', noTag: true }, { label: '', total: 34.05, kind: 'plain', noTag: true }],
+    gap: { big: 'Sıralama', l1: 'Kulvar360\'ta yaş grubuna<br>göre Türkiye sıralaması<br>tek ekranda.', l2: 'Kadın ve erkek ayrı listeler.' },
+    end: { title: `Yerini<br>bil.<br><span style="color:${INK}">Hedefini<br>koy.</span>` },
+  },
+  rapor: {
+    hook: ['Bu ay çocuğum', 'kaç antrenmana', 'gitti?'], sub: 'Veliler için · örnek', pool: 25, seed: 2606, loop: true,
+    lanes: [{ label: '', speed: 1.9, offset: 0, kind: 'main', noTag: true }],
+    gap: { big: 'Aylık rapor', l1: 'Kulvar360 veli raporu:<br>katılım, dereceler<br>ve gelişim<br>tek sayfada.', l2: '' },
+    end: { title: `Sormana<br>gerek yok.<br><span style="color:${INK}">Rapor<br>cebinde.</span>` },
+  },
+  setler: {
+    hook: ['Bugünkü set', 'tahtada mı,', 'telefonda mı?'], sub: 'Antrenörler için · örnek', pool: 25, seed: 2707, loop: true,
+    lanes: [{ label: '8×50', speed: 1.6, offset: 0, kind: 'main' }, { label: '8×50', speed: 1.55, offset: 6, kind: 'main' }, { label: '4×100', speed: 1.35, offset: 18, kind: 'plain' }, { label: '4×100', speed: 1.3, offset: 24, kind: 'plain' }],
+    gap: { big: 'Set hazır', l1: 'Kulvar360 Antrenman:<br>seti kur, kaydet,<br>her antrenmanda<br>tekrar kullan.', l2: '' },
+    end: { title: `Tahta<br>silinir.<br><span style="color:${INK}">Set<br>kalır.</span>` },
+  },
+  takvim: {
+    hook: ['Sıradaki yarış', 'ne zaman?', ''], sub: 'Örnek kulüp', pool: 25, seed: 2808, loop: true,
+    lanes: [{ label: '', speed: 1.7, offset: 0, kind: 'main', noTag: true }, { label: '', speed: 1.5, offset: 14, kind: 'main', noTag: true }],
+    gap: { big: 'Takvim', l1: 'Kulvar360 Yarış Takvimi:<br>kulübünün katılacağı<br>tüm yarışlar<br>tek yerde.', l2: '' },
+    end: { title: `Yarışı<br>kaçırma.<br><span style="color:${INK}">Takvim<br>cebinde.</span>` },
+  },
 };
 
 const swimmer = (id, kind, skin) => {

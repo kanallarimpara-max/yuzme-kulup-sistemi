@@ -39,7 +39,13 @@ Bu yetki kişilere mesaj, başka hesaplara yorum, toplu takip, para harcama ve h
 | 3.12 18.40 | Reels: hayalet-yaris | Paylaşıldı | https://www.instagram.com/kulvar.360/reel/DgfeRG3Ts2X/ |
 | 3.12 19.00 | Post: tribün sözlüğü | Paylaşıldı | https://www.instagram.com/kulvar.360/p/Dgfgg7RT1KB/ |
 | 3.12 18.20–19.03 | 35 yorum: TYF, TMOK, TRT Spor Yıldız, Team Türkiye, spor medyası, yüzme akademileri | Çocuk hesapları ve çocuk sporcu gönderileri atlandı | Plan: `docs/instagram-agresif-plan.md` |
-| Sırada | Reels: donus, stil, veli, antrenor, metre, grafik; post: canta, tanitim; carousel: sezon (21.40a kadar) | Hazır | `tanitim-videolari/sosyal-medya/` |
+| 3.12 19.00–20.20 | Reels: donus, stil, veli; carousel: sezon | Paylaşıldı (saatler yaklaşık) | Profil ızgarası |
+| 3.12 19.36–19.45 | 2. tur yorum: 2 yorum | 19.45'teki yorum sessizce kayboldu; yumuşak sınır şüphesi, yorum durduruldu | - |
+| 3.12 20.30 | Reels: ozellik-yoklama (yeni özellik tarzı, gerçek uygulama ekranları) | Paylaşıldı | `scripts/tanitim/ozellik-reels.mjs` |
+| 3.12 20.40 | Post: paket-canta-1 | Paylaşıldı | `gonderiler/paket-canta-1.jpg` |
+| 3.12 22.24 | Reels: havuz-antrenor | Paylaşıldı (21.00 planlıydı, oturum limiti nedeniyle geç) | - |
+| 3.12 22.30 | Yorum denemesi (willyyuzmekursu) | Yine sessizce kayboldu; yorumlar kullanıcı kararına kadar durduruldu | - |
+| Sırada | Her 40 dk özellik Reels'i (aidat, onkayit, baraj, gelisim, setler); arada post tanitim, Reels metre, grafik | Hazır | `yukleme/ozellik-*.mp4` |
 
 Biyografi 1.12.2026'da değişti: "Yüzmenin verisi, yarışları ve havuz halleri / Yüzücü, veli ve antrenörler için / Kulüplere yönetim sistemi: 2 hafta ücretsiz dene".
 

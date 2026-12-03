@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-19.20 havuz-donus Reels, sonra takvimdeki kalan paylasimlar (21.40a kadar)
+22.45 ozellik-aidat Reels, sonra her 40 dk ozellik Reels
 
 ## Modüller
 
@@ -39,6 +39,7 @@
 
 ## Son kayıtlar
 
+- 2026-12-03: Instagram: ozellik-reels.mjs (gercek ekranli 6 ozellik Reels), yoklama Reels, canta postu ve antrenor Reels paylasildi; yorumlar Instagram kisitlamasi nedeniyle durduruldu
 - 2026-12-03: Instagram: hayalet-yaris Reels ve sozluk postu paylasildi, 35 yorum yapildi, agresif plan ve Emre 50 m sablonu (emre-50.mjs) eklendi
 - 2026-12-03: Instagram: rekor Reels, 15 metre postu ve kurbagalama carousel'i paylasildi
 - 2026-12-03: Kusbakisi havuz tarzinda 8 Reels (hayalet-yaris, havuz-reels), 4 post ve 2 carousel (gonderi-paket) uretildi; paylasilmadi
