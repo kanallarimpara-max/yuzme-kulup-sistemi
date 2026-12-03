@@ -74,6 +74,20 @@ const REELS = {
       ['Yapay zekâ analizi ve<br>antrenman önerisi', 'reel-ders-program-tam', 4000, 1]],
     end: `Tahmin yok.<br><span style="color:${INK}">Veri<br>var.</span>`,
   },
+  finans: {
+    seed: 3909, hook: 'Kasada ne var,<br>ne kadar gitti?',
+    steps: [['Ciro, tahsilat, gider<br>tek ekranda', 'reel-admin-finans-tam', 0, 1],
+      ['Aylık tahsilat ve<br>gider grafiği', 'reel-admin-finans-tam', 1150, 1.15],
+      ['Gider ve maaş<br>tek formdan girilir', 'reel-admin-finans-tam', 3120, 1]],
+    end: `Excel yok.<br><span style="color:${INK}">Kasa<br>net.</span>`,
+  },
+  veli: {
+    seed: 4010, hook: 'Veli soruyor:<br>ne kadar ödedim?',
+    steps: [['Aidat, ödenen ve<br>kalan taksit', 'reel-veli-sporcular-tam', 0, 1],
+      ['Devam durumu<br>tarih tarih', 'reel-veli-sporcular-tam', 1150, 1.15],
+      ['Kardeşler<br>tek hesapta', 'reel-veli-sporcular-tam', 2150, 1]],
+    end: `Telefon trafiği<br>bitti.<br><span style="color:${INK}">Veli<br>görür.</span>`,
+  },
 };
 
 const html = (cfg) => {

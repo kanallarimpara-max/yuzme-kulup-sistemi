@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-02.05 ozellik-canli, 02.45 ozellik-ders
+03.25 ozellik-finans, 04.05 ozellik-veli
 
 ## Modüller
 
@@ -39,6 +39,7 @@
 
 ## Son kayıtlar
 
+- 2026-12-04: Instagram: canli ve ders Reels paylasildi; finans ve veli ozellik Reels'i eklendi
 - 2026-12-04: Instagram: gelisim Reels paylasildi
 - 2026-12-04: Instagram: grafik ve setler Reels paylasildi; gelisim ekrani duzeltildi; canli ve ders ozellik Reels'i eklendi
 - 2026-12-04: Instagram: aidat, baraj, onkayit ozellik Reels'i, metre Reels ve tanitim postu paylasildi; onkayit ekranindaki localhost adresi duzeltildi
