@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Kullanici onayi gelince icerikleri aralikli paylas
+21.30 civari hayalet-yaris ve donus Reels'ini paylas
 
 ## Modüller
 
@@ -39,6 +39,7 @@ Kullanici onayi gelince icerikleri aralikli paylas
 
 ## Son kayıtlar
 
+- 2026-12-03: Instagram: rekor Reels, 15 metre postu ve kurbagalama carousel'i paylasildi
 - 2026-12-03: Kusbakisi havuz tarzinda 8 Reels (hayalet-yaris, havuz-reels), 4 post ve 2 carousel (gonderi-paket) uretildi; paylasilmadi
 - 2026-12-03: Instagram: 4 uygulama tanitim Reels'i paylasildi (tanitim-5.mjs), on kayit paylasilmadi; kullanici tarzi begenmedi
 - 2026-12-03: Instagram: Emre Sakçı 'Pekin'den gümüş' 5 karelik 4:5 carousel paylaşıldı (scripts/tanitim/gumus-carousel.mjs)

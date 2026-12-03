@@ -32,7 +32,11 @@ Bu yetki kişilere mesaj, başka hesaplara yorum, toplu takip, para harcama ve h
 | 1.12.2026 | Reels: Yarış sabahı veli grubu, sen hangisisin? (23.58'in devamı, 16,9 sn) | https://www.instagram.com/kulvar.360/reel/DgaxGYdzxo-/ | `camia-reels.mjs sabah` |
 | 3.12.2026 | Reels: Pekin'den gümüş (Emre Sakçı) paylaşıldı, kullanıcı beğenmediği için aynı gün silindi | silindi | `gumus-reels.mjs` |
 | 3.12.2026 | Carousel (5 kare, 4:5): Pekin'den gümüş, Emre Sakçı; kapak, kürsü, ara dereceler, Türkiye rekoru farkı, 50 m programı | https://www.instagram.com/kulvar.360/p/DgfXSoUjfwp/ | `gumus-carousel.mjs` |
-| 3.12.2026 | 4 uygulama tanıtım Reels'i (kronometre, canlı sonuç, yoklama, aidat; 15 sn, demo ekranlı telefon). Ön kayıt paylaşılmadı. Kullanıcı Türkçeyi ve kurguyu beğenmedi; yeni tarz bekleniyor | Profilde | `tanitim-5.mjs` |
+| 3.12.2026 | 4 uygulama tanıtım Reels'i (kronometre, canlı sonuç, yoklama, aidat; 15 sn, demo ekranlı telefon). Ön kayıt paylaşılmadı. Kullanıcı Türkçeyi ve kurguyu beğenmedi; yeni tarz bekleniyor | Kullanıcı bir kısmını sildi | `tanitim-5.mjs` |
+| 3.12.2026 | Reels: Dünya rekoru yan kulvarda olsa? (McEvoy 20,88; 12 yaş örnek 31,40) | https://www.instagram.com/kulvar.360/reel/DgfbCvzTIUW/ | `havuz-reels.mjs rekor` |
+| 3.12.2026 | Post: Su altında en fazla 15 metre (World Aquatics kuralı) | https://www.instagram.com/kulvar.360/p/DgfbNvkTpY5/ | `gonderi-paket.mjs` |
+| 3.12.2026 | Carousel (7): Kurbağalamada en sık 5 hata | https://www.instagram.com/kulvar.360/p/DgfbVp7Dco8/ | `gonderi-paket.mjs` |
+| Sırada | Reels: hayalet-yaris, donus, stil, veli, antrenor, metre, grafik; post: sozluk, canta, tanitim; carousel: sezon | Hazır, paylaşılmadı | `tanitim-videolari/sosyal-medya/` |
 
 Biyografi 1.12.2026'da değişti: "Yüzmenin verisi, yarışları ve havuz halleri / Yüzücü, veli ve antrenörler için / Kulüplere yönetim sistemi: 2 hafta ücretsiz dene".
 
