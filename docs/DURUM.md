@@ -39,6 +39,7 @@ Bireysel paket ve veli katılım güncellemelerini yayına al, satış koşullar
 
 ## Son kayıtlar
 
+- 2026-12-03: Instagram profiline yönlendiren tek yüzlü A5 yarış el afişi hazırlandı
 - 2026-12-03: Doldurulabilir yarış kartı ve altı panelli A4 Havuz Kenarı kulüp tanıtımı hazırlandı
 - 2026-12-03: Performans analizi, antrenman üretimi ve yarış beslenmesini anlatan görselli A5 afiş hazırlandı
 - 2026-12-03: Yarış, sezon planı ve kulüp yönetimini anlatan çift yüzlü A5 tanıtım afişi hazırlandı
