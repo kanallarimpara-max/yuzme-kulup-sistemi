@@ -36,7 +36,10 @@ Bu yetki kişilere mesaj, başka hesaplara yorum, toplu takip, para harcama ve h
 | 3.12.2026 | Reels: Dünya rekoru yan kulvarda olsa? (McEvoy 20,88; 12 yaş örnek 31,40) | https://www.instagram.com/kulvar.360/reel/DgfbCvzTIUW/ | `havuz-reels.mjs rekor` |
 | 3.12.2026 | Post: Su altında en fazla 15 metre (World Aquatics kuralı) | https://www.instagram.com/kulvar.360/p/DgfbNvkTpY5/ | `gonderi-paket.mjs` |
 | 3.12.2026 | Carousel (7): Kurbağalamada en sık 5 hata | https://www.instagram.com/kulvar.360/p/DgfbVp7Dco8/ | `gonderi-paket.mjs` |
-| Sırada | Reels: hayalet-yaris, donus, stil, veli, antrenor, metre, grafik; post: sozluk, canta, tanitim; carousel: sezon | Hazır, paylaşılmadı | `tanitim-videolari/sosyal-medya/` |
+| 3.12 18.40 | Reels: hayalet-yaris | Paylaşıldı | https://www.instagram.com/kulvar.360/reel/DgfeRG3Ts2X/ |
+| 3.12 19.00 | Post: tribün sözlüğü | Paylaşıldı | https://www.instagram.com/kulvar.360/p/Dgfgg7RT1KB/ |
+| 3.12 18.20–19.03 | 35 yorum: TYF, TMOK, TRT Spor Yıldız, Team Türkiye, spor medyası, yüzme akademileri | Çocuk hesapları ve çocuk sporcu gönderileri atlandı | Plan: `docs/instagram-agresif-plan.md` |
+| Sırada | Reels: donus, stil, veli, antrenor, metre, grafik; post: canta, tanitim; carousel: sezon (21.40a kadar) | Hazır | `tanitim-videolari/sosyal-medya/` |
 
 Biyografi 1.12.2026'da değişti: "Yüzmenin verisi, yarışları ve havuz halleri / Yüzücü, veli ve antrenörler için / Kulüplere yönetim sistemi: 2 hafta ücretsiz dene".
 
