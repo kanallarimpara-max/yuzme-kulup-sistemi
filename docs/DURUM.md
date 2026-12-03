@@ -39,6 +39,7 @@ Veli sayfası bulguları C1, C2, I1–I5 ve M1'i testle düzelt, sonra bireysel 
 
 ## Son kayıtlar
 
+- 2026-12-03: 'Yüzme ucuz spor' Reels dosyaları kullanıcı isteğiyle silindi (mayo-reels.mjs, mayo-ses.py, video ve ses kayıtları)
 - 2026-12-03: 'Yüzme ucuz spor' Reels içeriği kullanıcı isteğiyle bırakıldı; Market fiyatı bekleyen görev kaldırıldı
 - 2026-12-03: 'Yüzme ucuz spor' animasyon Reels'ine Türkçe seslendirme eklendi (scripts/tanitim/mayo-ses.py, edge-tts): arkadaş, yüzücü velisi ve diğer veli konuşuyor, ağızlar sesin yüksekliğine göre oynuyor, 'Alt tarafı…' yankısı, altyazılar ses süresine göre
 - 2026-12-03: Sesli 35 saniyelik animasyon Reels tamamlandı: animasyon-reels.mjs, üç karakter, Türkçe seslendirme, gerçek ürün fotoğrafları, 03.12.2026 doğrulanan fiyatlar ve temsili market sahnesi. Çıktı: tanitim-videolari/sosyal-medya/yukleme/Kulvar360-Animasyon-Reels.mp4; 1080x1920, 24fps. Instagram yayını yapılmadı.
