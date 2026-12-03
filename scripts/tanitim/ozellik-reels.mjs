@@ -43,14 +43,14 @@ const REELS = {
     seed: 3404, hook: 'Hangi barajı<br>geçmesi lazım?',
     steps: [['Yarışı ve havuzu seç', 'reel-veli-barajlar-tam', 0, 1],
       ['Yaşına göre barajlar<br>anında listelenir', 'reel-veli-barajlar', 760, 1.25, 90],
-      ['Geçilen barajlar<br>sporcunun sayfasında', 'reel-veli-performans-tam', 2315, 1]],
+      ['Geçilen barajlar<br>sporcunun sayfasında', 'reel-veli-performans-tam', 2161, 1]],
     end: `Baraj hesabı<br><span style="color:${INK}">kâğıtta<br>kalmasın.</span>`,
   },
   gelisim: {
     seed: 3505, hook: 'Çocuğum bu sezon<br>ne kadar gelişti?',
     steps: [['Derece, branş ve devam<br>tek bakışta', 'reel-veli-performans', 0, 1],
-      ['Her yarışla güncellenen<br>gelişim grafiği', 'reel-veli-performans', 820, 1.2, 80],
-      ['En iyi dereceler ve<br>antrenör yorumları', 'reel-veli-performans-tam', 2315, 1]],
+      ['Her yarışla güncellenen<br>gelişim grafiği', 'reel-veli-performans-tam', 800, 1.2, 40],
+      ['En iyi dereceler ve<br>antrenör yorumları', 'reel-veli-performans-tam', 2161, 1]],
     end: `Sormana<br>gerek yok.<br><span style="color:${INK}">Gelişim<br>cebinde.</span>`,
   },
   setler: {
@@ -59,6 +59,20 @@ const REELS = {
       ['Şubeye ve güne ata', 'reel-antrenor-antrenman-tam', 120, 1.25, 60],
       ['Kaydet, listende dursun,<br>her hafta tekrar kullan', 'reel-antrenor-antrenman-tam', 1968, 1.25, 60]],
     end: `Tahta silinir.<br><span style="color:${INK}">Set<br>kalır.</span>`,
+  },
+  canli: {
+    seed: 3707, hook: 'Yarış sonucu<br>ne zaman çıkacak?',
+    steps: [['Yarışı seç: canlı<br>olanlar işaretli', 'reel-canli-liste-tam', 0, 1.2],
+      ['Seans seans program,<br>sonuçlar kendiliğinden gelir', 'reel-canli-program-tam', 0, 1.2],
+      ['Sıralama anında:<br>yalnız kulübünü süz', 'reel-canli-sonuc-tam', 60, 1.2]],
+    end: `Sayfa yenilemek<br>yok.<br><span style="color:${INK}">Sonuç<br>anında.</span>`,
+  },
+  ders: {
+    seed: 3808, hook: 'Grubumun eksiği<br>hangi stil?',
+    steps: [['Dersi seç:<br>grubun özeti hazır', 'reel-ders-program-tam', 0, 1],
+      ['Her sporcunun güçlü<br>ve eksik stili', 'reel-ders-program-tam', 2100, 1.15],
+      ['Yapay zekâ analizi ve<br>antrenman önerisi', 'reel-ders-program-tam', 4000, 1]],
+    end: `Tahmin yok.<br><span style="color:${INK}">Veri<br>var.</span>`,
   },
 };
 

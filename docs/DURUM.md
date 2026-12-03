@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-00.25 havuz-grafik, 00.45 ozellik-gelisim, 01.25 ozellik-setler
+01.25 ozellik-gelisim, sonra canli ve ders
 
 ## Modüller
 
@@ -39,6 +39,7 @@
 
 ## Son kayıtlar
 
+- 2026-12-04: Instagram: grafik ve setler Reels paylasildi; gelisim ekrani duzeltildi; canli ve ders ozellik Reels'i eklendi
 - 2026-12-04: Instagram: aidat, baraj, onkayit ozellik Reels'i, metre Reels ve tanitim postu paylasildi; onkayit ekranindaki localhost adresi duzeltildi
 - 2026-12-03: Instagram: ozellik-reels.mjs (gercek ekranli 6 ozellik Reels), yoklama Reels, canta postu ve antrenor Reels paylasildi; yorumlar Instagram kisitlamasi nedeniyle durduruldu
 - 2026-12-03: Instagram: hayalet-yaris Reels ve sozluk postu paylasildi, 35 yorum yapildi, agresif plan ve Emre 50 m sablonu (emre-50.mjs) eklendi
