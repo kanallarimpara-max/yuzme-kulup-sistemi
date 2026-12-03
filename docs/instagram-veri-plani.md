@@ -50,7 +50,10 @@ Bu yetki kişilere mesaj, başka hesaplara yorum, toplu takip, para harcama ve h
 | 3.12 23.25 | Reels: ozellik-baraj | Paylaşıldı | - |
 | 3.12 23.45 | Reels: havuz-metre | Paylaşıldı | - |
 | 4.12 00.05 | Reels: ozellik-onkayit | Paylaşıldı; ekrandaki localhost adresi gerçek web adresiyle değiştirildi | `kaynak/ekran/reel-sekreter-onkayit-tam.png` |
-| Sırada | Her 40 dk özellik Reels'i (aidat, onkayit, baraj, gelisim, setler); arada post tanitim, Reels metre, grafik | Hazır | `yukleme/ozellik-*.mp4` |
+| 4.12 00.25 | Reels: havuz-grafik | Paylaşıldı | - |
+| 4.12 00.45 | Reels: ozellik-setler | Paylaşıldı | - |
+| 4.12 01.25 | Reels: ozellik-gelisim | Paylaşıldı; ekrandaki menü çubuğu ve "Kurgusal yorum" düzeltildi | `kaynak/ekran/reel-veli-performans-tam.png` |
+| Sırada | 02.05 ozellik-canli, 02.45 ozellik-ders (yeni); sonra her 40 dk özellik Reels'i (aidat, onkayit, baraj, gelisim, setler); arada post tanitim, Reels metre, grafik | Hazır | `yukleme/ozellik-*.mp4` |
 
 Biyografi 1.12.2026'da değişti: "Yüzmenin verisi, yarışları ve havuz halleri / Yüzücü, veli ve antrenörler için / Kulüplere yönetim sistemi: 2 hafta ücretsiz dene".
 
