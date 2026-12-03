@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Yayından önce veli sayfası inceleme bulgularını (C1, C2, I1-I5, M1; .superpowers/sdd/2026-12-01-veli-sayfasi/progress.md) test önce düzelt; ana daldaki birleştirme bunları düzeltmeden aldı. Sonra bireysel paket ve veli katılım güncellemelerini onayla yayına al
+Kullanıcı Market'e 5 ürünü daha uygun fiyatla ekleyince Reels'i konuşma sahnesiyle birleştirip yayınla
 
 ## Modüller
 
@@ -39,6 +39,7 @@ Yayından önce veli sayfası inceleme bulgularını (C1, C2, I1-I5, M1; .superp
 
 ## Son kayıtlar
 
+- 2026-12-03: 'Alt tarafı bir mayo' Reels grafik bölümü hazırlandı (scripts/tanitim/mayo-reels.mjs): sezon fişi, 54.989,50 TL toplam, 'Ucuz?' ve Kulvar360 Market son karesi. Kısa el ilanı seçenekleri (el-ilani-kisa.mjs) de eklendi
 - 2026-12-03: 'Her kulvarın bir hedefi var / Her hedefin bir kulvarı var' A5 el ilanı hazırlandı (scripts/tanitim/el-ilani-hedef.mjs, output/pdf/Kulvar360-Her-Kulvarin-Hedefi-A5.pdf). Havuz yukarıdan, 4 kulvarda sporcu, veli, antrenör ve kulüp hedefi, 5. kulvar boş ve QR dokunma panelinde; QR üç boyutta çözümlendi, değerler örnek
 - 2026-12-03: Kulüpteki rollerden oluşan bir rakamı ile Instagram el afişi hazırlandı
 - 2026-12-03: Her kulvarın hedefi farklı temalı Instagram el afişi hazırlandı
