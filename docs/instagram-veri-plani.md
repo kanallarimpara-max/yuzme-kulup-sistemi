@@ -45,6 +45,11 @@ Bu yetki kişilere mesaj, başka hesaplara yorum, toplu takip, para harcama ve h
 | 3.12 20.40 | Post: paket-canta-1 | Paylaşıldı | `gonderiler/paket-canta-1.jpg` |
 | 3.12 22.24 | Reels: havuz-antrenor | Paylaşıldı (21.00 planlıydı, oturum limiti nedeniyle geç) | - |
 | 3.12 22.30 | Yorum denemesi (willyyuzmekursu) | Yine sessizce kayboldu; yorumlar kullanıcı kararına kadar durduruldu | - |
+| 3.12 22.45 | Reels: ozellik-aidat | Paylaşıldı | - |
+| 3.12 23.05 | Post: paket-tanitim-1 | Paylaşıldı | - |
+| 3.12 23.25 | Reels: ozellik-baraj | Paylaşıldı | - |
+| 3.12 23.45 | Reels: havuz-metre | Paylaşıldı | - |
+| 4.12 00.05 | Reels: ozellik-onkayit | Paylaşıldı; ekrandaki localhost adresi gerçek web adresiyle değiştirildi | `kaynak/ekran/reel-sekreter-onkayit-tam.png` |
 | Sırada | Her 40 dk özellik Reels'i (aidat, onkayit, baraj, gelisim, setler); arada post tanitim, Reels metre, grafik | Hazır | `yukleme/ozellik-*.mp4` |
 
 Biyografi 1.12.2026'da değişti: "Yüzmenin verisi, yarışları ve havuz halleri / Yüzücü, veli ve antrenörler için / Kulüplere yönetim sistemi: 2 hafta ücretsiz dene".
