@@ -39,6 +39,7 @@ Yayından önce veli sayfası inceleme bulgularını (C1, C2, I1-I5, M1; .superp
 
 ## Son kayıtlar
 
+- 2026-12-03: Kısa metinli 'Kolda değil, cepte.' A5 el ilanı hazırlandı (scripts/tanitim/el-ilani-kol.mjs, output/pdf/Kulvar360-Kolda-Degil-Cepte-A5.pdf). Kola yazılan seri-kulvar fikri, tek başlık ve Instagram QR'ı (üç boyutta çözümlenerek doğrulandı). Kalem yazı tipi Permanent Marker (Apache 2.0) yerel kaynak klasöründe
 - 2026-12-03: Mayo bir kişilik temalı tek yüzlü Instagram el afişi hazırlandı
 - 2026-12-03: Cebindeki yüzme kulübü temalı tek yüzlü Instagram el afişi hazırlandı
 - 2026-12-03: Herkese bir kulvar: sporcu, veli, antrenör ve kulüp yöneticisine yönelik çift yüzlü A5 el ilanı hazırlandı (scripts/tanitim/el-ilani.mjs, output/pdf/Kulvar360-Herkese-Kulvar-A5.pdf). Yalnız canlıdaki özellikler, demo ekranı örnek verili, QR Instagram profilini açıyor (çözümlenerek doğrulandı)
