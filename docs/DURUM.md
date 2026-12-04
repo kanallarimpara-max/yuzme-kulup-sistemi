@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Beslenme değişiklikleri yerelde hazır; Hosting ve Worker yayını ile gerçek antrenör/veli oturumlarında canlı doğrulama gerekiyor. Henüz yayın yapılmadı.
+Canlı antrenör hesabında Beslenme bölümünden menü hazırlama/onaylama ve veli hesabında onaylı menü görünümünü kullanıcıyla doğrula; yayın tamamlandı.
 
 ## Modüller
 
@@ -39,6 +39,7 @@ Beslenme değişiklikleri yerelde hazır; Hosting ve Worker yayını ile gerçek
 
 ## Son kayıtlar
 
+- 2026-12-04: Beslenme değişiklikleri Firebase Hosting ve Cloudflare Worker üzerinden canlıya alındı. Canlı HashRouter sayfası 200, yeni beslenme modülü yerel derlemeyle birebir aynı; menü uç noktası oturumsuz isteği 401 ile reddediyor. Worker sürümü 2519aff5-acc4-4341-87f5-fe4b789cf6e7.
 - 2026-12-04: Beslenme ayrı antrenör/veli ekranına taşındı; AI durumu ve menü hazırlama görünür, diyetisyen/alerji formu bağlı, yarış arası atıştırmalıkları ve onay sonrası veli yenilemesi eklendi. Bireysel yarış kayıtları menüyü etkiliyor; build, 36 menü testi ve 38 ilgili birim testi geçti.
 - 2026-12-04: Instagram: dogrulama kaydi eklendi
 - 2026-12-04: Instagram: hesap dogrulamaya dustu, paylasim durdu
