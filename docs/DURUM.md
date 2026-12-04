@@ -39,6 +39,7 @@ Kullanici dogrulamayi yapinca ozellik-mesaj ve ozellik-tyf'yi seyrek paylas
 
 ## Son kayıtlar
 
+- 2026-12-04: Instagram: dogrulama kaydi eklendi
 - 2026-12-04: Instagram: hesap dogrulamaya dustu, paylasim durdu
 - 2026-12-04: Instagram: mesaj ve tyf ozellik Reels'i eklendi
 - 2026-12-04: Instagram: canli, ders, finans, veli Reels paylasildi; kayit guncellendi

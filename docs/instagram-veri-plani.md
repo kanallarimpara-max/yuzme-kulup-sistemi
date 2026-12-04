@@ -57,7 +57,8 @@ Bu yetki kişilere mesaj, başka hesaplara yorum, toplu takip, para harcama ve h
 | 4.12 02.45 | Reels: ozellik-ders | Paylaşıldı | `yukleme/ozellik-ders.mp4` |
 | 4.12 03.25 | Reels: ozellik-finans | Paylaşıldı; ekrandaki menü çubuğu çıkarıldı | `yukleme/ozellik-finans.mp4` |
 | 4.12 04.05 | Reels: ozellik-veli | Paylaşıldı | `yukleme/ozellik-veli.mp4` |
-| Sırada | Hazır özellik Reels'i bitti; yenileri (mesaj, kredi, market, TYF) ekran denetiminden sonra her 40 dk | Hazırlanıyor | `scripts/tanitim/ozellik-reels.mjs` |
+| 4.12 04.10 | Hesap "insan olduğunu onayla" doğrulamasına düştü | Paylaşım durdu; doğrulamayı kullanıcı yapar | — |
+| Sırada | Doğrulamadan sonra ozellik-mesaj, ozellik-tyf (hazır); sıklık düşürülmeli | Bekliyor | `yukleme/ozellik-mesaj.mp4`, `yukleme/ozellik-tyf.mp4` |
 
 Biyografi 1.12.2026'da değişti: "Yüzmenin verisi, yarışları ve havuz halleri / Yüzücü, veli ve antrenörler için / Kulüplere yönetim sistemi: 2 hafta ücretsiz dene".
 
