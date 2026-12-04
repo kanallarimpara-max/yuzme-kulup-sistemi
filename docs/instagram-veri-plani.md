@@ -58,7 +58,12 @@ Bu yetki kişilere mesaj, başka hesaplara yorum, toplu takip, para harcama ve h
 | 4.12 03.25 | Reels: ozellik-finans | Paylaşıldı; ekrandaki menü çubuğu çıkarıldı | `yukleme/ozellik-finans.mp4` |
 | 4.12 04.05 | Reels: ozellik-veli | Paylaşıldı | `yukleme/ozellik-veli.mp4` |
 | 4.12 04.10 | Hesap "insan olduğunu onayla" doğrulamasına düştü | Paylaşım durdu; doğrulamayı kullanıcı yapar | — |
-| Sırada | Doğrulamadan sonra ozellik-mesaj, ozellik-tyf (hazır); sıklık düşürülmeli | Bekliyor | `yukleme/ozellik-mesaj.mp4`, `yukleme/ozellik-tyf.mp4` |
+| 4.12 19.30 | Tekrar denetimi: ozellik-5 ve ozellik-7 kartları ozellik-ders ve ozellik-canli Reels'leriyle aynı konu; yerine ozellik-6 ve ozellik-8 | Plan değişti | `docs/instagram-degrade-aciklamalar.md` |
+| 4.12 19.31-19.44 | DM: Sinop ve Balıkesir Yüzme İhtisas'a tanıtım metni | Gönderildi | `docs/sosyal-medya-profili.md` 46-47 |
+| 4.12 19.57 | Reels: ozellik-mesaj (ızgaradan kaldırıldı) | https://www.instagram.com/kulvar.360/reel/DgiLs7pTG4s/ | `yukleme/ozellik-mesaj.mp4` |
+| 4.12 20.12 | Post: ozellik-6 (personel) | https://www.instagram.com/kulvar.360/p/DgiNbinTu51/ | `gonderiler/ozellik-6.png` |
+| 4.12 20.01-20.21 | DM: SDC Yüzme Akademi deneme istedi, kulüp ve yönetici bilgisini DM'den verdi (repoya yazılmadı); hesap açılacağı söylendi | Kullanıcı hesabı açmalı | Instagram sohbeti |
+| 4.12 20.23 | Post: degrade-canta-1 | https://www.instagram.com/kulvar.360/p/DgiOwrSTr0D/ | `gonderiler/degrade-canta-1.png` |
 
 Biyografi 1.12.2026'da değişti: "Yüzmenin verisi, yarışları ve havuz halleri / Yüzücü, veli ve antrenörler için / Kulüplere yönetim sistemi: 2 hafta ücretsiz dene".
 

@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Kullanici dogrulayinca degrade sozluk, canta, tanitim'i en az 1 saat arayla paylas (aciklamalar docs/instagram-degrade-aciklamalar.md)
+Kullanici SDC Yuzme Akademi kulup hesabini acmali; Instagram takvimi 20.40 havuz-takvim, 20.55 ozellik-tyf, 21.10 ozellik-8, 21.25 havuz-rapor, 21.40 degrade-tanitim
 
 ## Modüller
 
@@ -39,6 +39,7 @@ Kullanici dogrulayinca degrade sozluk, canta, tanitim'i en az 1 saat arayla payl
 
 ## Son kayıtlar
 
+- 2026-12-04: Instagram 4.12 aksam: tekrar denetimi (ozellik-5/7 yerine 6/8), ozellik-mesaj Reels, ozellik-6 ve degrade-canta gonderileri; Sinop ve Balikesir'e tanitim DM; SDC Yuzme Akademi deneme istedi
 - 2026-12-04: Instagram: degrade sezon, kurbagalama, kural15 paylasildi; hesap tekrar dogrulamaya dustu
 - 2026-12-04: Instagram: izgara sadelestirildi (24 Reels izgaradan kaldirildi, 11 farkli tarzdaki gonderi silindi); degrade-paket.mjs ile 6 gonderi degrade tarza cevrildi
 - 2026-12-04: Veli kendi sporcusunun alerjilerini Beslenme ekranından kaydedebilir; her çocuk ayrı, veli diyetisyen planına müdahale edemez. Güvenlik alan bazında sınırlandı; personel güncellemesi değişmeyen alanları ezmez. 486 kural, 36 menü ve 12 birim testi geçti. Hosting ve Firestore kuralları canlıya alındı; canlı modül doğrulandı.
