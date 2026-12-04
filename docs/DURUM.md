@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-04.45 ozellik-mesaj, 05.25 ozellik-tyf paylas; sonra yeni ozellik Reels'i
+Kullanici dogrulamayi yapinca ozellik-mesaj ve ozellik-tyf'yi seyrek paylas
 
 ## Modüller
 
@@ -39,6 +39,7 @@
 
 ## Son kayıtlar
 
+- 2026-12-04: Instagram: hesap dogrulamaya dustu, paylasim durdu
 - 2026-12-04: Instagram: mesaj ve tyf ozellik Reels'i eklendi
 - 2026-12-04: Instagram: canli, ders, finans, veli Reels paylasildi; kayit guncellendi
 - 2026-12-04: Instagram: canli ve ders Reels paylasildi; finans ve veli ozellik Reels'i eklendi
