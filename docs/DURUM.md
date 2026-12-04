@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Kullanici SDC Yuzme Akademi kulup hesabini acip DM'den giris bilgisini iletmeli; yeni kulup DM'lerinde once sohbet gecmisine bak
+Güncel Hosting ve Worker sürümünü canlıya yayınla, yayın dosyaları ile menü servisinin erişimini doğrula.
 
 ## Modüller
 
@@ -39,6 +39,7 @@ Kullanici SDC Yuzme Akademi kulup hesabini acip DM'den giris bilgisini iletmeli;
 
 ## Son kayıtlar
 
+- 2026-12-05: Menü hazırlama düğmesi başarılı önceki analizden sonra da yeniden çalışıyor; eksik antrenman, kota, servis hatası ve aynı menü sonucu açıklanıyor. 154 birim testi, Worker testleri ve 38 menü testi geçti; üretim derlemesi hazır.
 - 2026-12-04: Instagram 4.12 aksam takvimi tamamlandi: 4 post + 4 Reels (Reels izgaradan kaldirildi), 5 kulube DM, SDC Yuzme Akademi deneme istedi
 - 2026-12-04: Instagram 4.12 aksam: tekrar denetimi (ozellik-5/7 yerine 6/8), ozellik-mesaj Reels, ozellik-6 ve degrade-canta gonderileri; Sinop ve Balikesir'e tanitim DM; SDC Yuzme Akademi deneme istedi
 - 2026-12-04: Instagram: degrade sezon, kurbagalama, kural15 paylasildi; hesap tekrar dogrulamaya dustu

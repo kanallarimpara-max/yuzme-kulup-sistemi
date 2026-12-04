@@ -290,7 +290,8 @@ test('yapay zekâ hatası, bozuk yanıt, doz önerisi, dolu hak, uzun ve bozuk s
     f.fault(fault);
     const r = (await f.prepare()).body;
     assert.equal(r.ai, false, fault);
-    assert.match(r.note, /Yapay zekâ kullanılmadı\./, fault);
+    const expected = { error: /servisi yanıt veremedi/, invalid: /Yapay zekâ kullanılmadı/, dose: /Yapay zekâ kullanılmadı/, quota: /kullanım sınırına/, long: /setleri eksik veya geçersiz/, badset: /setleri eksik veya geçersiz/ };
+    assert.match(r.note, expected[fault], fault);
     assert.ok(r.children[0].meals.length, fault);
     assert.equal(r.source, undefined, fault);
     if (['long', 'badset', 'quota'].includes(fault)) assert.equal(f.ai.length, 0, fault);
