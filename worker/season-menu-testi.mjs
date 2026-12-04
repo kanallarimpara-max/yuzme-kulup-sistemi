@@ -477,6 +477,30 @@ test('yalnız yarış kaydı olan sporcunun atıştırmalığı onaydan sonra g�
   assert.equal((await f.today()).body.menu, null);
 });
 
+test('başarılı menü elle yeniden hazırlanır ve eski onay kaldırılır', async (f) => {
+  const first = (await f.prepare()).body;
+  await f.approve(first);
+  assert.ok((await f.today()).body.menu);
+  const count = f.ai.length;
+  const same = (await f.prepare({ retry: true })).body;
+  assert.equal(f.ai.length, count + 1);
+  assert.equal(same.choice, first.choice);
+  assert.ok(same.children.every(c => !c.approved));
+  assert.equal((await f.today()).body.menu, null);
+  f.answer = { ...ANSWER, menu: 2 };
+  const different = (await f.prepare({ retry: true })).body;
+  assert.equal(different.choice, 2);
+  assert.equal(different.input.workouts, 1);
+  assert.equal(different.input.minutes, 75);
+});
+test('antrenman yoksa nedenini döner ve yapay zekâ kullanmaz', async (f) => {
+  f.remove('workouts/w1');
+  const result = (await f.prepare({ retry: true })).body;
+  assert.equal(result.needed, false);
+  assert.match(result.note, /antrenman/);
+  assert.equal(f.ai.length, 0);
+});
+
 let failed = 0;
 for (const [name, run] of checks) {
   active = fixture();

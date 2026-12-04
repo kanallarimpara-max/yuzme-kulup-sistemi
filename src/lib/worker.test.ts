@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { inOrder, menuDays, menuLoader, prepareAfterSave, type MenuReview, type MenuState, type TodayMenu } from './worker';
+import { inOrder, menuDays, menuLoader, prepareAfterSave, menuPreparationMessage, type MenuReview, type MenuState, type TodayMenu } from './worker';
 import { istanbulDate } from './format';
 
 const review = (needed: boolean) => ({ needed } as MenuReview);
+it('menü hazırlama boş, engelli, kurallı ve AI sonuçlarını ayırt eder', () => {
+  const base = { needed: true, ai: true, note: '', children: [{ blocked: '' }] } as MenuReview;
+  expect(menuPreparationMessage({ ...base, needed: false, note: 'Önce antrenmanı kaydedin.' })).toBe('Önce antrenmanı kaydedin.');
+  expect(menuPreparationMessage({ ...base, children: [{ blocked: 'Alerji eksik' }] as MenuReview['children'] })).toContain('eksik bilgileri');
+  expect(menuPreparationMessage({ ...base, ai: false })).toContain('yapay zekâ analizi kullanılmadı');
+  expect(menuPreparationMessage(base)).toContain('yeniden analiz etti');
+  expect(menuPreparationMessage(base)).toContain('aynı kalabilir');
+});
 const later = (k: number) => new Date(Date.parse(`${istanbulDate()}T12:00:00Z`) + k * 86400000).toISOString().slice(0, 10);
 
 describe('antrenman kaydından sonra menü', () => {

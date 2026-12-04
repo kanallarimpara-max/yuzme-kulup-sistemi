@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-degrade-paket gorsellerini sirayla paylas: sezon, kurbagalama, kural15, sozluk, canta, tanitim (aciklamalar docs/instagram-degrade-aciklamalar.md)
+Kullanici dogrulayinca degrade sozluk, canta, tanitim'i en az 1 saat arayla paylas (aciklamalar docs/instagram-degrade-aciklamalar.md)
 
 ## Modüller
 
@@ -39,6 +39,7 @@ degrade-paket gorsellerini sirayla paylas: sezon, kurbagalama, kural15, sozluk, 
 
 ## Son kayıtlar
 
+- 2026-12-04: Instagram: degrade sezon, kurbagalama, kural15 paylasildi; hesap tekrar dogrulamaya dustu
 - 2026-12-04: Instagram: izgara sadelestirildi (24 Reels izgaradan kaldirildi, 11 farkli tarzdaki gonderi silindi); degrade-paket.mjs ile 6 gonderi degrade tarza cevrildi
 - 2026-12-04: Veli kendi sporcusunun alerjilerini Beslenme ekranından kaydedebilir; her çocuk ayrı, veli diyetisyen planına müdahale edemez. Güvenlik alan bazında sınırlandı; personel güncellemesi değişmeyen alanları ezmez. 486 kural, 36 menü ve 12 birim testi geçti. Hosting ve Firestore kuralları canlıya alındı; canlı modül doğrulandı.
 - 2026-12-04: Beslenme değişiklikleri Firebase Hosting ve Cloudflare Worker üzerinden canlıya alındı. Canlı HashRouter sayfası 200, yeni beslenme modülü yerel derlemeyle birebir aynı; menü uç noktası oturumsuz isteği 401 ile reddediyor. Worker sürümü 2519aff5-acc4-4341-87f5-fe4b789cf6e7.
