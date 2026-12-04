@@ -318,10 +318,11 @@ service cloud.firestore {
         && d().effort is int && d().effort >= 1 && d().effort <= 10 && d().minutes is int && d().minutes >= 1 && d().minutes <= 240);
     }
     // Telafi rezervasyonu kapandı: eski kayıtlar durur, yeni kayıt ve değişiklik yapılamaz. seasonMakeupSlots ve seasonMenus kuralsızdır, istemciye kapalıdır.
-    // Beslenme ve alerji sağlık verisidir: yalnız çocuğun antrenörü ve kulüp yöneticisi görür.
+    // Veli yalnız kendi çocuğunun alerjisini girer; diyetisyen planını personel yönetir.
     match /athleteNutrition/{id} {
       function child() { return get(path('students',id)).data; }
       function staff() { return hasRole(child().clubId,['admin']) || (hasRole(child().clubId,['coach']) && child().coachId == request.auth.uid); }
+      function family() { return hasRole(child().clubId,['parent']) && child().parentId == request.auth.uid; }
       function n() { return request.resource.data; }
       function day(v) { return v is string && v.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'); }
       function plan(v) { return v is string && v.size() <= 1000; }
@@ -335,8 +336,11 @@ service cloud.firestore {
           && (n().consentAt != '' || (n().allergens.size() == 0 && !n().plant
             && n().general == '' && n().heavy == '' && n().taper == '' && n().preRace == '' && n().afterRace == ''));
       }
-      allow get: if !individual() && (staff());
-      allow create, update: if !individual() && (staff() && valid());
+      allow get: if !individual() && (staff() || family());
+      allow create: if !individual() && valid() && (staff() || (family()
+        && !n().plant && n().general == '' && n().heavy == '' && n().taper == '' && n().preRace == '' && n().afterRace == ''));
+      allow update: if !individual() && valid() && (staff() || (family()
+        && n().diff(resource.data).affectedKeys().hasOnly(['allergens','checkedAt','consentAt'])));
     }
     match /seasonFamily/{id} {
       function child() { return get(path('students',id)).data; }

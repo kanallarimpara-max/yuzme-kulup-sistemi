@@ -57,7 +57,10 @@ export function NutritionForm({ child, onSaved }: { child: Student; onSaved: () 
   async function write(data: Nutrition, done: string) {
     setBusy(true);
     try {
-      await db.put('athleteNutrition', child.id, data);
+      if (stored) {
+        const changes = Object.fromEntries(Object.entries(data).filter(([key,value]) => JSON.stringify(value) !== JSON.stringify(stored[key as keyof Nutrition])));
+        if (Object.keys(changes).length) await db.update('athleteNutrition', child.id, changes);
+      } else await db.put('athleteNutrition', child.id, data);
       show(data);
       setMessage(done);
       onSaved();
@@ -80,7 +83,7 @@ export function NutritionForm({ child, onSaved }: { child: Student; onSaved: () 
   const state = stored === undefined ? 'Yükleniyor…' : !stored ? 'Henüz sorulmadı' : !stored.consentAt ? 'Rıza yok' : stored.allergens.length ? 'Alerji var' : 'Kontrol edildi, alerji yok';
 
   return <details className="card"><summary>Beslenme ve alerji bilgisi · <em className={`badge ${stored?.consentAt ? (stored.allergens.length ? 'warn' : 'good') : 'bad'}`}>{state}</em></summary>
-    <p>Bilgiyi veliden alıp girin. Yalnızca siz, çocuğun antrenörü ve kulüp yöneticisi görür. Yapay zekâya gönderilmez.</p>
+    <p>Veli, Beslenme ekranından kendi çocuğunun alerjilerini kaydedebilir. Bilgileri veli, çocuğun antrenörü ve kulüp yöneticisi görür. Yapay zekâya gönderilmez.</p>
     {old && <div className="notice"><strong>Eski kayıt, veliyle teyit edin.</strong> {old.plant ? 'Bitkisel menü seçilmiş. ' : 'Bitkisel menü seçilmemiş. '}{oldNotes.map((note, i) => <span key={i} style={{ display: 'block', whiteSpace: 'pre-line' }}>{note}</span>)}</div>}
     <form className="stack" onSubmit={save}>
       <label>Velinin açık rıza tarihi<input type="date" required max={today} disabled={locked} value={form.consentAt} onChange={(e) => patch({ consentAt: e.target.value })} /></label>

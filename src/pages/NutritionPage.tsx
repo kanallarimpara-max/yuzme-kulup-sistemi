@@ -7,10 +7,12 @@ import type { Lesson, Student, RaceEntry } from '../lib/types';
 import { CoachMenu, useTargets } from './SeasonPlan';
 import { NutritionForm } from './SeasonStaffAthlete';
 import { ParentMenu } from './SeasonParent';
+import { ParentAllergens } from './ParentAllergens';
 
 export default function NutritionPage() {
   const { user } = useSession();
   const [picked, setPicked] = useState('');
+  const [allergySaves, setAllergySaves] = useState(0);
   const [today, setToday] = useState(istanbulDate());
   useEffect(() => { const timer = setInterval(() => setToday(istanbulDate()), 15000); return () => clearInterval(timer); }, []);
   const lessons = useCollection<Lesson>('lessons', user?.clubId ? { clubId: user.clubId } : { skip: true });
@@ -21,7 +23,7 @@ export default function NutritionPage() {
   return <div className="page"><header className="page-head"><h1>Beslenme ve yarış günü menüsü</h1></header>
     {user?.role === 'parent' ? <>
       {students.length > 1 && <label>Sporcu<select value={child?.id ?? ''} onChange={e => setPicked(e.target.value)}>{students.map(s => <option key={s.id} value={s.id}>{s.firstName} {s.lastName}</option>)}</select></label>}
-      {child ? <ParentMenu key={child.id + today} studentId={child.id} today={today} /> : <p>Kayıtlı sporcu bulunamadı.</p>}
+      {child ? <><ParentAllergens key={child.id} child={child} onSaved={() => setAllergySaves(n => n + 1)} /><ParentMenu key={child.id + today + allergySaves} studentId={child.id} today={today} /></> : <p>Kayıtlı sporcu bulunamadı.</p>}
     </> : lesson ? <>
       <label>Ders<select value={lesson.id} onChange={e => setPicked(e.target.value)}>{allowed.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
       <CoachNutrition key={lesson.id} lesson={lesson} students={students.filter(s => s.lessonId === lesson.id)} />

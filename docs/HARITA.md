@@ -14,6 +14,7 @@
 | Sezon programı ve otomatik takvim eşitlemesi | `src/lib/seasonCycle.ts`, `src/pages/SeasonCycle.tsx`, `worker/seasonSync.js`, `scripts/sezon-esitle.mjs` |
 | Onaylı menü: hazırlama, onay, veliye verme | `worker/seasonMenu.js`, `worker/seasonData.js`, `src/pages/SeasonMenuReview.tsx`, `src/lib/worker.ts`, test: `worker/season-menu-testi.mjs` |
 | Menü yiyecekleri, alerjenler ve belge uyarıları | `src/lib/seasonMeals.ts`, `src/lib/nutrition.ts` (menü kuralı değişirse `MENU_RULES` artırılır) |
+| Velinin sporcuya özel alerji girişi | `src/pages/ParentAllergens.tsx`, `src/pages/NutritionPage.tsx`; sahiplik ve alan sınırı: `firestore.rules` / `athleteNutrition`; test: `scripts/kural-testi.mjs` |
 | Beslenme kaydı, sporcu yükü, lisans ve evrak takibi | `src/pages/SeasonStaffAthlete.tsx` |
 | Sade veli sezon sayfası, motivasyon ve ısınma | `src/pages/SeasonParent.tsx`, `src/lib/seasonMotivation.ts`, `src/pages/SeasonRaceGuide.tsx` |
 | Antrenman açıklaması ve kaynak bağlantıları | `src/pages/WorkoutNote.tsx`, `sessionNote` (`src/lib/seasonCycle.ts`) |
