@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Yeni ozellik Reels'i (mesaj, kredi, market) hazirla, ekranlari denetle, 04.45'ten itibaren 40 dk arayla paylas
+04.45 ozellik-mesaj, 05.25 ozellik-tyf paylas; sonra yeni ozellik Reels'i
 
 ## Modüller
 
@@ -39,6 +39,7 @@ Yeni ozellik Reels'i (mesaj, kredi, market) hazirla, ekranlari denetle, 04.45'te
 
 ## Son kayıtlar
 
+- 2026-12-04: Instagram: mesaj ve tyf ozellik Reels'i eklendi
 - 2026-12-04: Instagram: canli, ders, finans, veli Reels paylasildi; kayit guncellendi
 - 2026-12-04: Instagram: canli ve ders Reels paylasildi; finans ve veli ozellik Reels'i eklendi
 - 2026-12-04: Instagram: gelisim Reels paylasildi

@@ -88,6 +88,20 @@ const REELS = {
       ['Kardeşler<br>tek hesapta', 'reel-veli-sporcular-tam', 2150, 1]],
     end: `Telefon trafiği<br>bitti.<br><span style="color:${INK}">Veli<br>görür.</span>`,
   },
+  mesaj: {
+    seed: 4111, hook: 'Veliye ulaşmak<br>neden bu kadar zor?',
+    steps: [['Veli ve antrenör<br>uygulamada yazışır', 'reel-antrenor-mesaj-tam', 0, 1],
+      ['Fotoğraf ve sesli<br>mesaj da gider', 'reel-antrenor-mesaj-tam', 250, 1.2],
+      ['Duyuru tüm kulübe<br>tek tuşla', 'reel-admin-duyuru-tam', 0, 1]],
+    end: `Dağınık gruplar<br>yok.<br><span style="color:${INK}">Konuşma<br>kulüpte.</span>`,
+  },
+  tyf: {
+    seed: 4212, hook: 'Yarış sonuçlarını<br>elle mi yazıyorsun?',
+    steps: [['TYF sonuç PDF’ini<br>seç ya da bağlantıyı ver', 'reel-admin-tyf-tam', 0, 1],
+      ['Kulübün sporcuları<br>kendiliğinden eşleşir', 'reel-admin-tyf-tam', 350, 1.25, 90],
+      ['Canlı sonuçlar da<br>bir dokunuşta', 'reel-canli-sonuc-tam', 60, 1.2]],
+    end: `Elle giriş yok.<br><span style="color:${INK}">Derece<br>hazır.</span>`,
+  },
 };
 
 const html = (cfg) => {
