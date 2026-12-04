@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Güncel Hosting ve Worker sürümünü canlıya yayınla, yayın dosyaları ile menü servisinin erişimini doğrula.
+Beslenme düğmesini canlı oturumda uçtan uca doğrula; tüm uygulama özellikleri kusursuz çalışıyor iddiasında bulunma. Yayın ve GitHub yedeği tamamlandı.
 
 ## Modüller
 
@@ -39,6 +39,7 @@ Güncel Hosting ve Worker sürümünü canlıya yayınla, yayın dosyaları ile 
 
 ## Son kayıtlar
 
+- 2026-12-05: Güncel uygulama ve menü yeniden analiz düzeltmesi canlıda. Hosting, Firestore kuralları ve Worker yayını tamamlandı; canlı HTML ve üç JS modülü yerel derlemeyle aynı, menü servisi oturumsuz istekte 401 veriyor. Worker sürümü 1ded90fb-756a-4cee-8086-6d0174c826bd.
 - 2026-12-05: Menü hazırlama düğmesi başarılı önceki analizden sonra da yeniden çalışıyor; eksik antrenman, kota, servis hatası ve aynı menü sonucu açıklanıyor. 154 birim testi, Worker testleri ve 38 menü testi geçti; üretim derlemesi hazır.
 - 2026-12-04: Instagram 4.12 aksam takvimi tamamlandi: 4 post + 4 Reels (Reels izgaradan kaldirildi), 5 kulube DM, SDC Yuzme Akademi deneme istedi
 - 2026-12-04: Instagram 4.12 aksam: tekrar denetimi (ozellik-5/7 yerine 6/8), ozellik-mesaj Reels, ozellik-6 ve degrade-canta gonderileri; Sinop ve Balikesir'e tanitim DM; SDC Yuzme Akademi deneme istedi
