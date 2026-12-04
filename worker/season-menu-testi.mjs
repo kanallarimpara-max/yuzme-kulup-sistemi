@@ -306,7 +306,7 @@ test('başarısız analiz yalnız istenince yeniden denenir', async (f) => {
   assert.equal((await f.prepare({ retry: true })).body.ai, true);
   assert.equal(f.ai.length, 2);
   assert.equal((await f.prepare({ retry: true })).body.ai, true);
-  assert.equal(f.ai.length, 2);
+  assert.equal(f.ai.length, 3);
 });
 
 test('yük kaydı yoksa setlerin süresi kullanılır, zorluk tahmin edilmez', async (f) => {

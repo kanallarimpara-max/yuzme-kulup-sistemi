@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Lesson, Student } from '../lib/types';
-import { approveSeasonMenu, menuDays, prepareSeasonMenu, workerEnabled, WorkerError, type MenuReview } from '../lib/worker';
+import { approveSeasonMenu, menuDays, prepareSeasonMenu, menuPreparationMessage, workerEnabled, WorkerError, type MenuReview } from '../lib/worker';
 import type { Meal } from '../lib/nutrition';
 import { dateTr, istanbulDate } from '../lib/format';
 import { RefLink } from './SeasonPlan';
@@ -28,14 +28,14 @@ function MenuDay({ lesson, day, students, refresh }: { lesson: Lesson; day: stri
   const turn = useRef(0);
   const lessonId = lesson.id;
 
-  const run = useCallback(async (action: () => Promise<MenuReview>, done = '') => {
+  const run = useCallback(async (action: () => Promise<MenuReview>, done: string | ((next: MenuReview) => string) = '') => {
     const mine = turn.current += 1;
     const current = () => turn.current === mine;
     setBusy(true);
     setMessage('');
     try {
       const next = await action();
-      if (current()) { setReview(next); setMessage(done); }
+      if (current()) { setReview(next); setMessage(typeof done === 'function' ? done(next) : done); }
     } catch (error) {
       if (!current()) return;
       setMessage((error as Error).message);
@@ -62,9 +62,12 @@ function MenuDay({ lesson, day, students, refresh }: { lesson: Lesson; day: stri
   const state = busy ? 'Hazırlanıyor…' : !review ? 'Hazırlanamadı' : !review.needed ? 'Menü gerekmiyor' : pending.length ? `${pending.length} menü onay bekliyor` : ready.length ? 'Onaylandı' : 'Hazır menü yok';
   const tone = !busy && review?.needed && ready.length ? (pending.length ? 'warn' : 'good') : '';
 
-  return <details open={pending.length > 0 || undefined}>
+  return <details open>
     <summary>{dateTr(day)} · <em className={`badge ${tone}`}>{state}</em>{!busy && blocked > 0 && <> <em className="badge bad">{blocked} sporcu için menü yok</em></>}</summary>
     <div className="stack">
+      {busy && <p role="status">Antrenman ve sporcu bilgileri kontrol ediliyor, menü hazırlanıyor…</p>}
+      {review && !review.needed && <p role="status">{review.note || 'Bu tarih için kayıtlı antrenman veya yarış bulunamadı.'}</p>}
+      {review?.input && <p>Esas alınan kayıt: {review.input.workouts} antrenman · {review.input.minutes} dakika · Zorluk: {review.input.effort === null ? 'girilmemiş' : `${review.input.effort}/10`}</p>}
       {review?.needed && <>
         <div><p><strong>{review.ai ? 'Yapay zekâ analizi tamamlandı' : 'Kurallı menü · Yapay zekâ analizi kullanılmadı'}</strong></p><h3>Bugün neden bunu yiyor?</h3><p>{review.reason}</p>{review.note && <p className="muted">{review.note}</p>}
           {review.source && <p><q lang="en">{review.quote}</q><br /><RefLink url={`https://pmc.ncbi.nlm.nih.gov/articles/${review.source.id}/`}>{review.source.title}</RefLink> · {review.source.authors} · <RefLink url={review.source.license}>CC BY</RefLink> {review.source.notice}</p>}</div>
@@ -78,7 +81,7 @@ function MenuDay({ lesson, day, students, refresh }: { lesson: Lesson; day: stri
       </>}
       <div className="form-actions">
         {review?.needed && <button className="primary" disabled={busy || !pending.length} onClick={() => void run(() => approveSeasonMenu({ lessonId, date: day, versions: Object.fromEntries(pending.map((c) => [c.studentId, c.version])) }), 'Hazır menüler onaylandı.')}>Hazır menüleri onayla</button>}
-        <button disabled={busy} onClick={() => void run(() => prepareSeasonMenu({ lessonId, date: day, retry: true }))}>Antrenmana göre menü hazırla</button>
+        <button disabled={busy} onClick={() => void run(() => prepareSeasonMenu({ lessonId, date: day, retry: true }), menuPreparationMessage)}>{busy ? 'Hazırlanıyor…' : 'Antrenmana göre menü hazırla'}</button>
       </div>
       {message && <p role="status">{message}</p>}
     </div>

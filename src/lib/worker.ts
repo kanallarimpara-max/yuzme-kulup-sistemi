@@ -30,13 +30,26 @@ export async function refreshRanks(): Promise<RankRefreshState> {
 
 export type MenuReview = {
   date: string; needed: boolean; choice: number; reason: string; ai: boolean; note: string; quote?: string;
+  input?: { workouts: number; minutes: number; effort: number | null };
   source?: { id: string; title: string; authors: string; license: string; notice: string };
   children: { studentId: string; version: string; approved: boolean; meals: Meal[]; plan: string; changes: string[]; blocked: string }[];
 };
 export type TodayMenu = { date: string; menu: null | { meals: Meal[]; plan: string } };
 const MENU_DAYS = 60;
-const postMenu = async (path: string, body: object) =>
-  (await call(`/season/menu/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
+const postMenu = async (path: string, body: object) => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 60000);
+  try { return await (await call(`/season/menu/${path}`, { method: 'POST', signal: controller.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json(); }
+  catch (error) { if (controller.signal.aborted) throw new Error('Menü servisi zamanında yanıt vermedi. Yeniden deneyin.'); throw error; }
+  finally { clearTimeout(timer); }
+};
+
+export function menuPreparationMessage(next: MenuReview): string {
+  if (!next.needed) return next.note || 'Bu tarih için kayıtlı antrenman veya yarış bulunamadı.';
+  const ready = next.children.filter(c => !c.blocked).length;
+  if (!ready) return 'İşlem tamamlandı ancak menüler hazırlanamadı. Aşağıdaki sporcu bazlı eksik bilgileri kontrol edin.';
+  return `${next.ai ? 'Yapay zekâ yeniden analiz etti.' : 'Kurallı menü hazırlandı; yapay zekâ analizi kullanılmadı.'} ${ready} sporcu için menü onayınızı bekliyor. Aynı antrenmana uygun olduğu için yiyecekler aynı kalabilir.`;
+}
 
 const queues = new Map<string, Promise<unknown>>();
 /** Aynı anahtarın işleri sırayla çalışır. Böylece kayıt ve ekran aynı menü için iki kez yapay zekâ hakkı harcamaz. */
