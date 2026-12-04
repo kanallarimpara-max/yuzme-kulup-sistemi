@@ -462,6 +462,21 @@ test('40 çocukta alt istek sınırı aşılmaz, başka kulübün ve antrenörü
   assert.ok(f.requests <= 25, `okuma ${f.requests}`);
 });
 
+test('yalnız yarış kaydı olan sporcunun atıştırmalığı onaydan sonra görünür', async (f) => {
+  f.remove('workouts/w1');
+  f.put('raceEntries/e1', { clubId: 'kulup1', studentId: 's1', startDate: f.date, endDate: f.date, meetTime: '10:00', rsvp: 'katiliyor', events: [] });
+  const r = (await f.prepare()).body;
+  assert.equal(r.needed, true);
+  const child = r.children.find(c => c.studentId === 's1');
+  assert.ok(child.meals.some(m => m.label.includes('Yarış aralarında')));
+  assert.ok(child.meals.some(m => m.label.includes('Son yarıştan sonra') && m.when === ''));
+  assert.equal((await f.today()).body.menu, null);
+  assert.equal((await f.approve(r)).status, 200);
+  assert.ok((await f.today()).body.menu.meals.some(m => m.label.includes('Yarış aralarında')));
+  f.set('raceEntries/e1', { rsvp: 'katilmiyor' });
+  assert.equal((await f.today()).body.menu, null);
+});
+
 let failed = 0;
 for (const [name, run] of checks) {
   active = fixture();

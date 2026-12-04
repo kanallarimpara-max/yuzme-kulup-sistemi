@@ -127,7 +127,7 @@ function SeasonLesson({lesson,staff,child,students}:{lesson:Lesson;staff:boolean
 }
 
 /** Menüyü etkileyen kayıtlar değişince onay ekranı yeniden hazırlanır. */
-function CoachMenu({lesson,date,students,entries,targets,saves}:{saves:number;lesson:Lesson;date:string;students:Student[];entries:RaceEntry[];targets:Target[]}) {
+export function CoachMenu({lesson,date,students,entries,targets,saves}:{saves:number;lesson:Lesson;date:string;students:Student[];entries:RaceEntry[];targets:Target[]}) {
   const workouts=useCollection<Workout>('workouts',{clubId:lesson.clubId,eq:['lessonId',lesson.id]});
   const loads=useCollection<Load>('seasonLoads',{clubId:lesson.clubId,eq:['lessonId',lesson.id]});
   const today=toIso(new Date());

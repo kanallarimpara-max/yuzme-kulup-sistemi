@@ -28,6 +28,7 @@ import Chat from './pages/Chat';
 import Standards from './pages/Standards';
 import LiveResults from './pages/LiveResults';
 import RaceCalendar from './pages/RaceCalendar';
+const NutritionPage = lazy(() => import('./pages/NutritionPage'));
 const SeasonPlan = lazy(() => import('./pages/SeasonPlan'));
 import Capacity from './pages/admin/Capacity';
 import SkillCards from './pages/coach/SkillCards';
@@ -73,6 +74,7 @@ const NAV: NavItem[] = [
   { to: '/yaris-gunu', label: 'Yarış günü', icon: Flag, roles: ['coach', 'admin'] },
   { to: '/beceri', label: 'Beceri karnesi', icon: Award, roles: ['coach', 'admin'] },
   { to: '/takvim', label: 'Yarış takvimi', icon: CalendarDays, roles: ['admin', 'coach', 'parent'] },
+  { to: '/beslenme', label: 'Beslenme', icon: CalendarDays, roles: ['coach', 'parent'] },
   { to: '/sezon-plani', label: 'Sezon planı', icon: CalendarDays, roles: ['admin', 'coach', 'parent'] },
   { to: '/canli-sonuclar', label: 'Canlı sonuçlar', icon: Radio, roles: ['admin', 'secretary', 'coach', 'parent'] },
   { to: '/performans', label: 'Performans', icon: LineChartIcon, roles: ['coach', 'admin', 'parent'] },
@@ -181,6 +183,7 @@ export default function App() {
         <Route path="/barajlar" element={<Standards />} />
         <Route path="/canli-sonuclar" element={<LiveResults />} />
         <Route path="/takvim" element={<RaceCalendar />} />
+        <Route path="/beslenme" element={user && !user.accountPlan && ["coach", "parent"].includes(user.role) ? <Suspense fallback={<p>Beslenme yükleniyor…</p>}><NutritionPage /></Suspense> : <Navigate to="/panel" replace />} />
         <Route path="/sezon-plani" element={user?.accountPlan === "athlete" ? <AthleteSeason user={user}/> : user && ['coach','admin','parent'].includes(user.role)
           ? <Suspense fallback={<p>Sezon planı yükleniyor…</p>}><SeasonPlan /></Suspense> : <Navigate to="/panel" replace />} />
         <Route path="/doluluk" element={<Capacity />} />

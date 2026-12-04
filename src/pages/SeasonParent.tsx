@@ -50,20 +50,21 @@ export function SeasonParent({ child, lesson }: { child: Student; lesson: Lesson
   </>;
 }
 
-function ParentMenu({ studentId, today }: { studentId: string; today: string }) {
+export function ParentMenu({ studentId, today }: { studentId: string; today: string }) {
   const [state, setState] = useState<MenuState>({ kind: 'loading' });
   useEffect(() => {
     const loader = menuLoader(() => todaySeasonMenu(studentId), () => istanbulDate(), setState);
     const back = () => { if (document.visibilityState === 'visible') void loader.refresh(); };
     void loader.refresh();
+    const timer = setInterval(() => void loader.refresh(), 60000);
     document.addEventListener('visibilitychange', back);
     window.addEventListener('online', back);
-    return () => { loader.stop(); document.removeEventListener('visibilitychange', back); window.removeEventListener('online', back); };
+    return () => { clearInterval(timer); loader.stop(); document.removeEventListener('visibilitychange', back); window.removeEventListener('online', back); };
   }, [studentId, today]);
   const menu = state.kind === 'ready' ? state.menu : null;
-  return <section className="card stack"><h2>Bugünün menüsü · {dateTr(today)}</h2>
+  return <section className="card stack"><h2>Onaylı öğün ve yarış atıştırmalıkları · {dateTr(today)}</h2>
     {state.kind === 'loading' ? <p className="muted">Menü yükleniyor…</p> : state.kind === 'error' ? <p role="status">Menü yüklenemedi.</p>
-      : !menu ? <p>Bugün için onaylı menü yok.</p>
+      : !menu ? <p>Antrenörünüz bugün için menüyü henüz onaylamadı. Onaylandığında burada görünecek.</p>
       : <>{menu.plan ? <p style={{ whiteSpace: 'pre-line' }}>{menu.plan}</p> : <MealList meals={menu.meals} date={today} />}
         <small>Etiketleri kontrol edin. Alerji planınız varsa ona uyun.</small></>}
   </section>;

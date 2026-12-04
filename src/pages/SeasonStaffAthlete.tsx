@@ -24,7 +24,7 @@ export function StaffAthlete({ child, date, onSaved }: { child: Student; date: s
   </>;
 }
 
-function NutritionForm({ child, onSaved }: { child: Student; onSaved: () => void }) {
+export function NutritionForm({ child, onSaved }: { child: Student; onSaved: () => void }) {
   // undefined: yükleniyor. Yüklenmeden kaydetmek var olan alerjiyi silebileceği için form kapalı kalır.
   const [stored, setStored] = useState<Nutrition | null | undefined>(undefined);
   const [form, setForm] = useState<Nutrition>(() => emptyNutrition(child.clubId, ''));

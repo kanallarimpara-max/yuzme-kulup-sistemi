@@ -78,14 +78,16 @@ async function readDay(store, lesson, date, students) {
   };
   const near = targets.some((t) => dayDiff(t.start, date) <= 2 && dayDiff(date, t.end) <= 2);
   return {
-    context, key: await digest(context), needed: today.length > 0 || near, hasWorkout: today.length > 0, groups: setGroups(sets),
+    context, key: await digest(context), needed: today.length > 0 || near || entries.some(e => own(e) && e.rsvp !== 'katilmiyor' && e.startDate <= date && (e.endDate || e.startDate) >= date), hasWorkout: today.length > 0, groups: setGroups(sets),
     daysToRace: target && date <= target.start ? dayDiff(target.start, date) : null, easy, nutrition,
     entries: entries.filter((e) => own(e) && e.startDate && dayDiff(e.startDate, date) <= 2 && dayDiff(date, e.endDate ?? e.startDate) <= 2),
   };
 }
 
 async function childMenu(day, lesson, coachId, student, analysis) {
-  const { context, easy } = day;
+  const ownRace = day.entries.find(e => e.studentId === student.id && e.rsvp !== 'katilmiyor' && e.startDate <= day.context.date && (e.endDate || e.startDate) >= day.context.date);
+  const context = ownRace ? { ...day.context, race: true, phase: 'race', hour: /^([01]\d|2[0-3]):[0-5]\d$/.test(ownRace.meetTime) ? ownRace.meetTime : day.context.hour } : day.context;
+  const easy = day.easy || Boolean(ownRace);
   const raw = day.nutrition[student.id];
   const n = raw && raw.clubId === lesson.clubId ? raw : undefined;
   const hard = context.minutes >= 60 || (context.effort ?? 0) >= 7 || context.race;

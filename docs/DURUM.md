@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Kullanici dogrulamayi yapinca ozellik-mesaj ve ozellik-tyf'yi seyrek paylas
+Beslenme değişiklikleri yerelde hazır; Hosting ve Worker yayını ile gerçek antrenör/veli oturumlarında canlı doğrulama gerekiyor. Henüz yayın yapılmadı.
 
 ## Modüller
 
@@ -39,6 +39,7 @@ Kullanici dogrulamayi yapinca ozellik-mesaj ve ozellik-tyf'yi seyrek paylas
 
 ## Son kayıtlar
 
+- 2026-12-04: Beslenme ayrı antrenör/veli ekranına taşındı; AI durumu ve menü hazırlama görünür, diyetisyen/alerji formu bağlı, yarış arası atıştırmalıkları ve onay sonrası veli yenilemesi eklendi. Bireysel yarış kayıtları menüyü etkiliyor; build, 36 menü testi ve 38 ilgili birim testi geçti.
 - 2026-12-04: Instagram: dogrulama kaydi eklendi
 - 2026-12-04: Instagram: hesap dogrulamaya dustu, paylasim durdu
 - 2026-12-04: Instagram: mesaj ve tyf ozellik Reels'i eklendi

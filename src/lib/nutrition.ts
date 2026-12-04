@@ -1,7 +1,7 @@
 import { dayDiff, type Phase } from './season.ts';
 
 /** Menü veya alerjen kuralı değişince artırılır; önceki onaylar düşer. */
-export const MENU_RULES = 1;
+export const MENU_RULES = 2;
 
 export type Allergen = 'sut' | 'yumurta' | 'balik' | 'gluten' | 'soya' | 'baklagil' | 'diger';
 export type Nutrition = {

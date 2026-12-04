@@ -34,12 +34,14 @@ export function dailyMeals(date:string,time:string,minutes:number,effort:number,
   const feed=(when:string,label:string,foods:string[])=>({when,label,foods});
   const plan=[feed(mealTime(date,time,-180),race?'Yarış öncesi alışılmış ana öğün':'Seans öncesi ana öğün',[grain,mainProtein,'Su'])];
   if(hard)plan.push(feed(mealTime(date,time,-60),'İhtiyaca göre hafif ara öğün',[fruit,'Su']));
-  plan.push(feed(mealTime(date,time,0),'Seans boyunca suya erişim',['Su']));
-  plan.push(feed(mealTime(date,time,minutes+30),'Seans sonrası ilk ara öğün',snack));
+  plan.push(feed(mealTime(date,time,0),race?'Yarış günü boyunca suya erişim':'Seans boyunca suya erişim',['Su']));
+  plan.push(feed(race?'':mealTime(date,time,minutes+30),race?'Son yarıştan sonra ilk 30–60 dakika · ara öğün':'Seans sonrası ilk ara öğün',snack));
   if(second && second>time){
     const gap=(instant(date,second)-instant(date,time))/60000-minutes;
     if(gap>0)plan.push(feed(mealTime(date,time,minutes+Math.min(30,Math.floor(gap/2))),'İki seans arası · '+second+' seansına hazırlık',gap>=180?[grain,mainProtein,'Su']:[fruit,...(easy?[bread]:[]),'Su']));
   }
-  plan.push(feed(mealTime(date,time,minutes+120),phase==='recovery'?'Toparlanma öğünü':'Sonraki ana öğün',[grain,mainProtein,vegetable,...(phase==='recovery'?[fruit]:[]),'Su']));
-  return plan.sort((a,b)=>a.when.localeCompare(b.when));
+  plan.push(feed(race?'':mealTime(date,time,minutes+120),phase==='recovery'?'Toparlanma öğünü':'Sonraki ana öğün',[grain,mainProtein,vegetable,...(phase==='recovery'?[fruit]:[]),'Su']));
+  const ordered=plan.sort((a,b)=>(a.when||'z').localeCompare(b.when||'z'));
+  if(race) ordered.splice(ordered.findIndex(m=>!m.when),0,feed('', 'Yarış aralarında · uygun molada, ihtiyaca göre alışılmış hafif atıştırmalık', [fruit,bread,'Su']));
+  return ordered;
 }

@@ -13,8 +13,8 @@ export function MealList({ meals, date }: { meals: Meal[]; date: string }) {
 
 /** Antrenör her günün menüsünü gerekçesiyle görür ve onaylar. Veli onaydan önce menü görmez. */
 export function SeasonMenuReview({ lesson, date, students, refresh }: { lesson: Lesson; date: string; students: Student[]; refresh: string }) {
-  if (!workerEnabled) return null;
-  return <section className="card stack"><h2>Menü onayı</h2>
+  if (!workerEnabled) return <section className="card stack"><h2>Yapay zekâ beslenme asistanı</h2><p role="status">Beslenme servisi henüz bağlı değil. Yönetici servis bağlantısını etkinleştirdiğinde menü hazırlayıp onaylayabilirsiniz.</p></section>;
+  return <section className="card stack"><h2>Yapay zekâ beslenme asistanı · Menü onayı</h2>
     <p>Veli yalnızca onayladığınız menüyü ve yalnızca o gün görür. Antrenman, yük, yarış veya beslenme bilgisi değişirse onay düşer.</p>
     {menuDays(istanbulDate(), date).map((day) => <MenuDay key={`${lesson.id}/${day}`} lesson={lesson} day={day} students={students} refresh={refresh} />)}
   </section>;
@@ -66,7 +66,7 @@ function MenuDay({ lesson, day, students, refresh }: { lesson: Lesson; day: stri
     <summary>{dateTr(day)} · <em className={`badge ${tone}`}>{state}</em>{!busy && blocked > 0 && <> <em className="badge bad">{blocked} sporcu için menü yok</em></>}</summary>
     <div className="stack">
       {review?.needed && <>
-        <div><h3>Bugün neden bunu yiyor?</h3><p>{review.reason}</p>{review.note && <p className="muted">{review.note}</p>}
+        <div><p><strong>{review.ai ? 'Yapay zekâ analizi tamamlandı' : 'Kurallı menü · Yapay zekâ analizi kullanılmadı'}</strong></p><h3>Bugün neden bunu yiyor?</h3><p>{review.reason}</p>{review.note && <p className="muted">{review.note}</p>}
           {review.source && <p><q lang="en">{review.quote}</q><br /><RefLink url={`https://pmc.ncbi.nlm.nih.gov/articles/${review.source.id}/`}>{review.source.title}</RefLink> · {review.source.authors} · <RefLink url={review.source.license}>CC BY</RefLink> {review.source.notice}</p>}</div>
         {review.children.map((c) => <article key={c.studentId}>
           <h3>{name(c.studentId)} {c.approved && <em className="badge good">Onaylandı</em>}</h3>
@@ -78,7 +78,7 @@ function MenuDay({ lesson, day, students, refresh }: { lesson: Lesson; day: stri
       </>}
       <div className="form-actions">
         {review?.needed && <button className="primary" disabled={busy || !pending.length} onClick={() => void run(() => approveSeasonMenu({ lessonId, date: day, versions: Object.fromEntries(pending.map((c) => [c.studentId, c.version])) }), 'Hazır menüler onaylandı.')}>Hazır menüleri onayla</button>}
-        {(!review || (review.needed && !review.ai)) && <button disabled={busy} onClick={() => void run(() => prepareSeasonMenu({ lessonId, date: day, retry: true }))}>Yeniden dene</button>}
+        <button disabled={busy} onClick={() => void run(() => prepareSeasonMenu({ lessonId, date: day, retry: true }))}>Antrenmana göre menü hazırla</button>
       </div>
       {message && <p role="status">{message}</p>}
     </div>
