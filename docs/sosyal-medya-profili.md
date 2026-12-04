@@ -155,6 +155,11 @@ Instagram kısıtlama göstermedi. Gordion otomatik yanıt verdi (iletişim bilg
 | 46 | Sinop Yüzme İhtisas Spor | @yuzmeihtisas57 | Tanıtım metni (4.12 19.31; önceden yalnız Reels paylaşılmıştı). Metin: yoklama, aidat, antrenman setleri, TYF canlı sonuç, veli iletişimi; 2 hafta ücretsiz deneme; kısa tanıtım teklifi |
 | 47 | Balıkesir Yüzme İhtisas | @yuzmeihtisas | Aynı tanıtım metni (4.12 19.44; önceden yalnız Reels) |
 | 48 | SDC Yüzme Akademi | @sdcyuzmeakademi | 4.12 20.01 "Deneme sürümünü başlatmak isterim" yazdı (önceki taslakta fatura sorusu vardı). 20.05 yanıt: kulüp adı, yönetici adı ve e-postası istendi. Hesabı kullanıcı (süper admin) açacak |
+| 49 | İskenderun Yüzme İhtisas | @iskenderunyuzmeihtisas | Tanıtım metni (4.12 20.31; önceden yalnız Reels) |
+| 50 | Samsun Yıldız Su Sporları | @yildizsusporlari | Tanıtım metni (4.12 20.47; önceden yalnız Reels) |
+| 51 | Beylikdüzü Stil Yüzme | @stil_yuzme_kulubu | 4.12 21.03 metin denendi; hesap yeni mesaj isteklerini kabul etmiyor, ulaşmadı |
+
+Adana Yüzme İhtisas'a daha önce aynı tanıtım metni gitmiş; 4.12 tekrar yazılmadı.
 
 Yalnız takip edilenler (26.11): Türkiye Yüzme Federasyonu @yuzmefederasyonu, Beylikdüzü Stil Yüzme @stil_yuzme_kulubu, Kayseri Olimpik SK @olimpikgenclik. Gün toplamı 13 takip, 10 mesaj; Instagram kısıtlama göstermedi.
 Yalnız takip edilenler (1.12, mesaj yok): Sinop Yüzme İhtisas @yuzmeihtisas57, Balıkesir Yüzme İhtisas @yuzmeihtisas, Adana Yüzme İhtisas @adanayuzmeihtisas, İskenderun Yüzme İhtisas @iskenderunyuzmeihtisas, Samsun Yıldız Su Sporları @yildizsusporlari. Kırşehir Fırtına'nın hesabı gizli, takip isteği gönderilmedi.

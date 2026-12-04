@@ -64,6 +64,16 @@ Bu yetki kişilere mesaj, başka hesaplara yorum, toplu takip, para harcama ve h
 | 4.12 20.12 | Post: ozellik-6 (personel) | https://www.instagram.com/kulvar.360/p/DgiNbinTu51/ | `gonderiler/ozellik-6.png` |
 | 4.12 20.01-20.21 | DM: SDC Yüzme Akademi deneme istedi, kulüp ve yönetici bilgisini DM'den verdi (repoya yazılmadı); hesap açılacağı söylendi | Kullanıcı hesabı açmalı | Instagram sohbeti |
 | 4.12 20.23 | Post: degrade-canta-1 | https://www.instagram.com/kulvar.360/p/DgiOwrSTr0D/ | `gonderiler/degrade-canta-1.png` |
+| 4.12 20.31 | DM: İskenderun Yüzme İhtisas tanıtım metni | Gönderildi | `docs/sosyal-medya-profili.md` 49 |
+| 4.12 20.42 | Reels: havuz-takvim (ızgaradan kaldırıldı) | https://www.instagram.com/kulvar.360/reel/DgiQ4L4zFJj/ | `yukleme/havuz-takvim.mp4` |
+| 4.12 20.47 | DM: Samsun Yıldız Su Sporları tanıtım metni | Gönderildi | `docs/sosyal-medya-profili.md` 50 |
+| 4.12 20.57 | Reels: ozellik-tyf (ızgaradan kaldırıldı) | https://www.instagram.com/kulvar.360/reel/DgiSmXxTTpM/ | `yukleme/ozellik-tyf.mp4` |
+| 4.12 21.03 | DM: Beylikdüzü Stil Yüzme denendi, hesap mesaj isteği kabul etmiyor | Ulaşmadı | - |
+| 4.12 21.12 | Post: ozellik-8 (antrenman pazarı) | https://www.instagram.com/kulvar.360/p/DgiUTqkzGfH/ | `gonderiler/ozellik-8.png` |
+| 4.12 21.13 | Takipçi swimcoachtaylan (antrenör hesabı, gizli) geri takip isteği gönderildi; 44 takipçi | - | - |
+| 4.12 21.27 | Reels: havuz-rapor (ızgaradan kaldırıldı) | https://www.instagram.com/kulvar.360/reel/DgiWB3ezZ5M/ | `yukleme/havuz-rapor.mp4` |
+| 4.12 21.42 | Post: degrade-tanitim-1 (ızgaranın en üstü) | https://www.instagram.com/kulvar.360/p/DgiXvOizz1l/ | `gonderiler/degrade-tanitim-1.png` |
+| 4.12 21.45 | Akşam özeti: 4 post, 4 Reels, 5 kulübe DM (Stil ulaşmadı, Adana zaten yazılmıştı), 1 sıcak aday (SDC). Doğrulama ekranı çıkmadı. Izgara 12 degrade gönderi, Reels yok | - | - |
 
 Biyografi 1.12.2026'da değişti: "Yüzmenin verisi, yarışları ve havuz halleri / Yüzücü, veli ve antrenörler için / Kulüplere yönetim sistemi: 2 hafta ücretsiz dene".
 
