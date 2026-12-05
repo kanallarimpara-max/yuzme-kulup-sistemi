@@ -1,7 +1,7 @@
 import type { Role } from './types';
 
 /** Gelişim sürecindeki sayfalar. Menüde görünür, açılınca bilgilendirme gösterilir. Süper admin sistem sahibi olduğu için açık kalır. */
-const LOCKED = ['/sezon-plani', '/market'];
+const LOCKED = ['/sezon-plani', '/market', '/beslenme'];
 
 export const DEV_LOCK_TEXT = 'Bu özelliğimiz şu an gelişim sürecindedir. Lütfen yöneticimizle iletişime geçin.';
 

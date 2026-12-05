@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Kullanıcıdan analizdeki ilk değişikliği seçmesini bekle: Profilim sayfası veya Sporcu profili
+APK ve EXE derlemeleri bitince kullanıcıya gönder
 
 ## Modüller
 
@@ -39,6 +39,7 @@ Kullanıcıdan analizdeki ilk değişikliği seçmesini bekle: Profilim sayfası
 
 ## Son kayıtlar
 
+- 2026-12-05: Beslenme de tüm rollerde 'gelişim sürecinde' ekranıyla kilitlendi; 157 test geçti, web canlıda. Yeni Android ve Windows derlemesi başlatıldı.
 - 2026-12-05: Sezon planı ve market tüm kulüp rollerinde (yönetici, sekreter, antrenör, veli) 'gelişim sürecinde' ekranıyla kilitlendi; süper admin açık. 157 test geçti, web canlıda. Android ve Windows derlemesi tetiklendi.
 - 2026-12-05: Uygulama analizi yazildi: docs/uygulama-analizi.md (profil sayfasi yok, bio/avatar kullanilmiyor, sporcu profili yok, menu 24 madde)
 - 2026-12-05: Güncel uygulama ve menü yeniden analiz düzeltmesi canlıda. Hosting, Firestore kuralları ve Worker yayını tamamlandı; canlı HTML ve üç JS modülü yerel derlemeyle aynı, menü servisi oturumsuz istekte 401 veriyor. Worker sürümü 1ded90fb-756a-4cee-8086-6d0174c826bd.
