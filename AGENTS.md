@@ -2,6 +2,7 @@
 
 Projeyi baştan tarama. Token harcamadan devam etmek için sırayla:
 
+0. Projeyi ilk kez görüyorsan `docs/MIMARI.md` dosyasını oku. Mimari, veri modeli, roller, yetki, Worker, yayın, tasarım ve "nereyi değiştirmeli" dizini oradadır. Kodu değiştirdiğinde o dosyayı da güncel tut.
 1. `node scripts/devam.mjs` çalıştır. Durumu, sıradaki görevi ve son commitleri tek çıktıda verir.
 2. Yalnızca sıradaki görevin modülünü aç. Hangi dosyanın nerede olduğu `docs/HARITA.md` içinde.
 3. `docs/SARTNAME.md` dosyasını bütün okuma. Modül başlığını `Grep` ile bulup sadece o bölümü oku.

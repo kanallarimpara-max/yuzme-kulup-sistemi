@@ -2,7 +2,9 @@
 
 | Konu | Yer |
 | --- | --- |
+| Mimari rehber (önce bunu oku) | `docs/MIMARI.md` |
 | Güncel durum ve sıradaki görev | `docs/DURUM.md` |
+| Gelişim kilidi (menüde görünür, açılmaz) | `src/lib/devLock.ts` |
 | Ürün gereksinimleri | `docs/SARTNAME.md` |
 | Devam çıktısı | `scripts/devam.mjs` |
 | Yedekleme | `scripts/yedekle.mjs` |

@@ -2,14 +2,14 @@
 
 ## Sıradaki tek görev
 
-APK ve EXE derlemeleri bitince kullanıcıya gönder
+Kullanıcıdan analizdeki ilk değişikliği seçmesini bekle: Profilim sayfası veya Sporcu profili
 
 ## Modüller
 
 | Modül | Durum |
 | --- | --- |
 | Devam ve yedek düzeni | Tamam |
-| Firebase | Proje, Auth ve Firestore (europe-west3) hazır. Kurallar ve site YAYINLANMADI, kullanıcı yayını en son istiyor |
+| Firebase | Proje, Auth ve Firestore (europe-west3) hazır. Kurallar ve site yayında (https://yuzme-kulup-sistemi.web.app) |
 | Güvenlik kuralları | 159 senaryo emülatörde geçiyor (`npm run test:rules`, JAVA_HOME = LOCALAPPDATA/yuzme-tools/jdk-21*) |
 | Rollerin uçtan uca testi | `npm run e2e` emülatörde 5175 portunda açar. Tüm roller ve ana yazma akışları gerçek kurallarla denendi |
 | Süper admin | Kulüp ve admin açma, tasarım, satış, reklam, kredi, paket, market, tüm profillerle sohbet çalışıyor |
@@ -20,8 +20,9 @@ APK ve EXE derlemeleri bitince kullanıcıya gönder
 | Kredi ve market | Bakiye `wallets`, atomik işlem ve kurallarla korunuyor, Worker gerekmez |
 | Veli | Yalnız kendi çocuğunun verisi, ödeme, antrenman, devam, yarış, baraj, performans, TYF bağlantısı |
 | Sohbet ve sosyal | Etiket, istek, grup, medya, sesli arama, grup araması (6 kişi), sosyal akış. Sesli işlevler iki gerçek cihazda denenmedi |
-| Worker (`worker/`) | AI, TYF otomatik çekim, kapalı uygulama bildirimi yazıldı, 22 testle doğrulandı. YAYINLANMADI |
-| Paketler | Web ve PWA hazır. APK için workflow izni gerekli. Windows exe bu PC'de Uygulama Denetimine takılıyor |
+| Worker (`worker/`) | AI, TYF otomatik çekim, kapalı uygulama bildirimi yazıldı, testlerle doğrulandı. Yayında |
+| Paketler | Web ve PWA yayında. APK ve EXE GitHub Actions ile elle derlenir (`gh workflow run android.yml` / `windows.yml`). Windows exe bu PC'de Uygulama Denetimine takılabilir |
+| Gelişim kilidi | Sezon planı, market ve beslenme süper admin dışında kilitli (`src/lib/devLock.ts`) |
 
 ## Kullanıcıdan beklenenler
 
@@ -39,6 +40,7 @@ APK ve EXE derlemeleri bitince kullanıcıya gönder
 
 ## Son kayıtlar
 
+- 2026-12-05: AI ve geliştirici için mimari rehber eklendi: docs/MIMARI.md (mimari, veri modeli, roller, kurallar, Worker, yayın, tasarım, değişiklik dizini); AGENTS.md ve HARITA bağlandı, DURUM'daki eski yayın satırları düzeltildi
 - 2026-12-05: Beslenme de tüm rollerde 'gelişim sürecinde' ekranıyla kilitlendi; 157 test geçti, web canlıda. Yeni Android ve Windows derlemesi başlatıldı.
 - 2026-12-05: Sezon planı ve market tüm kulüp rollerinde (yönetici, sekreter, antrenör, veli) 'gelişim sürecinde' ekranıyla kilitlendi; süper admin açık. 157 test geçti, web canlıda. Android ve Windows derlemesi tetiklendi.
 - 2026-12-05: Uygulama analizi yazildi: docs/uygulama-analizi.md (profil sayfasi yok, bio/avatar kullanilmiyor, sporcu profili yok, menu 24 madde)
