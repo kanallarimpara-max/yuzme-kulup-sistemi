@@ -54,6 +54,7 @@ import StudentsPayments from './pages/secretary/StudentsPayments';
 import { IndividualPurchase } from './pages/IndividualSales';
 import { SoloDashboard, SoloCoachStudents, AthleteSeason } from './pages/IndividualPanel';
 import { packageLocked, planNames } from './lib/individual';
+import { DEV_LOCK_TEXT, devLocked } from './lib/devLock';
 
 type NavItem = { to: string; label: string; icon: typeof Waves; roles: Role[] };
 
@@ -154,7 +155,9 @@ function Shell() {
       <ErrorToast />
       {user.tempPassword && pathname !== '/ayarlar' && <TempPasswordNotice uid={user.id} />}
       {user.accountPlan !== 'athlete' && pathname !== '/mesajlar' && <IncomingCall uid={user.id} />}
-      <main className="content">{user.role !== 'super' && AD_SLOT[pathname] && <AdSlot slot={AD_SLOT[pathname]} />}{packageLocked(user.accountPlan,pathname) ? <section className="card"><h1>{items.find(n=>n.to===pathname)?.label}</h1><p>🔒 Bu özellik kulüp paketinde açılır.</p></section> : <Outlet />}</main>
+      <main className="content">{devLocked(user.role, pathname)
+        ? <section className="dev-lock" role="status"><h1>{items.find(n=>n.to===pathname)?.label}</h1><p>{DEV_LOCK_TEXT}</p></section>
+        : <>{user.role !== 'super' && AD_SLOT[pathname] && <AdSlot slot={AD_SLOT[pathname]} />}{packageLocked(user.accountPlan,pathname) ? <section className="card"><h1>{items.find(n=>n.to===pathname)?.label}</h1><p>🔒 Bu özellik kulüp paketinde açılır.</p></section> : <Outlet />}</>}</main>
     </div>
   );
 }

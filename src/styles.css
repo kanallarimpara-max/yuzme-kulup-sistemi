@@ -570,3 +570,8 @@ input[type='color'] { cursor: pointer; min-height: 42px; padding: 4px; }
 .monthly-report .stats article { padding: 12px; }
 .monthly-report .stats strong { font-size: 1.375rem; }
 .monthly-report .stats small { display: block; margin-top: 4px; font-size: .8125rem; }
+
+/* Gelişim sürecindeki sayfa: sade beyaz ekran ve tek bilgilendirme. */
+.dev-lock { min-height: calc(100vh - 64px); display: grid; place-content: center; gap: 12px; padding: 32px 20px; text-align: center; background: #fff; color: #102033; border-radius: 16px; }
+.dev-lock h1 { margin: 0; color: #102033; }
+.dev-lock p { margin: 0 auto; max-width: 420px; font-size: 1.05rem; line-height: 1.5; color: #3b4a5c; }
