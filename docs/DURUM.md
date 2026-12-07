@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Task 7: analizlere watch özeti
+Task 8: doğrulama, belgeler, yayın
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Task 7: analizlere watch özeti
 
 ## Son kayıtlar
 
+- 2026-12-08: Saat verisi Task 7: analizlere watch özeti (aiGroupPayload watchOf, Performans aiAnalysis, Worker WATCH_RULE istem cümlesi) + 2 test; 184 test, 59 Worker testi
 - 2026-12-08: Saat verisi Task 6: antrenör ekranları (Antrenmanlarım N saat verisi, Ders analizi ort. nabız sütunu, Performans saat tablosu WatchHistory) + watchScope testi
 - 2026-12-08: Saat verisi Task 5: veli ekranı WatchUpload.tsx (onay, PDF oku, değer düzeltme, aynı gün değiştirme, sil, onayı geri çek) + cleanMetrics testi
 - 2026-12-08: Saat verisi Task 4: src/lib/watchPdf.ts (pdfjs metin, yazısızsa JPEG sayfa, ad silme, 10 MB/PDF denetimi) + worker.ts readWatch + 2 test

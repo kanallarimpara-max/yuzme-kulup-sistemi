@@ -41,4 +41,13 @@ describe('ders analizi', () => {
     expect(payload).not.toContain('"a"');
     expect(payload).toContain('"no":2');
   });
+
+  it('saat özeti olan sporcuya watch eklenir, olmayana eklenmez', () => {
+    const profiles = [athleteProfile(ayse, [], [], 2026), athleteProfile({ ...ayse, id: 'b' }, [], [], 2026)];
+    const watch = { sessions: 3, avgHr: 145, maxHr: 182, avgSpo2: 97, minSpo2: null, hrPer100m: 14.5, trendPercent: null };
+    const payload = aiGroupPayload(profiles, (id) => (id === 'a' ? watch : null));
+    expect(payload.athletes[0].watch).toEqual(watch);
+    expect('watch' in payload.athletes[1]).toBe(false);
+    expect(JSON.stringify(payload)).not.toContain('"a"');
+  });
 });

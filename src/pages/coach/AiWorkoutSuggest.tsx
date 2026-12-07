@@ -8,6 +8,7 @@ import { useStandards } from '../../lib/useStandards';
 import { aiGroupPayload, athleteProfile, STROKES } from '../../lib/sessionAnalysis';
 import { aiProgram, workerEnabled, type SessionAiRequest } from '../../lib/worker';
 import { lessonMinutes, type AiPlanDay } from '../../lib/aiWorkout';
+import { useWatchSummaries } from '../../lib/useWatchSummaries';
 import type { Lesson, Student, SwimResult, User } from '../../lib/types';
 
 type Period = NonNullable<SessionAiRequest['period']>;
@@ -27,6 +28,7 @@ export function AiWorkoutSuggest({ user, clubId, lessons, students, branchName, 
   const results = useCollection<SwimResult>('results', athleteRecordScope(user));
   const programs = useCollection<AiProgram>('aiPrograms', { clubId, eq: ['coachId', user.id] });
   const { standards } = useStandards();
+  const { summaryOf } = useWatchSummaries(user);
   const [lessonId, setLessonId] = useState('');
   const [period, setPeriod] = useState<Period>('gunluk');
   const [daysPerWeek, setDaysPerWeek] = useState(3);
@@ -56,7 +58,7 @@ export function AiWorkoutSuggest({ user, clubId, lessons, students, branchName, 
     if (SUGGEST_LOCKED) { setStatus('Bu özellik şu an geliştirilmektedir.'); return; }
     setBusy(true);
     try {
-      const r = await aiProgram({ task: 'program', period, minutes, daysPerWeek: period === 'gunluk' ? 1 : daysPerWeek, pool, note: note.trim(), group: aiGroupPayload(profiles) });
+      const r = await aiProgram({ task: 'program', period, minutes, daysPerWeek: period === 'gunluk' ? 1 : daysPerWeek, pool, note: note.trim(), group: aiGroupPayload(profiles, summaryOf) });
       setProgram({ lessonId: lesson.id, period, text: withNames(r.text), days: r.plan?.days ?? [] });
     } catch (err) {
       setError((err as Error).message);

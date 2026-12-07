@@ -1,5 +1,6 @@
 import { EVENTS, type Standard, type Stroke } from './rules';
 import type { SwimResult } from './types';
+import type { WatchSummary } from './watch';
 import { isRaceResult } from './types';
 
 export const STROKES = Object.keys(EVENTS) as Stroke[];
@@ -115,11 +116,12 @@ export function groupSummary(profiles: AthleteProfile[]) {
 }
 
 /** Yapay zekâya ad ve kimlik gitmez: sporcular yalnız sıra numarasıyla gönderilir. */
-export function aiGroupPayload(profiles: AthleteProfile[]) {
+export function aiGroupPayload(profiles: AthleteProfile[], watchOf?: (studentId: string) => WatchSummary | null) {
   return {
     athleteCount: profiles.length,
     group: groupSummary(profiles).strokes.map((s) => ({ stroke: s.stroke, averageGapPercent: s.average, measured: s.measured, missing: s.missing })),
     athletes: profiles.slice(0, 20).map((p, i) => ({
+      ...(() => { const w = watchOf?.(p.studentId); return w ? { watch: w } : {}; })(),
       no: i + 1, age: p.age, gender: p.gender,
       strongest: p.strongest, weakest: p.weakest, untested: p.untested, trainingSlowerThanRacePercent: p.raceTrainingGap,
       strokes: p.strokes.filter((s) => s.race || s.training).map((s) => ({

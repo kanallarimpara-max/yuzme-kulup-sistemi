@@ -509,6 +509,14 @@ const checks = [
       assert.ok(writes.at(-1).endsWith('/rankStatus/current?updateMask.fieldPaths=state'));
     } finally { globalThis.fetch = real; }
   }],
+  ['analiz istemleri saat verisini tıbbi yorum olmadan değerlendirir', async () => {
+    aiCount = 0;
+    await call('/ai/session', valid, { method: 'POST', body: JSON.stringify({ task: 'analiz', group: { athleteCount: 1, athletes: [{ no: 1, watch: { avgHr: 145 } }] } }) });
+    assert.ok(aiInput.messages[0].content.includes('watch alanı'));
+    assert.ok(aiInput.messages[1].content.includes('"avgHr":145'));
+    await call('/ai/analyze', valid, { method: 'POST', body: JSON.stringify({ summary: { age: 12, watch: { avgHr: 150 } } }) });
+    assert.ok(aiInput.messages[0].content.includes('watch alanı'));
+  }],
   ['saat PDF metni okunur ve Türkçe yazımlar sayıya çevrilir', async () => {
     const key = 'users/u1?mask.fieldPaths=role&mask.fieldPaths=accountPlan';
     firestore[key] = { role: str('parent') };

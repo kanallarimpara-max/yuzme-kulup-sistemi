@@ -5,6 +5,8 @@ import { useSession } from '../lib/session';
 import { useCollection } from '../lib/store';
 import { athleteRecordScope, studentScope, watchScope } from '../lib/access';
 import { WatchHistory } from './WatchHistory';
+import { watchSummary } from '../lib/watch';
+import { istanbulDate } from '../lib/format';
 import { useAttendance } from '../lib/useAttendance';
 import { aiAnalysis, workerEnabled } from '../lib/worker';
 import { analyzeAthlete, formatSwimTime, passedStandards } from '../lib/rules';
@@ -62,6 +64,7 @@ export default function Performance() {
         timeType: mode === 'yaris' ? 'yarış' : 'antrenman',
         attendancePercent: marks.length ? Math.round((present / marks.length) * 100) : null,
         passedStandards: passed.length,
+        ...(() => { const w = watchSummary(watch.filter((x) => x.studentId === student.id), workouts, istanbulDate()); return w ? { watch: w } : {}; })(),
         events: analysis.trends.map((t) => ({ stroke: t.stroke, distance: t.distance, bestMs: t.bestMs, lastMs: t.lastMs, changePercent: t.changePercent, count: t.count })).slice(0, 18),
       });
       setAi({ studentId: student.id, text });
