@@ -174,6 +174,7 @@ Instagram kısıtlama göstermedi. Gordion otomatik yanıt verdi (iletişim bilg
 | 65 | ODTÜ Spor Kulübü Yüzme Takımı (Ankara) | @odtuyuzme | Tanıtım metni (7.12 16.26), takip |
 | 66 | Zafer Koleji Spor Kulübü (Ankara) | @zaferkolejisk | Tanıtım metni (7.12 16.31), takip |
 | 67 | Gebze Yüzme Sportik Spor Kulübü (Kocaeli) | @sportikyuzme | Daha önce (Cuma) reel paylaşımı gönderilmiş; 7.12 17.16 yorum, ikinci DM atılmadı |
+| 68 | Yeşilovaspor Yüzme | @yesilovasporyuzme | Takip isteği kabul edildi, geri takip; tanıtım metni (7.12 17.37) |
 
 Adana Yüzme İhtisas'a daha önce aynı tanıtım metni gitmiş; 4.12 tekrar yazılmadı.
 

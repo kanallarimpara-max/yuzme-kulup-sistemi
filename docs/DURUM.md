@@ -40,6 +40,7 @@ Instagram: yanıt kontrolü; 18.59'da tüm iş durur
 
 ## Son kayıtlar
 
+- 2026-12-07: Instagram: Yeşilovaspor geri takip etti, DM gönderildi (17.37); Dolphin geri takip; bugün 14 DM
 - 2026-12-07: Instagram: Sportik ve Nova gönderilerine yorum; Sportik'e önceki temas nedeniyle ikinci DM atılmadı
 - 2026-12-07: Instagram: Zafer Koleji, Iceman ve Alpha Swim gönderilerine yorum
 - 2026-12-07: Instagram: degrade-kisauzun kartı paylaşıldı; Yeşilovaspor takip isteği
