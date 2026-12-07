@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Task 2: Worker /watch/read
+Task 3: Firestore kuralları watchSessions, healthConsents
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Task 2: Worker /watch/read
 
 ## Son kayıtlar
 
+- 2026-12-08: Saat verisi Task 2: Worker /watch/read (worker/watch.js, normalizeWatch, metin mistral, resim llama-4-scout) + 4 Worker testi
 - 2026-12-08: Saat verisi Task 1: src/lib/watch.ts (ad silme, resim kararı, mesafe uyarısı, 30 gün özeti) + 10 test
 - 2026-12-08: Akıllı saat verisi uygulama planı: docs/superpowers/plans/2026-12-08-saat-verisi.md (8 görev)
 - 2026-12-08: Akıllı saat verisi tasarım belgesi: docs/superpowers/specs/2026-12-08-saat-verisi-design.md (yapay zekâ okur + veli onaylar)

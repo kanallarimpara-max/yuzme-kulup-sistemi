@@ -2,6 +2,7 @@
 import { isLivePdfUrl, normalizeMeetUrl, parseMeetPage, resultLinks } from '../src/lib/tyfLinks.ts';
 import { consumeAiQuota, handlePush } from './push.js';
 import { handleUpload } from './files.js';
+import { readWatch } from './watch.js';
 import { saveMeet, syncMeets } from './tyfMeets.js';
 import { handleStandards } from './standards.js';
 import { handleResults } from './results.js';
@@ -226,6 +227,7 @@ export default {
       if (request.method === 'GET' && url.pathname === '/tyf/pdf') return await pdf(url.searchParams.get('url'));
       if (request.method === 'POST' && url.pathname === '/ai/analyze') return await analyze(request, env, uid);
       if (request.method === 'POST' && url.pathname === '/ai/session') return await sessionAi(request, env, uid);
+      if (request.method === 'POST' && url.pathname === '/watch/read') return await readWatch(request, env, uid, json);
       if (request.method === 'POST' && url.pathname === '/season/meal') return await mealEvidence(request,env,uid,json,AI_MODEL);
       if (request.method === 'POST' && url.pathname === '/season/menu/prepare') return await prepareMenu(request,env,uid,json,AI_MODEL);
       if (request.method === 'POST' && url.pathname === '/season/menu/approve') return await approveMenu(request,env,uid,json);

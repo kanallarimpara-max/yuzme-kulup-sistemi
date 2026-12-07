@@ -1,6 +1,7 @@
 // Worker'ı Cloudflare hesabı olmadan, ağ çağrılarını taklit ederek dener: npm run test:worker
 import assert from 'node:assert/strict';
 import worker, { REMINDER_CRON, REPORT_CRON, normalizePlan, planText } from './index.js';
+import { normalizeWatch } from './watch.js';
 import { previousMonth, sendMonthlyReportNotices, sendPaymentReminders, trToday } from './reminders.js';
 import { sameClubRecipients } from './push.js';
 import { pickWrites, validResult } from './results.js';
@@ -106,10 +107,11 @@ globalThis.fetch = async (url, init) => {
 };
 
 let aiInput;
+let aiModel;
 let aiReply = ' Tavsiye ';
 let uploaded = null;
 const pkcs8 = Buffer.from(await crypto.subtle.exportKey('pkcs8', other.privateKey)).toString('base64');
-const env = { FIREBASE_PROJECT_ID: PROJECT, FIREBASE_SERVICE_ACCOUNT: JSON.stringify({ client_email: 'test@test.invalid', private_key: `-----BEGIN PRIVATE KEY-----\n${pkcs8}\n-----END PRIVATE KEY-----\n` }), AI: { run: async (_model, input) => { aiInput = input; return { response: aiReply }; } } };
+const env = { FIREBASE_PROJECT_ID: PROJECT, FIREBASE_SERVICE_ACCOUNT: JSON.stringify({ client_email: 'test@test.invalid', private_key: `-----BEGIN PRIVATE KEY-----\n${pkcs8}\n-----END PRIVATE KEY-----\n` }), AI: { run: async (model, input) => { aiModel = model; aiInput = input; return { response: aiReply }; } } };
 const call = async (path, t, init = {}) => worker.fetch(new Request(`https://w.test${path}`, { ...init, headers: { ...(t ? { Authorization: `Bearer ${t}` } : {}), 'Content-Type': 'application/json' } }), env);
 const meetPath = `/tyf/meet?url=${encodeURIComponent(page)}`;
 const valid = await token();
@@ -506,6 +508,59 @@ const checks = [
       assert.equal((await saveRankStatus(env, {}, { phase: 'error' }, reply, at)).status, 200);
       assert.ok(writes.at(-1).endsWith('/rankStatus/current?updateMask.fieldPaths=state'));
     } finally { globalThis.fetch = real; }
+  }],
+  ['saat PDF metni okunur ve Türkçe yazımlar sayıya çevrilir', async () => {
+    const key = 'users/u1?mask.fieldPaths=role&mask.fieldPaths=accountPlan';
+    firestore[key] = { role: str('parent') };
+    aiCount = 0;
+    aiReply = JSON.stringify({ avgHr: 142, maxHr: '171', avgSpo2: '97%', durationSec: '1:02:00', distanceM: '1,5 km', calories: 300, device: 'Garmin', laps: [{ distanceM: 50, durationSec: 55, avgHr: 140 }, { distanceM: -5, durationSec: 10 }] });
+    try {
+      const res = await call('/watch/read', valid, { method: 'POST', body: JSON.stringify({ text: 'Ortalama nabız 142' }) });
+      assert.equal(res.status, 200);
+      const body = await res.json();
+      assert.equal(body.source, 'metin');
+      assert.deepEqual(body.metrics, { avgHr: 142, maxHr: 171, avgSpo2: 97, durationSec: 3720, distanceM: 1500, calories: 300, device: 'Garmin', laps: [{ distanceM: 50, durationSec: 55, avgHr: 140 }] });
+      assert.equal(aiInput.response_format.type, 'json_object');
+      assert.ok(aiInput.messages[1].content.includes('Ortalama nabız 142'));
+    } finally { aiReply = ' Tavsiye '; firestore[key] = { role: str('coach') }; }
+  }],
+  ['saat değerleri aralık dışındaysa atılır, hiç değer yoksa okunamadı döner', async () => {
+    assert.deepEqual(normalizeWatch({ avgHr: 300, minSpo2: 50, swolf: 40, device: 'x'.repeat(80) }), { metrics: { swolf: 40, device: 'x'.repeat(40) } });
+    assert.equal(normalizeWatch({ avgHr: 999 }), null);
+    assert.equal(normalizeWatch(null), null);
+    const key = 'users/u1?mask.fieldPaths=role&mask.fieldPaths=accountPlan';
+    firestore[key] = { role: str('parent') };
+    aiCount = 0;
+    aiReply = 'bu json değil';
+    try {
+      assert.equal((await call('/watch/read', valid, { method: 'POST', body: JSON.stringify({ text: 'abc' }) })).status, 502);
+    } finally { aiReply = ' Tavsiye '; firestore[key] = { role: str('coach') }; }
+  }],
+  ['saat okuma yalnız veliye açık ve isteği sınırlar', async () => {
+    const key = 'users/u1?mask.fieldPaths=role&mask.fieldPaths=accountPlan';
+    assert.equal((await call('/watch/read', valid, { method: 'POST', body: JSON.stringify({ text: 'abc' }) })).status, 403);
+    firestore[key] = { role: str('parent') };
+    aiCount = 0;
+    try {
+      const img = 'data:image/jpeg;base64,AAAA';
+      for (const body of [{ text: 'a', images: [img] }, {}, { text: 'x'.repeat(12001) }, { images: [img, img, img] }, { images: ['https://kotu.test/a.jpg'] }]) {
+        assert.equal((await call('/watch/read', valid, { method: 'POST', body: JSON.stringify(body) })).status, 400, JSON.stringify(body).slice(0, 40));
+      }
+    } finally { firestore[key] = { role: str('coach') }; }
+  }],
+  ['resimli saat PDF i görüntü modeline resim olarak gider', async () => {
+    const key = 'users/u1?mask.fieldPaths=role&mask.fieldPaths=accountPlan';
+    firestore[key] = { role: str('parent') };
+    aiCount = 0;
+    aiReply = JSON.stringify({ avgHr: 150 });
+    try {
+      const res = await call('/watch/read', valid, { method: 'POST', body: JSON.stringify({ images: ['data:image/jpeg;base64,AAAA'] }) });
+      assert.equal(res.status, 200);
+      assert.deepEqual(await res.json(), { metrics: { avgHr: 150 }, source: 'resim' });
+      assert.equal(aiModel, '@cf/meta/llama-4-scout-17b-16e-instruct');
+      const parts = aiInput.messages[1].content;
+      assert.ok(Array.isArray(parts) && parts.some((p) => p.type === 'image_url' && p.image_url.url.startsWith('data:image/jpeg;base64,')));
+    } finally { aiReply = ' Tavsiye '; firestore[key] = { role: str('coach') }; }
   }],
 ];
 
