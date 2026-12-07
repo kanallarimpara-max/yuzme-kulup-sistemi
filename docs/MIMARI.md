@@ -99,12 +99,21 @@ useMerged(name, scopeA, scopeB)    // kuralların ayrı sorgu istediği iki list
 
 🔒 = `devLock` ile kilitli.
 
+**Menü grupları** (`src/lib/navGroups.ts`, testi `navGroups.test.ts`). Yukarıdaki liste rol filtresidir. Ekranda maddeler aşağı açılır gruplar hâlinde gösterilir:
+
+- **Gruplar:** Dersler ve sporcular, Antrenman, Yarış, Kulüp, Platform, İletişim, Hesap.
+- **Grupsuz maddeler:** Panel gibi gruba yazılmamış maddeler en üstte düz bağlantı olur.
+- **Tek maddelik grup:** Rolde tek maddesi kalan grup açılır liste olmaz, düz bağlantı olur.
+- **Hangi grup açık:** Aynı anda tek grup açıktır. Açık sayfanın grubu kendiliğinden açılır.
+- **Telefon:** Alt çubukta Panel, Mesajlar ve Menü düğmesi bulunur (`QUICK`, `src/App.tsx`).
+- **Yeni sayfa eklerken:** `NAV` listesine maddeyi ekle. Uygun grubun `paths` dizisine de yolunu yaz.
+
 Oturumsuz yollar: `/` (Landing), `/giris`, `/bireysel-paketler`, `/on-kayit/:slug` (kulübe özel ön kayıt). `/kronometre/ekran` tam ekran sayaçtır (coach/admin).
 
 ## 7. Yeni sayfa veya özellik ekleme tarifi
 
 1. Ekranı `src/pages/<rol>/Ad.tsx` olarak yaz (default export). Veriyi `useCollection` ile oku, `db.*` ile yaz.
-2. `src/App.tsx`: import et, `<Route path="/yol" element={<Ad />} />` ekle, `NAV` dizisine `{ to, label, icon (lucide-react), roles }` ekle. **NAV'da olmayan yol açılmaz** (`Shell` Panel'e yönlendirir).
+2. `src/App.tsx`: import et, `<Route path="/yol" element={<Ad />} />` ekle, `NAV` dizisine `{ to, label, icon (lucide-react), roles }` ekle. **NAV'da olmayan yol açılmaz** (`Shell` Panel'e yönlendirir). Yolu `src/lib/navGroups.ts` içinde uygun grubun `paths` dizisine de yaz; yazılmazsa menünün üstünde düz bağlantı olarak görünür.
 3. Yeni koleksiyon/alan → `firestore.rules` içine `match /koleksiyon/{id}` + doğrulama; `scripts/kural-testi.mjs` içine izin ve ret senaryosu.
 4. Saf iş kuralını `src/lib/*.ts` içine yaz ve yanına `*.test.ts` (Vitest) ekle. Önce test, sonra kod.
 5. `docs/HARITA.md` tablosuna tek satır ekle.

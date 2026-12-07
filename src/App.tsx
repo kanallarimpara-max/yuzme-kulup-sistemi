@@ -1,5 +1,6 @@
 import { Camera, FileUp, MessagesSquare, Target, Baby, BadgePlus, Banknote, BookOpen, Building2, CalendarCheck, CalendarDays, ClipboardCheck, Coins, Dumbbell, ShoppingBag, Store, Wallet as Wallet2, LayoutDashboard, LineChart as LineChartIcon, Medal, Palette, Settings, Timer, UserPlus, Users, Waves } from 'lucide-react';
-import { Award, Bell, Flag, Gauge, Menu, Phone, Radio, Settings2, Sparkles, X } from 'lucide-react';
+import { Award, Bell, ChevronDown, Flag, Gauge, Menu, Phone, Radio, Settings2, Sparkles, X } from 'lucide-react';
+import { buildMenu, groupOf } from './lib/navGroups';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { NavLink, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { isRinging } from './lib/call';
@@ -97,6 +98,12 @@ const NAV: NavItem[] = [
   { to: '/ayarlar', label: 'Ayarlar', icon: Settings2, roles: ['super', 'admin', 'secretary', 'coach', 'parent'] },
 ];
 
+const GROUP_ICON: Record<string, typeof Waves> = {
+  dersler: Users, antrenman: Dumbbell, yaris: Flag, kulup: Settings, iletisim: MessagesSquare, platform: Building2, hesap: Settings2,
+};
+/** Telefonda alt çubukta her zaman görünen kısa yollar. Gerisi "Menü" düğmesinde. */
+const QUICK = ['/panel', '/mesajlar'];
+
 const AD_SLOT: Record<string, string> = { '/panel': 'panel', '/market': 'market', '/sosyal': 'sosyal' };
 
 /** Kullanıcı başka ekrandayken de gelen aramayı görür. */
@@ -131,11 +138,19 @@ function Shell() {
   const { pathname } = useLocation();
   const design = useAppDesign();
   const [menuOpen, setMenuOpen] = useState(false);
+  // Kullanıcının elle açıp kapadığı grup, yalnız o sayfadayken geçerli. Sayfa değişince açık sayfanın grubu açılır.
+  const [toggled, setToggled] = useState<{ at: string; id: string | null } | null>(null);
   useEffect(() => setMenuOpen(false), [pathname]);
   if (!user) return <Navigate to="/giris" replace />;
   const items = NAV.filter((n) => n.roles.includes(user.role) && !(user.accountPlan === 'athlete' && n.to === '/sporcularim'));
   // Menüde olmayan sayfa adres çubuğundan da açılamaz. Asıl veri yetkisi Firestore kurallarındadır.
   if (!items.some((n) => n.to === pathname)) return <Navigate to="/panel" replace />;
+  const menu = buildMenu(items);
+  const activeGroup = groupOf(menu, pathname);
+  const openGroup = toggled?.at === pathname ? toggled.id : activeGroup;
+  const link = ({ to, label, icon: Icon }: NavItem) => (
+    <NavLink key={`${to}-${label}`} to={to}><Icon size={18} /><span>{packageLocked(user.accountPlan, to) ? '🔒 ' : ''}{label}</span></NavLink>
+  );
   return (
     <div className="shell">
       <aside className="sidebar">
@@ -143,13 +158,24 @@ function Shell() {
           <span className={club?.logoUrl || design.logoUrl ? 'brand-mark' : 'brand-mark logo'}><img src={club?.logoUrl || design.logoUrl || './icon.svg'} alt="" /></span>
           <span><strong>{club?.name ?? design.appName}</strong><small>{user.accountPlan ? planNames[user.accountPlan] : ROLE_LABEL[user.role]}</small></span>
         </div>
-        <nav className={menuOpen ? 'open' : ''}>
-          {items.map(({ to, label, icon: Icon }) => (
-            <NavLink key={`${to}-${label}`} to={to}><Icon size={18} /><span>{packageLocked(user.accountPlan,to) ? '🔒 ' : ''}{label}</span></NavLink>
-          ))}
+        <nav className="quick" aria-label="Kısa yollar">{items.filter((n) => QUICK.includes(n.to)).map(link)}</nav>
+        <nav className={menuOpen ? 'groups open' : 'groups'} aria-label="Menü">
+          {menu.map((e) => {
+            if (e.kind === 'link') return link(e.item);
+            const Icon = GROUP_ICON[e.id] ?? Waves;
+            const open = openGroup === e.id;
+            return (
+              <div key={e.id} className={`nav-group${open ? ' open' : ''}${activeGroup === e.id ? ' has-active' : ''}`}>
+                <button type="button" className="nav-group-head" aria-expanded={open} onClick={() => setToggled({ at: pathname, id: open ? null : e.id })}>
+                  <Icon size={18} /><span>{e.label}</span><ChevronDown size={16} className="chev" />
+                </button>
+                {open && <div className="nav-group-items">{e.items.map(link)}</div>}
+              </div>
+            );
+          })}
         </nav>
         <div className="sidebar-foot">
-          <button className="ghost icon menu-toggle" aria-expanded={menuOpen} aria-label={menuOpen ? 'Menüyü kapat' : 'Tüm menü'} onClick={() => setMenuOpen((o) => !o)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
+          <button className="ghost icon menu-toggle" aria-expanded={menuOpen} aria-label={menuOpen ? 'Menüyü kapat' : 'Tüm menü'} onClick={() => { setToggled(null); setMenuOpen((o) => !o); }}>{menuOpen ? <X size={20} /> : <Menu size={20} />}<span>{menuOpen ? 'Kapat' : 'Menü'}</span></button>
         </div>
       </aside>
       <ErrorToast />

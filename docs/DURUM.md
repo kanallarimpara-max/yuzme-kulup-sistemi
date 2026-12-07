@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Instagram: kullanıcı dönünce gelen DM yanıtlarını ve Yeşilovaspor/Dolphin dönüşlerini kontrol et
+Menü gruplarını yayınla: firebase hosting, Android ve Windows derlemesi
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Instagram: kullanıcı dönünce gelen DM yanıtlarını ve Yeşilovaspor/Dolphi
 
 ## Son kayıtlar
 
+- 2026-12-07: Menü gruplandı: 7 açılır grup (Dersler ve sporcular, Antrenman, Yarış, Kulüp, Platform, İletişim, Hesap), telefonda Panel/Mesajlar/Menü; src/lib/navGroups.ts + 7 test, 164 test geçti, build temiz
 - 2026-12-07: Instagram 7.12 günü kapandı: 14 DM, 2 kart, 5 Reels, 7 yorum; yanıt yok
 - 2026-12-07: Instagram: Başkent Çankaya gönderisine yorum (17.49)
 - 2026-12-07: Instagram: Yeşilovaspor geri takip etti, DM gönderildi (17.37); Dolphin geri takip; bugün 14 DM
