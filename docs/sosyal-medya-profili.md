@@ -171,6 +171,8 @@ Instagram kısıtlama göstermedi. Gordion otomatik yanıt verdi (iletişim bilg
 | 62 | Performans Akademi Spor Kulübü (Ankara) | @performansakademi_sk | Tanıtım metni (7.12 16.04), takip |
 | 63 | Başkent Çankaya Spor Kulübü (Ankara) | @baskentcankayasporkulubu | Tanıtım metni (7.12 16.17), takip |
 | 64 | Bluecoach Yüzme Spor Kulübü (Ankara) | @bluecoach.academy | Tanıtım metni (7.12 16.20), takip |
+| 65 | ODTÜ Spor Kulübü Yüzme Takımı (Ankara) | @odtuyuzme | Tanıtım metni (7.12 16.26), takip |
+| 66 | Zafer Koleji Spor Kulübü (Ankara) | @zaferkolejisk | Tanıtım metni (7.12 16.31), takip |
 
 Adana Yüzme İhtisas'a daha önce aynı tanıtım metni gitmiş; 4.12 tekrar yazılmadı.
 

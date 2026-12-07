@@ -100,6 +100,10 @@ Bu yetki kişilere mesaj, başka hesaplara yorum, toplu takip, para harcama ve h
 | 7.12 16.17 | DM: Başkent Çankaya Spor Kulübü tanıtım metni; takip | Gönderildi | `docs/sosyal-medya-profili.md` 63 |
 | 7.12 16.19 | Gönderi: degrade-donus kartı (duvara dokunuş kuralları) | Paylaşıldı | https://www.instagram.com/kulvar.360/p/DgphPGtz9pG/ |
 | 7.12 16.20 | DM: Bluecoach Yüzme Spor Kulübü tanıtım metni; takip | Gönderildi | `docs/sosyal-medya-profili.md` 64 |
+| 7.12 16.22 | Yorum: Bluecoach reel DgdCSDdIFvQ | Yazıldı | — |
+| 7.12 16.26 | DM: ODTÜ Spor Kulübü Yüzme Takımı tanıtım metni; takip | Gönderildi | `docs/sosyal-medya-profili.md` 65 |
+| 7.12 16.28 | Takip: Ankara Yüzme İl Temsilciliği (@ankarayuzme_06); resmi federasyon hesabı olduğu için DM atılmadı | Yapıldı | — |
+| 7.12 16.31 | DM: Zafer Koleji Spor Kulübü tanıtım metni; takip | Gönderildi | `docs/sosyal-medya-profili.md` 66 |
 
 Biyografi 1.12.2026'da değişti: "Yüzmenin verisi, yarışları ve havuz halleri / Yüzücü, veli ve antrenörler için / Kulüplere yönetim sistemi: 2 hafta ücretsiz dene".
 

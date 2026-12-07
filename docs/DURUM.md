@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Instagram: odtuyuzme, ankarayuzme_06, zaferkolejisk DM'leri ~5 dk arayla; ~17.00 degrade-kisauzun kartı; 18.59'da tüm iş durur
+Instagram: ~17.00 degrade-kisauzun kartı; günlük DM sınırı ~15 (bugün 13); 18.59'da tüm iş durur
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Instagram: odtuyuzme, ankarayuzme_06, zaferkolejisk DM'leri ~5 dk arayla; ~17.00
 
 ## Son kayıtlar
 
+- 2026-12-07: Instagram: ODTÜ (16.26) ve Zafer Koleji (16.31) DM, Bluecoach yorum, Ankara Yüzme İl Temsilciliği takip
 - 2026-12-07: Instagram: degrade-donus kartı paylaşıldı (16.19), Bluecoach DM (16.20)
 - 2026-12-07: Instagram: 7.12 öğleden sonra 10 kulübe tanıtım DM'i (UA, Arenaswim, Atılım, Dolphin, Athletic Performance, Alpha Swim, Nova, Performans Akademi ve öncesi), takip ve yorum; degrade-start kartı paylaşıldı.
 - 2026-12-07: Instagram: 5 özellik Reels serisi paylaşıldı (kronometre tablette, müsaitlik, antrenör, kurulum, başarı); ekranlar tam telefon/tablet ekranı, hepsi ızgaradan kaldırıldı. Orka Swim Team DM. ozellik-reels.mjs tablet ve sabit ekran desteği aldı.
