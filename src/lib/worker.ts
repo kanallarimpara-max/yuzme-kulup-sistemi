@@ -2,6 +2,7 @@ import { firebaseEnabled } from './store';
 import type { LiveMeet } from './tyfLinks';
 import type { Meal } from './nutrition';
 import type { AiPlan } from './aiWorkout';
+import type { WatchMetrics } from './types';
 import { istanbulDate } from './format';
 import { dayDiff } from './season';
 
@@ -150,4 +151,10 @@ export async function aiProgram(request: SessionAiRequest): Promise<{ text: stri
   const res = await call('/ai/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(request) });
   const body = await res.json();
   return { text: String(body.text ?? '').replace(/\*\*|^#+\s*/gm, ''), plan: Array.isArray(body.plan?.days) ? body.plan as AiPlan : null };
+}
+
+/** Saat PDF'inden değer okutur. Metinde ad silinmiştir; PDF'in kendisi gönderilmez. */
+export async function readWatch(body: { text: string } | { images: string[] }): Promise<{ metrics: WatchMetrics; source: 'metin' | 'resim' }> {
+  const res = await call('/watch/read', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  return res.json();
 }

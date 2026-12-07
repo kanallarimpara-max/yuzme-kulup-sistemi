@@ -62,3 +62,16 @@ describe('saat verisi özeti', () => {
     expect(watchSummary(list, [], '2026-12-08')?.trendPercent).toBe(-10);
   });
 });
+
+describe('saat PDF dosyası denetimi', () => {
+  it('10 MB üstü dosya okunmadan reddedilir', async () => {
+    const { prepareWatchRequest } = await import('./watchPdf');
+    const big = new File([new Uint8Array(11_000_000)], 'saat.pdf', { type: 'application/pdf' });
+    await expect(prepareWatchRequest(big, [])).rejects.toThrow('Dosya en fazla 10 MB olabilir.');
+  });
+
+  it('PDF olmayan dosya reddedilir', async () => {
+    const { prepareWatchRequest } = await import('./watchPdf');
+    await expect(prepareWatchRequest(new File(['x'], 'a.png', { type: 'image/png' }), [])).rejects.toThrow('Yalnız PDF yüklenebilir.');
+  });
+});
