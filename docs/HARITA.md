@@ -19,7 +19,7 @@
 | Velinin sporcuya özel alerji girişi | `src/pages/ParentAllergens.tsx`, `src/pages/NutritionPage.tsx`; sahiplik ve alan sınırı: `firestore.rules` / `athleteNutrition`; test: `scripts/kural-testi.mjs` |
 | Beslenme kaydı, sporcu yükü, lisans ve evrak takibi | `src/pages/SeasonStaffAthlete.tsx` |
 | Sade veli sezon sayfası, motivasyon ve ısınma | `src/pages/SeasonParent.tsx`, `src/lib/seasonMotivation.ts`, `src/pages/SeasonRaceGuide.tsx` |
-| Akıllı saat verisi: veli yükleme, okuma, özet | `src/pages/parent/WatchUpload.tsx`, `src/lib/watch.ts` (ad silme, 30 gün özeti), `src/lib/watchPdf.ts` (pdfjs), `src/lib/useWatchSummaries.ts`, `src/pages/WatchHistory.tsx`, `worker/watch.js`; örnek PDF: `node scripts/saat-ornek-pdf.mjs` |
+| Akıllı saat verisi: veli yükleme, okuma, özet | `src/pages/parent/WatchUpload.tsx`, `src/lib/watch.ts` (ad silme, 30 gün özeti), `src/lib/watchPdf.ts` (pdfjs, resimli PDF'te Tesseract.js yazı tanıma; dosyalar `scripts/tesseract-kopyala.mjs`), `src/lib/useWatchSummaries.ts`, `src/pages/WatchHistory.tsx`, `worker/watch.js`; örnek PDF: `node scripts/saat-ornek-pdf.mjs` |
 | Antrenman sayfası: AI öneri, forma aktarma, yeni güne atama, veliden gizleme | `src/pages/coach/WorkoutBuilder.tsx`, `src/pages/coach/AiWorkoutSuggest.tsx`, `src/lib/aiWorkout.ts` |
 | Antrenman açıklaması ve kaynak bağlantıları | `src/pages/WorkoutNote.tsx`, `sessionNote` (`src/lib/seasonCycle.ts`) |
 | Makalelerde anlam araması | `worker/seasonVectors.js`, `embedLibrary` (`worker/season.js`) |

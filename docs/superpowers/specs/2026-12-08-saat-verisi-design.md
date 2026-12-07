@@ -50,8 +50,8 @@ Kullanıcı birinci yolu seçti.
 
 1. **Veli** (rol `parent`) çocuğunun sayfasında "Saat verisi yükle" der. Gün seçer (varsayılan bugün). Çocuğun dersindeki o günün paylaşılan antrenmanı varsa otomatik eşleşir; yoksa yalnız gün ve ders kaydedilir.
 2. İlk yüklemede **açık onay** kutusu: "Çocuğumun saatinden alınan nabız ve oksijen verisinin kulüp antrenörüyle paylaşılmasına ve adsız olarak yapay zekâ ile değerlendirilmesine izin veriyorum." Onay `healthConsent` olarak tarihle saklanır; veli ayarlardan geri çekebilir. Geri çekilince eski kayıtlar silinir.
-3. **Tarayıcıda** `pdfjs-dist` ile metin çıkarılır. Çocuğun adı ve soyadı metinden silinir. Metin çok kısaysa (yazısız PDF) ilk 2 sayfa resme çevrilir (JPEG, uzun kenar en çok 1600 px).
-4. Metin veya resim **Worker** `POST /watch/read` ucuna gider. Uç velilere açıktır, kotayı kullanır, metinde 12.000 karakter, resimde 2 sayfa sınırı vardır. Model JSON döner; Worker değerleri doğrular ve sınırlar.
+3. **Tarayıcıda** `pdfjs-dist` ile metin çıkarılır. Metin çok kısaysa (yazısız PDF) ilk 2 sayfa resme çevrilir ve yazı **cihazda Tesseract.js ile tanınır** (08.12.2026 kullanıcı kararı; resim cihazdan çıkmaz). Her iki yolda çocukların adı metinden silinir.
+4. Yalnız adı silinmiş metin **Worker** `POST /watch/read` ucuna gider (resim kabul edilmez). Uç velilere açıktır, kotayı kullanır, metinde 12.000 karakter sınırı vardır. Model JSON döner; Worker değerleri doğrular ve sınırlar.
 5. **Onay ekranı:** okunan alanlar düzenlenebilir kutularda gösterilir. Okunamayan alan boş kalır. Yanında antrenmanın planlanan mesafe ve süresi görünür. Veli "Kaydet" der.
 6. Kayıt `watchSessions` koleksiyonuna gider. PDF hiçbir yere yüklenmez.
 

@@ -13,3 +13,4 @@ android/.gradle/
 serviceAccount*.json
 .claude/settings.local.json
 .git-eski/
+public/tesseract/

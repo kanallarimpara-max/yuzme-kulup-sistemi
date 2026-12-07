@@ -1,13 +1,10 @@
 // Velinin yüklediği akıllı saat PDF'inden antrenman değerlerini okur.
-// PDF tarayıcıda metne veya sayfa resmine çevrilir; ad silinmiş olarak gelir. Dosya burada da saklanmaz.
+// PDF tarayıcıda metne çevrilir; resimli PDF'te yazı telefonda tanınır. Yalnız adı silinmiş metin gelir.
+// Resim kabul edilmez, çünkü resimdeki ad silinemez. Dosya burada da saklanmaz.
 import { consumeAiQuota } from './push.js';
 
 const TEXT_MODEL = '@cf/mistralai/mistral-small-3.1-24b-instruct';
-/** Cloudflare belgesinde "Vision: Yes"; resim içerik biçimi canlıda doğrulanır (plan Task 8). */
-const VISION_MODEL = '@cf/meta/llama-4-scout-17b-16e-instruct';
 const MAX_TEXT = 12000;
-const MAX_IMAGES = 2;
-const MAX_IMAGE_CHARS = 1_500_000;
 const MAX_LAPS = 60;
 
 const RANGES = {
@@ -77,15 +74,10 @@ export function normalizeWatch(raw) {
   return keys.length ? { metrics } : null;
 }
 
-const validImage = (url) => typeof url === 'string' && /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(url) && url.length <= MAX_IMAGE_CHARS;
-
 export async function readWatch(request, env, uid, json) {
   const body = await request.json().catch(() => null);
-  const hasText = typeof body?.text === 'string' && body.text.trim().length > 0;
-  const hasImages = Array.isArray(body?.images) && body.images.length > 0;
-  if (hasText === hasImages) return json({ error: 'Okunacak dosya bulunamadı.' }, 400);
-  if (hasText && body.text.length > MAX_TEXT) return json({ error: 'Dosya metni çok uzun.' }, 400);
-  if (hasImages && (body.images.length > MAX_IMAGES || !body.images.every(validImage))) return json({ error: 'Dosya sayfaları okunamadı.' }, 400);
+  if (typeof body?.text !== 'string' || !body.text.trim() || 'images' in body) return json({ error: 'Okunacak metin bulunamadı.' }, 400);
+  if (body.text.length > MAX_TEXT) return json({ error: 'Dosya metni çok uzun.' }, 400);
 
   const profileUrl = `https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/users/${encodeURIComponent(uid)}?mask.fieldPaths=role&mask.fieldPaths=accountPlan`;
   const profile = await fetch(profileUrl, { headers: { Authorization: request.headers.get('Authorization') } });
@@ -93,10 +85,8 @@ export async function readWatch(request, env, uid, json) {
   if (!fields || fields.accountPlan || fields.role?.stringValue !== 'parent') return json({ error: 'Saat verisini kulüp velileri yükleyebilir.' }, 403);
   if (!(await consumeAiQuota(env, uid))) return json({ error: 'Günlük yapay zekâ hakkınız doldu. Değerleri elle girebilirsin.' }, 429);
 
-  const user = hasText
-    ? { role: 'user', content: `Rapor metni:\n${body.text}` }
-    : { role: 'user', content: [{ type: 'text', text: 'Rapor sayfaları resim olarak ekte.' }, ...body.images.map((url) => ({ type: 'image_url', image_url: { url } }))] };
-  const result = await env.AI.run(hasText ? TEXT_MODEL : VISION_MODEL, {
+  const user = { role: 'user', content: `Rapor metni (resimden tanınmış olabilir, harf hataları içerebilir):\n${body.text}` };
+  const result = await env.AI.run(TEXT_MODEL, {
     max_tokens: 700, temperature: 0.1, response_format: { type: 'json_object' },
     messages: [{ role: 'system', content: PROMPT }, user],
   });
@@ -109,5 +99,5 @@ export async function readWatch(request, env, uid, json) {
   }
   const read = normalizeWatch(parsed);
   if (!read) return json({ error: 'Dosyadan veri okunamadı.' }, 502);
-  return json({ metrics: read.metrics, source: hasText ? 'metin' : 'resim' });
+  return json({ metrics: read.metrics });
 }

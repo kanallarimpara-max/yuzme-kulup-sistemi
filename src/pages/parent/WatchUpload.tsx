@@ -68,8 +68,9 @@ export function WatchUpload({ user, students, workouts }: { user: User; students
     setBusy(true); setError(''); setStatus(''); setReplace(false);
     try {
       const names = students.flatMap((s) => [s.firstName, s.lastName]).concat(user.name);
-      const r = await readWatch(await prepareWatchRequest(file, names));
-      setDraft(draftOf(r.metrics, r.source));
+      const prepared = await prepareWatchRequest(file, names);
+      const r = await readWatch({ text: prepared.text });
+      setDraft(draftOf(r.metrics, prepared.ocr ? 'resim' : 'metin'));
     } catch (err) {
       setDraft(draftOf({}, 'metin'));
       setError(`${(err as Error).message || 'Bu dosyadan veri okunamadı.'} Değerleri elle girebilirsin.`);
@@ -106,7 +107,7 @@ export function WatchUpload({ user, students, workouts }: { user: User; students
           <label>Saat PDF'i<input type="file" accept="application/pdf,.pdf" onChange={(e) => { setFile(e.target.files?.[0] ?? null); setDraft(null); }} /></label>
         </div>
         <p className="muted">{workout ? `Antrenman: ${workout.title} · ${plan} m. Mesafe ve set süreleri bu antrenmandan alınır.` : 'Bu güne paylaşılmış antrenman yok; kayıt gün ve derse bağlanır.'}</p>
-        <small className="muted">Yazısı olmayan (resim) PDF'te sayfanın resmi okunur. Sayfada ad yazıyorsa yapay zekâ servisine gider; servis veriyi saklamaz.</small>
+        <small className="muted">Resim olarak kaydedilmiş PDF'lerde yazı bu cihazda tanınır; ilk seferde tanıma dosyaları iner ve birkaç saniye sürebilir. Yapay zekâya yalnız adı silinmiş yazı gider.</small>
         <div className="form-actions">
           <button type="button" className="primary" disabled={!file || busy || !workerEnabled} onClick={read}><Upload size={16} />{busy ? 'Okunuyor…' : 'PDF\'i oku'}</button>
           <button type="button" onClick={() => { setDraft(draftOf({}, 'metin')); setError(''); }}>Elle gir</button>

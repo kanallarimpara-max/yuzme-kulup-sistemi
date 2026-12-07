@@ -146,7 +146,7 @@ Kurallardaki yardımcılar: `isSuper()`, `inClub(clubId)`, `hasRole(clubId, role
 | Uç | Dosya | İş |
 | --- | --- | --- |
 | `POST /ai/analyze`, `/ai/session` | `index.js` | Performans ve ders analizi (günlük AI kotası). `/ai/session` program görevinde günlük ve haftalık öneri yapılı plan da döner (`normalizePlan`, `planText`); aylık yalnız metin |
-| `POST /watch/read` | `watch.js` | Saat PDF okuma: yalnız kulüp velisi, AI kotası. Metin (ad silinmiş) `mistral-small-3.1`, yazısız PDF sayfa resmi `llama-4-scout`; `normalizeWatch` aralık dışı değeri atar |
+| `POST /watch/read` | `watch.js` | Saat PDF okuma: yalnız kulüp velisi, AI kotası, yalnız adı silinmiş metin (`mistral-small-3.1`); resim kabul edilmez. Resimli PDF'te yazı tarayıcıda Tesseract.js ile tanınır (dosyalar `public/tesseract`, `scripts/tesseract-kopyala.mjs` derlemede kopyalar). `normalizeWatch` aralık dışı değeri atar |
 | `GET /tyf/meet`, `/tyf/meet-detail`, `/tyf/pdf` | `index.js`, `tyfMeets.js` | Yalnız TYF adreslerini okuyan vekil |
 | `POST /push/notify` | `push.js` | FCM bildirimi; metinde içerik/ad yok |
 | `POST /files/upload` | `files.js` | Cloudinary yükleme (preset adı Worker secret) |

@@ -22,7 +22,7 @@ export async function pdfText(data: ArrayBuffer): Promise<string> {
   return pages.join('\n');
 }
 
-/** Yazısı olmayan PDF'in ilk sayfaları JPEG olarak (uzun kenar en çok 1600 px). */
+/** Yazısı olmayan PDF'in ilk sayfaları resim olarak (uzun kenar en çok 1600 px); yalnız telefondaki yazı tanımaya gider. */
 export async function pdfImages(data: ArrayBuffer, maxPages = 2): Promise<string[]> {
   const doc = await openPdf(data);
   const images: string[] = [];
@@ -40,14 +40,40 @@ export async function pdfImages(data: ArrayBuffer, maxPages = 2): Promise<string
 }
 
 /**
- * Dosyayı Worker'a gidecek isteğe çevirir. Çocukların adları metinden silinir.
- * Resim yolunda ad silinemez; bu yüzden resim yalnız yazısı olmayan PDF'te kullanılır.
+ * Resimdeki yazı telefonda (Tesseract) tanınır; resim cihazdan çıkmaz.
+ * Dosyalar kendi sitemizden gelir: public/tesseract (scripts/tesseract-kopyala.mjs).
  */
-export async function prepareWatchRequest(file: File, names: string[]): Promise<{ text: string } | { images: string[] }> {
+export async function ocrImages(images: string[]): Promise<string> {
+  const { createWorker, OEM } = await import('tesseract.js');
+  const base = new URL('tesseract', document.baseURI).href;
+  const worker = await createWorker(['tur', 'eng'], OEM.LSTM_ONLY, {
+    workerPath: `${base}/worker.min.js`, corePath: base, langPath: base, gzip: false, workerBlobURL: false,
+  });
+  try {
+    const pages: string[] = [];
+    for (const image of images) pages.push((await worker.recognize(image)).data.text);
+    return pages.join('\n');
+  } finally {
+    await worker.terminate();
+  }
+}
+
+/**
+ * Yazılı PDF'te metin doğrudan, yazısız PDF'te telefonda tanınan metin kullanılır.
+ * Her iki yolda da çocukların adları silinir; yapay zekâya yalnız adı silinmiş metin gider.
+ */
+export async function fromPdfText(text: string, names: string[], ocr: () => Promise<string>): Promise<{ text: string; ocr: boolean }> {
+  if (!needsImage(text)) return { text: stripNames(text, names).slice(0, MAX_TEXT), ocr: false };
+  const read = await ocr();
+  if (needsImage(read)) throw new Error('Bu dosyadan yazı okunamadı.');
+  return { text: stripNames(read, names).slice(0, MAX_TEXT), ocr: true };
+}
+
+/** Dosyayı Worker'a gidecek adı silinmiş metne çevirir. PDF ve sayfa resimleri cihazdan çıkmaz. */
+export async function prepareWatchRequest(file: File, names: string[]): Promise<{ text: string; ocr: boolean }> {
   if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) throw new Error('Yalnız PDF yüklenebilir.');
   if (file.size > MAX_BYTES) throw new Error('Dosya en fazla 10 MB olabilir.');
   const data = await file.arrayBuffer();
   const text = await pdfText(data.slice(0)).catch(() => { throw new Error('PDF açılamadı. Dosya şifreli veya bozuk olabilir.'); });
-  if (!needsImage(text)) return { text: stripNames(text, names).slice(0, MAX_TEXT) };
-  return { images: await pdfImages(data) };
+  return fromPdfText(text, names, async () => ocrImages(await pdfImages(data)));
 }

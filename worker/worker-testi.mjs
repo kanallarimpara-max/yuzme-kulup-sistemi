@@ -526,7 +526,6 @@ const checks = [
       const res = await call('/watch/read', valid, { method: 'POST', body: JSON.stringify({ text: 'Ortalama nabız 142' }) });
       assert.equal(res.status, 200);
       const body = await res.json();
-      assert.equal(body.source, 'metin');
       assert.deepEqual(body.metrics, { avgHr: 142, maxHr: 171, avgSpo2: 97, durationSec: 3720, distanceM: 1500, calories: 300, device: 'Garmin', laps: [{ distanceM: 50, durationSec: 55, avgHr: 140 }] });
       assert.equal(aiInput.response_format.type, 'json_object');
       assert.ok(aiInput.messages[1].content.includes('Ortalama nabız 142'));
@@ -555,23 +554,22 @@ const checks = [
     aiCount = 0;
     try {
       const img = 'data:image/jpeg;base64,AAAA';
-      for (const body of [{ text: 'a', images: [img] }, {}, { text: 'x'.repeat(12001) }, { images: [img, img, img] }, { images: ['https://kotu.test/a.jpg'] }]) {
+      for (const body of [{ text: 'a', images: [img] }, {}, { text: 'x'.repeat(12001) }, { images: [img] }, { text: 5 }]) {
         assert.equal((await call('/watch/read', valid, { method: 'POST', body: JSON.stringify(body) })).status, 400, JSON.stringify(body).slice(0, 40));
       }
     } finally { firestore[key] = { role: str('coach') }; }
   }],
-  ['resimli saat PDF i görüntü modeline resim olarak gider', async () => {
+  ['saat okumasına resim gönderilemez, yalnız adı silinmiş metin gider', async () => {
     const key = 'users/u1?mask.fieldPaths=role&mask.fieldPaths=accountPlan';
     firestore[key] = { role: str('parent') };
     aiCount = 0;
-    aiReply = JSON.stringify({ avgHr: 150 });
     try {
-      const res = await call('/watch/read', valid, { method: 'POST', body: JSON.stringify({ images: ['data:image/jpeg;base64,AAAA'] }) });
-      assert.equal(res.status, 200);
-      assert.deepEqual(await res.json(), { metrics: { avgHr: 150 }, source: 'resim' });
-      assert.equal(aiModel, '@cf/meta/llama-4-scout-17b-16e-instruct');
-      const parts = aiInput.messages[1].content;
-      assert.ok(Array.isArray(parts) && parts.some((p) => p.type === 'image_url' && p.image_url.url.startsWith('data:image/jpeg;base64,')));
+      assert.equal((await call('/watch/read', valid, { method: 'POST', body: JSON.stringify({ images: ['data:image/jpeg;base64,AAAA'] }) })).status, 400);
+      aiReply = JSON.stringify({ avgHr: 150 });
+      const res = await call('/watch/read', valid, { method: 'POST', body: JSON.stringify({ text: 'Avg HR 150' }) });
+      assert.deepEqual(await res.json(), { metrics: { avgHr: 150 } });
+      assert.equal(aiModel, '@cf/mistralai/mistral-small-3.1-24b-instruct');
+      assert.equal(typeof aiInput.messages[1].content, 'string');
     } finally { aiReply = ' Tavsiye '; firestore[key] = { role: str('coach') }; }
   }],
 ];

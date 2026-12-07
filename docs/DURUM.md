@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Karar bekleniyor: resimli PDF'te ad yapay zekâya gidebilir; sonra yayın
+Yayın: hosting+rules, Worker, APK, EXE
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Karar bekleniyor: resimli PDF'te ad yapay zekâya gidebilir; sonra yayın
 
 ## Son kayıtlar
 
+- 2026-12-08: Resimli saat PDF'i cihazda Tesseract.js ile okunur, Worker yalnız adı silinmiş metin alır; 189 test, 59 Worker testi
 - 2026-12-08: Saat verisi son inceleme düzeltmeleri: onay formunda virgüllü ondalık (parseMetricInput), Worker birimli süre ve km okuma, onay geri çekmede güncel liste (listOnce); 186 test, 59 Worker testi
 - 2026-12-08: Saat verisi Task 8: Türkçe harfsiz ad silme düzeltmesi (Ayşe/Ayse) + örnek PDF betiği + MIMARI/HARITA; tarayıcıda veli onay/elle giriş/değiştir ve antrenör Performans/Ders analizi doğrulandı; 184/59/512 test
 - 2026-12-08: Saat verisi Task 7: analizlere watch özeti (aiGroupPayload watchOf, Performans aiAnalysis, Worker WATCH_RULE istem cümlesi) + 2 test; 184 test, 59 Worker testi

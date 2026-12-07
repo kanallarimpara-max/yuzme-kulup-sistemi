@@ -154,7 +154,7 @@ export async function aiProgram(request: SessionAiRequest): Promise<{ text: stri
 }
 
 /** Saat PDF'inden değer okutur. Metinde ad silinmiştir; PDF'in kendisi gönderilmez. */
-export async function readWatch(body: { text: string } | { images: string[] }): Promise<{ metrics: WatchMetrics; source: 'metin' | 'resim' }> {
+export async function readWatch(body: { text: string }): Promise<{ metrics: WatchMetrics }> {
   const res = await call('/watch/read', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   return res.json();
 }

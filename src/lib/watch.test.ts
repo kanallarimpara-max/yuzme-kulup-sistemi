@@ -121,3 +121,27 @@ describe('onay formundaki sayı girişi', () => {
     expect(formatMetricInput('avgHr', undefined)).toBe('');
   });
 });
+
+describe('resimli PDF telefonda yazıya çevrilir', () => {
+  const long = (s: string) => `${s} `.repeat(12);
+  it('yazılı PDF de yazı tanıma çalışmaz, ad silinir', async () => {
+    const { fromPdfText } = await import('./watchPdf');
+    let called = 0;
+    const r = await fromPdfText(long('Elif ortalama nabız 142'), ['Elif'], async () => { called += 1; return ''; });
+    expect(called).toBe(0);
+    expect(r.ocr).toBe(false);
+    expect(r.text).not.toContain('Elif');
+  });
+
+  it('yazısız PDF de tanınan yazıdan ad silinir ve resim yapay zekâya gitmez', async () => {
+    const { fromPdfText } = await import('./watchPdf');
+    const r = await fromPdfText('  ', ['Ayşe', 'Kaya'], async () => long('AYSE KAYA Avg HR 140 bpm'));
+    expect(r).toEqual({ text: long('[ad] [ad] Avg HR 140 bpm').slice(0, 12000), ocr: true });
+    expect(Object.keys(r)).not.toContain('images');
+  });
+
+  it('tanıma da yazı bulamazsa okunamadı hatası verir', async () => {
+    const { fromPdfText } = await import('./watchPdf');
+    await expect(fromPdfText('', [], async () => ' ')).rejects.toThrow('Bu dosyadan yazı okunamadı.');
+  });
+});
