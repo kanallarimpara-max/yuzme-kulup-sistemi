@@ -13,6 +13,8 @@ import type { Lesson, Student, SwimResult, User } from '../../lib/types';
 type Period = NonNullable<SessionAiRequest['period']>;
 type AiProgram = Row & { clubId: string; coachId: string; lessonId: string; period: Period; text: string; date: string; days?: AiPlanDay[] };
 const PERIOD_LABEL: Record<Period, string> = { gunluk: 'Günlük', haftalik: 'Haftalık', aylik: 'Aylık' };
+/** Geçici kilit: öneri isteği gönderilmez, tıklayana geliştirme notu gösterilir. Açmak için false yap. */
+const SUGGEST_LOCKED = true;
 
 type Props = {
   user: User; clubId: string; lessons: Lesson[]; students: Student[]; branchName: (id: string) => string;
@@ -50,7 +52,9 @@ export function AiWorkoutSuggest({ user, clubId, lessons, students, branchName, 
   const lessonLabel = (id: string) => { const l = lessons.find((x) => x.id === id); return l ? `${l.startTime}-${l.endTime} · ${l.name}` : 'Silinmiş ders'; };
 
   const ask = async () => {
-    setBusy(true); setError(''); setStatus('');
+    setError(''); setStatus('');
+    if (SUGGEST_LOCKED) { setStatus('Bu özellik şu an geliştirilmektedir.'); return; }
+    setBusy(true);
     try {
       const r = await aiProgram({ task: 'program', period, minutes, daysPerWeek: period === 'gunluk' ? 1 : daysPerWeek, pool, note: note.trim(), group: aiGroupPayload(profiles) });
       setProgram({ lessonId: lesson.id, period, text: withNames(r.text), days: r.plan?.days ?? [] });
@@ -92,8 +96,8 @@ export function AiWorkoutSuggest({ user, clubId, lessons, students, branchName, 
       </div>
       <div className="chips" role="group" aria-label="Öneri süresi">{(Object.keys(PERIOD_LABEL) as Period[]).map((p) => <button key={p} type="button" className={period === p ? 'chip on' : 'chip'} aria-pressed={period === p} onClick={() => setPeriod(p)}>{PERIOD_LABEL[p]}</button>)}</div>
       <label>İsteğin (isteğe bağlı)<textarea maxLength={300} rows={2} placeholder="Örnek: yarışa 2 hafta var, kurbağa dönüşlerine ağırlık ver" value={note} onChange={(e) => setNote(e.target.value)} /></label>
-      <div><button type="button" className="primary" disabled={!hasData || busy} onClick={ask}>{busy ? 'Öneri hazırlanıyor…' : `${PERIOD_LABEL[period]} antrenman öner`}</button></div>
-      {!hasData && <p className="muted">Öneri için bu dersteki sporculara derece girilmeli.</p>}
+      <div><button type="button" className="primary" disabled={(!SUGGEST_LOCKED && !hasData) || busy} onClick={ask}>{busy ? 'Öneri hazırlanıyor…' : `${PERIOD_LABEL[period]} antrenman öner`}</button></div>
+      {!SUGGEST_LOCKED && !hasData && <p className="muted">Öneri için bu dersteki sporculara derece girilmeli.</p>}
       {period === 'aylik' && <p className="muted">Aylık öneri yol haritasıdır, forma aktarılmaz. Günlük veya haftalık öneri forma aktarılabilir.</p>}
       {shown && <div className="stack">
         <p className="ai-text">{shown.text}</p>

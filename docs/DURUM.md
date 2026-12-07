@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Yayın: firebase hosting, Worker wrangler deploy (Terminal paneli), APK/EXE
+Kilidi açmak için SUGGEST_LOCKED=false, sonra üç platforma yayın
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Yayın: firebase hosting, Worker wrangler deploy (Terminal paneli), APK/EXE
 
 ## Son kayıtlar
 
+- 2026-12-07: AI antrenman önerisi geçici kilitlendi (SUGGEST_LOCKED, AiWorkoutSuggest.tsx): tıklayana 'Bu özellik şu an geliştirilmektedir.' yazar, istek gitmez
 - 2026-12-07: Antrenman önerisi Antrenman sayfasına taşındı: AI günlük/haftalık yapılı plan forma aktarılır, süre ders saatinden; Antrenmanlarım'da yeni güne ata ve veliden gizle/paylaş (privateLessonId). 169 test, 54 Worker, 491 kural testi geçti, build temiz
 - 2026-12-07: Menü gruplandı: 7 açılır grup (Dersler ve sporcular, Antrenman, Yarış, Kulüp, Platform, İletişim, Hesap), telefonda Panel/Mesajlar/Menü; src/lib/navGroups.ts + 7 test, 164 test geçti, build temiz
 - 2026-12-07: Instagram 7.12 günü kapandı: 14 DM, 2 kart, 5 Reels, 7 yorum; yanıt yok
