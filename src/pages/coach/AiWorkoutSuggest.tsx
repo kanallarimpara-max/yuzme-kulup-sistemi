@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowDownToLine, Copy, Save, Sparkles, Trash2 } from 'lucide-react';
+import { ArrowDownToLine, Copy, Lock, Save, Sparkles, Trash2 } from 'lucide-react';
 import { db, useCollection, type Row } from '../../lib/store';
 import { athleteRecordScope } from '../../lib/access';
 import { toIso } from '../../lib/rules';
@@ -84,8 +84,8 @@ export function AiWorkoutSuggest({ user, clubId, lessons, students, branchName, 
   const saved = programs.filter((p) => p.lessonId === lesson.id).sort((a, b) => b.date.localeCompare(a.date));
   const shown = program?.lessonId === lesson.id ? program : null;
 
-  return (
-    <section className="card stack">
+  const body = (
+    <>
       <h2><Sparkles size={18} /> Yapay zekâ antrenman önerisi</h2>
       <p className="muted">Öneri seçtiğin ders grubunun sporcularına ve dersin süresine göre hazırlanır. Ad ve kimlik gönderilmez.</p>
       <div className="form-grid">
@@ -116,6 +116,13 @@ export function AiWorkoutSuggest({ user, clubId, lessons, students, branchName, 
           </details>
         ))}
       </div>}
+    </>
+  );
+  if (SUGGEST_LOCKED) return (
+    <section className="card locked-feature" aria-label="Yapay zekâ antrenman önerisi">
+      <div className="stack locked-content" aria-hidden="true" inert>{body}</div>
+      <div className="locked-overlay" role="status"><span className="locked-icon"><Lock size={22} /></span><strong>Yapay zekâ antrenman önerisi</strong><span>Bu özellik şu an geliştirilmektedir.</span></div>
     </section>
   );
+  return <section className="card stack">{body}</section>;
 }

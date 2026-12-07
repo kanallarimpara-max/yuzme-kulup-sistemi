@@ -598,3 +598,11 @@ input[type='color'] { cursor: pointer; min-height: 42px; padding: 4px; }
 .dev-lock { min-height: calc(100vh - 64px); display: grid; place-content: center; gap: 12px; padding: 32px 20px; text-align: center; background: #fff; color: #102033; border-radius: 16px; }
 .dev-lock h1 { margin: 0; color: #102033; }
 .dev-lock p { margin: 0 auto; max-width: 420px; font-size: 1.05rem; line-height: 1.5; color: #3b4a5c; }
+
+/* Geçici kilitli özellik: içerik gri ve soluk, üstünde kilit kartı. Bulanıklık yok (Android emülatör testi). */
+.locked-feature { position: relative; overflow: hidden; }
+.locked-content { filter: grayscale(1); opacity: .35; pointer-events: none; user-select: none; }
+.locked-overlay { align-items: center; background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 55%, transparent), color-mix(in srgb, var(--panel) 80%, transparent)); display: flex; flex-direction: column; gap: 6px; inset: 0; justify-content: center; padding: 20px; position: absolute; text-align: center; }
+.locked-overlay strong { font-size: 1.05rem; }
+.locked-overlay > span:last-child { color: var(--muted); }
+.locked-icon { align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 50%; box-shadow: var(--shadow-card); display: inline-flex; height: 48px; justify-content: center; margin-bottom: 4px; width: 48px; }
