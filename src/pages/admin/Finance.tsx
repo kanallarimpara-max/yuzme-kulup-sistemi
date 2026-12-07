@@ -3,9 +3,13 @@ import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAx
 import { Trash2 } from 'lucide-react';
 import { useSession } from '../../lib/session';
 import { db, useCollection } from '../../lib/store';
-import { financeSummary, toIso } from '../../lib/rules';
+import { toIso } from '../../lib/rules';
+import { financeInRange, periodRange, type Period } from '../../lib/finance';
+import { Link } from 'react-router-dom';
 import { dateTr, money, toKurus } from '../../lib/format';
-import type { Enrollment, Expense, Lesson, LessonPay, SalaryPayment, Student, User } from '../../lib/types';
+import type { Enrollment, Expense, Lesson, SalaryPayment, Student } from '../../lib/types';
+
+const PERIODS: [Period, string][] = [['gun', 'Bugün'], ['hafta', 'Bu hafta'], ['ay', 'Bu ay'], ['3ay', 'Son 3 ay'], ['ozel', 'Tarih aralığı'], ['tumu', 'Tümü']];
 
 export default function Finance() {
   const { club } = useSession();
@@ -15,13 +19,13 @@ export default function Finance() {
   const expenses = useCollection<Expense>('expenses', scope);
   const salaries = useCollection<SalaryPayment>('salaries', scope);
   const lessons = useCollection<Lesson>('lessons', scope);
-  const pay = useCollection<LessonPay>('lessonPay', scope);
   const students = useCollection<Student>('students', scope);
-  const users = useCollection<User>('users', scope);
-  const coaches = users.filter((u) => u.role === 'coach');
   const [expense, setExpense] = useState({ title: '', category: 'Havuz kirası', date: toIso(new Date()), amount: '' });
-  const [salary, setSalary] = useState({ coachId: '', date: toIso(new Date()), amount: '' });
-  const f = useMemo(() => financeSummary({ plans: enrollments, expenses, salaries }), [enrollments, expenses, salaries]);
+  const [period, setPeriod] = useState<Period>('ay');
+  const [custom, setCustom] = useState({ from: toIso(new Date()), to: toIso(new Date()) });
+  const range = periodRange(period, toIso(new Date()), custom);
+  const f = useMemo(() => financeInRange({ plans: enrollments, expenses, salaries }, range), [enrollments, expenses, salaries, range.from, range.to]);
+  const shownExpenses = expenses.filter((x) => x.date >= range.from && x.date <= range.to).sort((a, b) => b.date.localeCompare(a.date));
   const expected = lessons.reduce((s, l) => s + l.feeKurus * students.filter((x) => x.lessonId === l.id).length, 0);
   const chart = f.monthly.map((m) => ({ month: m.month, Tahsilat: m.collected / 100, Gider: m.expense / 100 }));
 
@@ -30,21 +34,21 @@ export default function Finance() {
     await db.add('expenses', { clubId, title: expense.title.trim(), category: expense.category, date: expense.date, amountKurus: toKurus(expense.amount) });
     setExpense({ ...expense, title: '', amount: '' });
   };
-  const addSalary = async (e: FormEvent) => {
-    e.preventDefault();
-    await db.add('salaries', { clubId, coachId: salary.coachId, date: salary.date, amountKurus: toKurus(salary.amount) });
-    setSalary({ ...salary, amount: '' });
-  };
-  const owed = (coachId: string) => pay.filter((l) => l.coachIds.includes(coachId)).reduce((s, l) => s + l.coachPayKurus, 0);
-  const paid = (coachId: string) => salaries.filter((s) => s.coachId === coachId).reduce((t, s) => t + s.amountKurus, 0);
 
   return (
     <div className="page">
-      <header className="page-head"><div><h1>Gelir gider</h1></div></header>
+      <header className="page-head"><div><h1>Gelir gider</h1><p className="page-meta">{period === 'tumu' ? 'Bütün kayıtlar' : `${dateTr(range.from)} – ${dateTr(range.to)}`}</p></div></header>
+      <section className="card stack" aria-label="Süre">
+        <div className="chips" role="group" aria-label="Süre seç">{PERIODS.map(([key, label]) => <button type="button" key={key} aria-pressed={period === key} className={period === key ? 'chip on' : 'chip'} onClick={() => setPeriod(key)}>{label}</button>)}</div>
+        {period === 'ozel' && <div className="form-grid">
+          <label>Başlangıç<input type="date" value={custom.from} onChange={(e) => setCustom({ ...custom, from: e.target.value })} /></label>
+          <label>Bitiş<input type="date" value={custom.to} onChange={(e) => setCustom({ ...custom, to: e.target.value })} /></label>
+        </div>}
+      </section>
       <section className="stats finance">
         <article><span>Ciro</span><strong className="fit">{money(f.revenueKurus)}</strong></article>
         <article><span>Tahsil edilen</span><strong className="fit">{money(f.collectedKurus)}</strong></article>
-        <article><span>Tahsil edilecek</span><strong className="fit">{money(f.receivableKurus)}</strong></article>
+        <article><span>Vadesi gelen alacak</span><strong className="fit">{money(f.receivableKurus)}</strong></article>
         <article><span>Gider</span><strong className="fit">{money(f.expenseKurus)}</strong></article>
         <article><span>Ödenen maaş</span><strong className="fit">{money(f.salaryKurus)}</strong></article>
         <article><span>Net kâr</span><strong className="fit">{money(f.profitKurus)}</strong></article>
@@ -64,17 +68,9 @@ export default function Finance() {
             <label>Tutar (TL)<input required inputMode="decimal" pattern="[0-9₺ ]+([.,][0-9]+)*" title="Örnek: 1.500 veya 1.500,50" value={expense.amount} onChange={(e) => setExpense({ ...expense, amount: e.target.value })} /></label>
           </div><button className="primary">Gider ekle</button>
         </form>
-        <form className="card stack" onSubmit={addSalary}><h2>Maaş ödemesi</h2>
-          <label>Antrenör<select required value={salary.coachId} onChange={(e) => setSalary({ ...salary, coachId: e.target.value })}><option value="">Seçin</option>{coaches.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-          <div className="form-grid">
-            <label>Tarih<input type="date" required value={salary.date} onChange={(e) => setSalary({ ...salary, date: e.target.value })} /></label>
-            <label>Tutar (TL)<input required inputMode="decimal" pattern="[0-9₺ ]+([.,][0-9]+)*" title="Örnek: 1.500 veya 1.500,50" value={salary.amount} onChange={(e) => setSalary({ ...salary, amount: e.target.value })} /></label>
-          </div><button className="primary">Ödemeyi kaydet</button>
-        </form>
+        <section className="card stack"><h2>Maaş ve borç ödemeleri</h2><p className="muted">Antrenör maaşları ders saati başına, diğer borçlar tek tek Borçlar sayfasında izlenir. Orada girilen ödeme buraya kendiliğinden işlenir.</p><div><Link className="button" to="/borclar">Borçlara git</Link></div></section>
       </div>
-      <section className="card"><h2>Antrenör maaş durumu</h2><div className="table-wrap"><table><thead><tr><th>Antrenör</th><th>Toplam</th><th>Ödenen</th><th>Kalan</th></tr></thead>
-        <tbody>{coaches.map((c) => <tr key={c.id}><td>{c.name}</td><td>{money(owed(c.id))}</td><td>{money(paid(c.id))}</td><td>{money(owed(c.id) - paid(c.id))}</td></tr>)}</tbody></table></div></section>
-      <section className="card"><h2>Giderler</h2><ul className="simple-list">{expenses.map((x) => <li key={x.id}><span>{x.title}<small>{x.category} · {dateTr(x.date)} · {money(x.amountKurus)}</small></span><button className="ghost icon" aria-label={`${x.title} giderini sil`} onClick={() => db.remove('expenses', x.id)}><Trash2 size={16} /></button></li>)}</ul></section>
+      <section className="card"><h2>Giderler</h2>{shownExpenses.length === 0 && <p className="muted">Bu sürede gider yok.</p>}<ul className="simple-list">{shownExpenses.map((x) => <li key={x.id}><span>{x.title}<small>{x.category} · {dateTr(x.date)} · {money(x.amountKurus)}</small></span><button className="ghost icon" aria-label={`${x.title} giderini sil`} onClick={() => db.remove('expenses', x.id)}><Trash2 size={16} /></button></li>)}</ul></section>
     </div>
   );
 }

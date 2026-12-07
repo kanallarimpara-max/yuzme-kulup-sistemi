@@ -32,7 +32,8 @@ export type Club = Row & {
   reminderOff?: boolean;
 };
 /** Antrenör maaşı herkese açık ders kaydından ayrı tutulur. */
-export type LessonPay = Row & { clubId: string; coachIds: string[]; coachPayKurus: number };
+/** Kişi başı kayıt `lessonId_uid` (lessonId, coachId dolu); eski kayıt `lessonId` ve bütün görevliler. */
+export type LessonPay = Row & { clubId: string; coachIds: string[]; coachPayKurus: number; lessonId?: string; coachId?: string };
 export type DiscountCode = Row & { clubId: string; code: string; type: 'percent' | 'amount'; value: number; active: boolean };
 export type PreReg = Row & {
   clubId: string; modelId: string; branchId: string; firstName: string; lastName: string; birthYear: number; gender: 'K' | 'E';
@@ -91,8 +92,10 @@ export type WatchSession = Row & {
   clubId: string; studentId: string; parentId: string; coachId: string; lessonId: string; date: string;
   workoutId?: string; metrics: WatchMetrics; source: 'metin' | 'resim'; edited: boolean;
 };
-export type Expense = Row & { clubId: string; title: string; category: string; date: string; amountKurus: number };
-export type SalaryPayment = Row & { clubId: string; coachId: string; date: string; amountKurus: number; note?: string };
+export type Expense = Row & { clubId: string; title: string; category: string; date: string; amountKurus: number; debtId?: string };
+/** Elle girilen borç; ödemeleri debtId ile gider olarak yazılır. */
+export type Debt = Row & { clubId: string; title: string; creditor: string; amountKurus: number; dueDate: string };
+export type SalaryPayment = Row & { clubId: string; coachId: string; date: string; amountKurus: number; note?: string; lessonId?: string };
 export type AttendanceMark ='geldi' | 'gelmedi' | 'izinli';
 export type AttendanceDoc = Row & { clubId: string; lessonId: string; coachId: string; date: string; marks: Record<string, AttendanceMark> };
 export type SwimResult = Row & {

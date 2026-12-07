@@ -1,5 +1,5 @@
 import { Camera, FileUp, MessagesSquare, Target, Baby, BadgePlus, Banknote, BookOpen, Building2, CalendarCheck, CalendarDays, ClipboardCheck, Coins, Dumbbell, ShoppingBag, Store, Wallet as Wallet2, LayoutDashboard, LineChart as LineChartIcon, Medal, Palette, Settings, Timer, UserPlus, Users, Waves } from 'lucide-react';
-import { Award, Bell, ChevronDown, Flag, Gauge, Menu, Phone, Radio, Settings2, Sparkles, Watch, X } from 'lucide-react';
+import { Award, Bell, ChevronDown, Flag, Gauge, Menu, Phone, Radio, ReceiptText, Settings2, Sparkles, Watch, X } from 'lucide-react';
 import { buildMenu, groupOf } from './lib/navGroups';
 import { groupBadge } from './lib/menuBadges';
 import { useMenuBadges } from './lib/useMenuBadges';
@@ -40,6 +40,7 @@ import SettingsPage from './pages/Settings';
 import TempPasswordNotice from './pages/TempPasswordNotice';
 import Social from './pages/Social';
 import Finance from './pages/admin/Finance';
+import Debts from './pages/admin/Debts';
 import Staff from './pages/admin/Staff';
 import ParentHome from './pages/parent/ParentHome';
 import WorkoutValues from './pages/parent/WorkoutValues';
@@ -66,6 +67,7 @@ const NAV: NavItem[] = [
   { to: '/panel', label: 'Panel', icon: LayoutDashboard, roles: ['super', 'admin', 'secretary', 'coach', 'parent'] },
   { to: '/dersler', label: 'Ders saatleri', icon: BookOpen, roles: ['admin'] },
   { to: '/finans', label: 'Gelir gider', icon: Banknote, roles: ['admin'] },
+  { to: '/borclar', label: 'Borçlar', icon: ReceiptText, roles: ['admin'] },
   { to: '/doluluk', label: 'Dönem doluluğu', icon: Gauge, roles: ['admin', 'secretary'] },
   { to: '/personel', label: 'Personel', icon: BadgePlus, roles: ['admin'] },
   { to: '/sporcularim', label: 'Sporcularım', icon: Baby, roles: ['parent'] },
@@ -77,18 +79,18 @@ const NAV: NavItem[] = [
   { to: '/ogrencilerim', label: 'Öğrencilerim', icon: Users, roles: ['coach'] },
   { to: '/derece', label: 'Antrenman derecesi', icon: Medal, roles: ['coach'] },
   { to: '/yaris-gunu', label: 'Yarış günü', icon: Flag, roles: ['coach', 'admin'] },
-  { to: '/beceri', label: 'Beceri karnesi', icon: Award, roles: ['coach', 'admin'] },
+  { to: '/beceri', label: 'Beceri karnesi', icon: Award, roles: ['coach'] },
   { to: '/takvim', label: 'Yarış takvimi', icon: CalendarDays, roles: ['admin', 'coach', 'parent'] },
   { to: '/antrenman-degerleri', label: 'Antrenman değerleri', icon: Watch, roles: ['parent'] },
   { to: '/beslenme', label: 'Beslenme', icon: CalendarDays, roles: ['coach', 'parent'] },
   { to: '/sezon-plani', label: 'Sezon planı', icon: CalendarDays, roles: ['admin', 'coach', 'parent'] },
   { to: '/canli-sonuclar', label: 'Canlı sonuçlar', icon: Radio, roles: ['admin', 'secretary', 'coach', 'parent'] },
   { to: '/performans', label: 'Performans', icon: LineChartIcon, roles: ['coach', 'admin', 'parent'] },
-  { to: '/ders-analizi', label: 'Ders analizi', icon: Sparkles, roles: ['coach', 'admin'] },
+  { to: '/ders-analizi', label: 'Ders analizi', icon: Sparkles, roles: ['coach'] },
   { to: '/barajlar', label: 'Barajlar', icon: Target, roles: ['admin', 'coach', 'parent'] },
   { to: '/antrenman', label: 'Antrenman', icon: Dumbbell, roles: ['coach'] },
   { to: '/musaitlik', label: 'Dersler ve müsaitlik', icon: CalendarCheck, roles: ['coach'] },
-  { to: '/kronometre/kontrol', label: 'Kronometre', icon: Timer, roles: ['coach', 'admin'] },
+  { to: '/kronometre/kontrol', label: 'Kronometre', icon: Timer, roles: ['coach'] },
   { to: '/mesajlar', label: 'Mesajlar', icon: MessagesSquare, roles: ['super', 'admin', 'secretary', 'coach', 'parent'] },
   { to: '/sosyal', label: 'Sosyal', icon: Camera, roles: ['super', 'admin', 'secretary', 'coach', 'parent'] },
   { to: '/duyurular', label: 'Duyurular', icon: Bell, roles: ['admin', 'secretary', 'coach', 'parent'] },
@@ -239,6 +241,7 @@ export default function App() {
         <Route path="/mesajlar" element={<Chat />} />
         <Route path="/sosyal" element={<Social />} />
         <Route path="/finans" element={<Finance />} />
+        <Route path="/borclar" element={<Debts />} />
         <Route path="/personel" element={<Staff />} />
         <Route path="/sporcularim" element={<ParentHome />} />
         <Route path="/antrenman-degerleri" element={<WorkoutValues />} />

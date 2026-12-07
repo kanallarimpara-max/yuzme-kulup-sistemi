@@ -118,6 +118,13 @@ const crossClub = [
   no('başka kulüp yöneticisi kulüp ayarlarını değiştiremez', () => updateDoc(doc(X, 'clubs', 'c1'), { name: 'Ele geçirildi' })),
   no('başka kulüp yöneticisi ön kayıt görünümünü değiştiremez', () => updateDoc(doc(X, 'clubs', 'c1'), { preRegLook: { title: 'x' } })),
   ok('yönetici kendi kulübünün giderlerini görür', () => getDocs(q(M, 'expenses', ['clubId', 'c1']))),
+  ok('yönetici borç ekler', () => setDoc(doc(M, 'debts', 'd1'), { clubId: 'c1', title: 'Malzeme', creditor: 'Mağaza', amountKurus: 5000, dueDate: '2026-12-30' })),
+  ok('yönetici borçları görür', () => getDocs(q(M, 'debts', ['clubId', 'c1']))),
+  no('başka kulüp yöneticisi borçları göremez', () => getDocs(q(X, 'debts', ['clubId', 'c1']))),
+  no('antrenör borç ekleyemez', () => setDoc(doc(C, 'debts', 'd2'), { clubId: 'c1', title: 'Malzeme', creditor: 'Mağaza', amountKurus: 5000, dueDate: '2026-12-30' })),
+  no('sekreter borçları göremez', () => getDocs(q(S, 'debts', ['clubId', 'c1']))),
+  no('borca bilinmeyen alan yazılamaz', () => setDoc(doc(M, 'debts', 'd3'), { ...{ clubId: 'c1', title: 'Malzeme', creditor: 'Mağaza', amountKurus: 5000, dueDate: '2026-12-30' }, x: 1 })),
+  no('sıfır tutarlı borç yazılamaz', () => setDoc(doc(M, 'debts', 'd4'), { ...{ clubId: 'c1', title: 'Malzeme', creditor: 'Mağaza', amountKurus: 5000, dueDate: '2026-12-30' }, amountKurus: 0 })),
   ok('yönetici kendi kulübünün öğrencilerini görür', () => getDocs(q(M, 'students', ['clubId', 'c1']))),
 ];
 

@@ -6,6 +6,7 @@ import { db, newId, useCollection } from '../../lib/store';
 import { coachFit, lessonEndDate, toIso, type CoachFit } from '../../lib/rules';
 import { dateTr, dayNames, money, toKurus, WEEKDAYS } from '../../lib/format';
 import type { Availability, Branch, Lesson, Notice, TrainingModel, User } from '../../lib/types';
+import { CoachWeekTable } from './CoachWeekTable';
 
 const FIT: Record<CoachFit, { label: string; cls: string }> = {
   uygun: { label: 'Müsait', cls: 'good' },
@@ -116,6 +117,9 @@ export default function Lessons() {
               </label>
             );
           })}</div>
+        </fieldset>
+        <fieldset><legend>Antrenörün haftası</legend>
+          <CoachWeekTable coaches={form.coachIds.length ? coaches.filter((c) => form.coachIds.includes(c.id)) : coaches} branchId={form.branchId} draft={draft} slots={slots} lessons={lessons} />
         </fieldset>
         {!timeValid && <p className="error" role="alert">Bitiş saati başlangıçtan sonra olmalı.</p>}
         <div className="form-actions">

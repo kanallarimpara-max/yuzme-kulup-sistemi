@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Yayın: hosting+rules+indexes, APK, EXE
+Ders görevleri (baş/yardımcı/stajyer), terfi, kurallar
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Yayın: hosting+rules+indexes, APK, EXE
 
 ## Son kayıtlar
 
+- 2026-12-08: Yönetici menüsünden beceri/analiz/kronometre kalktı; ders açarken antrenör haftası tablosu (coachGrid); Borçlar sayfası (ders saati başına maaş, elle borç, ödeme penceresi) ve gelir gider süre süzgeci; kural testleri henüz çalışmadı
 - 2026-12-08: Veli paneli (sıradaki dersler, cevap bekleyenler, son antrenman/duyurular), Sporcularım sadeleşti, menüde yeni içerik noktası (menuSeen, Scope.after, dizinler); 201 test, 518 kural testi
 - 2026-12-08: Saat PDF yükleme ana sayfadan Antrenman > Antrenman değerleri sayfasına taşındı (/antrenman-degerleri, yalnız kulüp velisi)
 - 2026-12-08: Resimli saat PDF'i cihazda Tesseract.js ile okunur, Worker yalnız adı silinmiş metin alır; 189 test, 59 Worker testi
