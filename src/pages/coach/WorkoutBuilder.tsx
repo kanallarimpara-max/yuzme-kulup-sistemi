@@ -1,12 +1,13 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { CalendarPlus, Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
+import { CalendarPlus, Eye, EyeOff, Plus, Trash2, Watch } from 'lucide-react';
 import { db, useCollection } from '../../lib/store';
 import { toIso } from '../../lib/rules';
 import { dateTr, STROKE_LABEL } from '../../lib/format';
 import { totalMs } from '../../lib/timer';
 import { prepareAfterSave } from '../../lib/worker';
 import { copyToDay, isShared, lessonFields, planToDrafts, withSharing, workoutLesson, type AiPlanDay, type SetDraft } from '../../lib/aiWorkout';
-import type { Workout } from '../../lib/types';
+import { watchScope } from '../../lib/access';
+import type { WatchSession, Workout } from '../../lib/types';
 import { useCoachData } from './useCoachData';
 import { WorkoutNote } from '../WorkoutNote';
 import { AiWorkoutSuggest } from './AiWorkoutSuggest';
@@ -16,6 +17,8 @@ const blank = (): SetDraft => ({ name: '', reps: 4, distance: 100, stroke: 'Serb
 export default function WorkoutBuilder() {
   const { user, clubId, lessons, students, branchName } = useCoachData();
   const workouts = useCollection<Workout>('workouts', { clubId });
+  const watch = useCollection<WatchSession>('watchSessions', watchScope(user));
+  const [watchOpen, setWatchOpen] = useState('');
   const [title, setTitle] = useState('');
   const [lessonId, setLessonId] = useState('');
   const [date, setDate] = useState(toIso(new Date()));
@@ -123,6 +126,8 @@ export default function WorkoutBuilder() {
         <ul className="simple-list">{mine.map((w) => {
           const own = workoutLesson(w);
           const open = assign?.id === w.id;
+          const readings = watch.filter((x) => x.workoutId === w.id);
+          const athlete = (id: string) => { const s = students.find((x) => x.id === id); return s ? `${s.firstName} ${s.lastName}` : 'Sporcu'; };
           return (
             <li key={w.id} className="workout-row">
               <span>{w.title}{club && own && !isShared(w) && <span className="badge"> Velilerden gizli</span>}
@@ -130,8 +135,12 @@ export default function WorkoutBuilder() {
                 <WorkoutNote text={w.description} /></span>
               <span className="form-actions">
                 <button type="button" onClick={() => setAssign(open ? null : { id: w.id, date: toIso(new Date()), lessonId: own, shared: club && (isShared(w) || !own) })}><CalendarPlus size={16} />Yeni güne ata</button>
+                {readings.length > 0 && <button type="button" aria-expanded={watchOpen === w.id} onClick={() => setWatchOpen(watchOpen === w.id ? '' : w.id)}><Watch size={16} />{readings.length} saat verisi</button>}
                 {club && own && <button type="button" className="ghost" onClick={() => toggleShare(w)}>{isShared(w) ? <><EyeOff size={16} />Velilerden gizle</> : <><Eye size={16} />Velilerle paylaş</>}</button>}
               </span>
+              {watchOpen === w.id && readings.length > 0 && <ul className="plain assign-form" aria-label="Saat verileri">{readings.map((x) => (
+                <li key={x.id}><strong>{athlete(x.studentId)}</strong><small className="muted"> · {[x.metrics.avgHr && `Ort. nabız ${x.metrics.avgHr}`, x.metrics.maxHr && `En yüksek ${x.metrics.maxHr}`, x.metrics.avgSpo2 && `Oksijen %${x.metrics.avgSpo2}`, x.metrics.calories && `${x.metrics.calories} kcal`].filter(Boolean).join(' · ')}</small></li>
+              ))}</ul>}
               {open && assign && <div className="form-grid assign-form">
                 <label>Gün<input type="date" value={assign.date} onChange={(e) => setAssign({ ...assign, date: e.target.value })} /></label>
                 <label>Ders<select value={assign.lessonId} onChange={(e) => setAssign({ ...assign, lessonId: e.target.value })}><option value="">Seçin</option>{lessons.map((l) => <option key={l.id} value={l.id}>{branchName(l.branchId)} · {l.name}</option>)}</select></label>

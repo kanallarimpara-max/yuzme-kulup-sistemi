@@ -83,3 +83,16 @@ describe('velinin onayladığı değerler', () => {
       .toEqual({ avgHr: 142, device: 'Garmin', laps: [{ distanceM: 50, durationSec: 55 }] });
   });
 });
+
+describe('saat verisi sorgu kapsamı', () => {
+  const u = (role: string, extra = {}) => ({ id: 'u1', clubId: 'c1', role, name: 'x', tag: '@x', isPublic: false, ...extra }) as never;
+  it('her rol yalnız kuralın izin verdiği kayıtları sorgular', async () => {
+    const { watchScope } = await import('./access');
+    expect(watchScope(u('coach'))).toEqual({ clubId: 'c1', eq: ['coachId', 'u1'] });
+    expect(watchScope(u('admin'))).toEqual({ clubId: 'c1' });
+    expect(watchScope(u('parent'))).toEqual({ clubId: 'c1', eq: ['parentId', 'u1'] });
+    expect(watchScope(u('secretary'))).toEqual({ skip: true });
+    expect(watchScope(u('coach', { accountPlan: 'trainer' }))).toEqual({ skip: true });
+    expect(watchScope(null)).toEqual({ skip: true });
+  });
+});

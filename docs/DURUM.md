@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Task 6: antrenör ekranları
+Task 7: analizlere watch özeti
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Task 6: antrenör ekranları
 
 ## Son kayıtlar
 
+- 2026-12-08: Saat verisi Task 6: antrenör ekranları (Antrenmanlarım N saat verisi, Ders analizi ort. nabız sütunu, Performans saat tablosu WatchHistory) + watchScope testi
 - 2026-12-08: Saat verisi Task 5: veli ekranı WatchUpload.tsx (onay, PDF oku, değer düzeltme, aynı gün değiştirme, sil, onayı geri çek) + cleanMetrics testi
 - 2026-12-08: Saat verisi Task 4: src/lib/watchPdf.ts (pdfjs metin, yazısızsa JPEG sayfa, ad silme, 10 MB/PDF denetimi) + worker.ts readWatch + 2 test
 - 2026-12-08: Saat verisi Task 3: firestore.rules healthConsents + watchSessions (onaylı veli kendi çocuğu, antrenör kendi öğrencisi, yönetici kulübü) + 21 kural testi, 512/512

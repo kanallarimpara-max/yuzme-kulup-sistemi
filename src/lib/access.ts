@@ -48,3 +48,12 @@ export function ownScope(user: User | null | undefined, field: string): Scope {
 export function noticeScope(user: User): Scope {
   return user.clubId ? { clubId: user.clubId, contains: ['recipientIds', user.id] } : { contains: ['recipientIds', user.id] };
 }
+
+/** Saat verisi: antrenör kendi öğrencilerini, yönetici kulübü, veli kendi çocuklarını görür (firestore.rules watchSessions). */
+export function watchScope(user: User | null | undefined): Scope {
+  if (!user || user.accountPlan) return SKIP;
+  if (user.role === 'coach') return { clubId: user.clubId, eq: ['coachId', user.id] };
+  if (user.role === 'admin') return { clubId: user.clubId };
+  if (user.role === 'parent') return { clubId: user.clubId, eq: ['parentId', user.id] };
+  return SKIP;
+}

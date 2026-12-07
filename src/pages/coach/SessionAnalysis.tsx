@@ -10,6 +10,7 @@ import { aiGroupPayload, athleteProfile, groupSummary, STROKES, type EventBest }
 import { aiSession, workerEnabled } from '../../lib/worker';
 import type { SwimResult } from '../../lib/types';
 import { useCoachData } from './useCoachData';
+import { useWatchSummaries } from '../../lib/useWatchSummaries';
 
 
 const pct = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}%${Math.abs(n).toLocaleString('tr-TR')}`;
@@ -30,6 +31,7 @@ export default function SessionAnalysis() {
   const { user, lessons, students, branchName } = useCoachData();
   const results = useCollection<SwimResult>('results', athleteRecordScope(user));
   const { standards } = useStandards();
+  const { summaryOf } = useWatchSummaries(user);
   const [now, setNow] = useState(() => new Date());
   const [picked, setPicked] = useState('');
   const [busy, setBusy] = useState(false);
@@ -97,7 +99,7 @@ export default function SessionAnalysis() {
       <section className="card stack">
         <h2>Sporcular</h2>
         {roster.length === 0 ? <p className="muted">Bu derste öğrenci yok.</p> : <div className="table-wrap"><table className="analysis-table">
-          <thead><tr><th>Sporcu</th><th>Güçlü</th><th>Eksik</th>{STROKES.map((s) => <th key={s}>{STROKE_LABEL[s]}</th>)}<th>Antrenman / yarış</th></tr></thead>
+          <thead><tr><th>Sporcu</th><th>Güçlü</th><th>Eksik</th>{STROKES.map((s) => <th key={s}>{STROKE_LABEL[s]}</th>)}<th>Antrenman / yarış</th><th>Ort. nabız (30 gün)</th></tr></thead>
           <tbody>{profiles.map((p) => (
             <tr key={p.studentId}>
               <td><strong>{name(p.studentId)}</strong><small className="muted"> {p.age} yaş</small></td>
@@ -105,6 +107,7 @@ export default function SessionAnalysis() {
               <td>{p.weakest ? STROKE_LABEL[p.weakest] : p.untested.length === STROKES.length ? 'Derece yok' : '—'}</td>
               {p.strokes.map((s) => <td key={s.stroke}>{!s.race && !s.training ? <span className="muted">Ölçülmedi</span> : <><Cell best={s.race} kind="Yarış" /><Cell best={s.training} kind="Antrenman" /></>}</td>)}
               <td>{p.raceTrainingGap === null ? '—' : `%${p.raceTrainingGap.toLocaleString('tr-TR')} yavaş`}</td>
+              <td>{(() => { const w = summaryOf(p.studentId); return w?.avgHr ? <>{w.avgHr.toLocaleString('tr-TR')}<small className="muted"> {w.sessions} kayıt</small></> : '—'; })()}</td>
             </tr>
           ))}</tbody>
         </table></div>}

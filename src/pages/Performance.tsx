@@ -3,7 +3,8 @@ import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YA
 import { AthleteRank } from './NationalRanks';
 import { useSession } from '../lib/session';
 import { useCollection } from '../lib/store';
-import { athleteRecordScope, studentScope } from '../lib/access';
+import { athleteRecordScope, studentScope, watchScope } from '../lib/access';
+import { WatchHistory } from './WatchHistory';
 import { useAttendance } from '../lib/useAttendance';
 import { aiAnalysis, workerEnabled } from '../lib/worker';
 import { analyzeAthlete, formatSwimTime, passedStandards } from '../lib/rules';
@@ -11,13 +12,17 @@ import { dateTr, STROKE_LABEL } from '../lib/format';
 import { groupLabel } from '../lib/standardData';
 import { useStandards } from '../lib/useStandards';
 import { lapSegments } from '../lib/splits';
-import { isRaceResult, type CoachComment, type Student, type SwimResult } from '../lib/types';
+import { isRaceResult, type CoachComment, type Student, type SwimResult, type WatchSession, type Workout } from '../lib/types';
 
 export default function Performance() {
   const { user } = useSession();
   const allStudents = useCollection<Student>('students', studentScope(user));
   const results = useCollection<SwimResult>('results', athleteRecordScope(user));
   const comments = useCollection<CoachComment>('comments', athleteRecordScope(user));
+  const watch = useCollection<WatchSession>('watchSessions', watchScope(user));
+  const watchLessons = [...new Set(allStudents.map((s) => s.lessonId).filter(Boolean))].sort();
+  // Veli yalnız çocuğunun dersindeki paylaşılan antrenmanları okuyabilir.
+  const workouts = useCollection<Workout>('workouts', !user || !watch.length ? { skip: true } : user.role === 'parent' ? { clubId: user.clubId, within: ['lessonId', watchLessons] } : { clubId: user.clubId });
   const attendance = useAttendance(user);
   const { standards } = useStandards();
   const [picked, setPicked] = useState('');
@@ -80,6 +85,7 @@ export default function Performance() {
         <article><span>Devam</span><strong>{marks.length ? `%${Math.round((present / marks.length) * 100)}` : '—'}</strong></article>
         <article><span>Geçilen baraj</span><strong>{passed.length}</strong></article>
       </section>
+      {!user?.accountPlan && <WatchHistory sessions={watch.filter((w) => w.studentId === student.id)} workouts={workouts} />}
       <section className="card">
         <div className="page-head"><h2>Gelişim</h2><select aria-label="Derece türü" className="auto" value={mode} onChange={(e) => setMode(e.target.value as 'yaris' | 'antrenman')}><option value="yaris">Yarış dereceleri</option><option value="antrenman">Antrenman dereceleri</option></select>{analysis.trends.length > 0 && <select aria-label="Branş" className="auto" value={activeKey} onChange={(e) => setEventKey(e.target.value)}>{analysis.trends.map((t) => <option key={`${t.stroke}-${t.distance}`} value={`${t.stroke}-${t.distance}`}>{t.distance} m {STROKE_LABEL[t.stroke]}</option>)}</select>}</div>
         {chart.length === 0 ? <p className="muted">Henüz derece yok.</p> : (
