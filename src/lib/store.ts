@@ -278,3 +278,18 @@ export function useMerged<T extends Row>(name: string, first: Scope, second: Sco
   const b = useCollection<T>(name, second);
   return useMemo(() => [...new Map([...a, ...b].map((r) => [r.id, r])).values()], [a, b]);
 }
+
+/** Bir sorgunun o anki sonucunu bir kez okur ve dinleyiciyi kapatır. İzin hatasında boş liste döner. */
+export function listOnce<T extends Row>(store: Pick<DataStore, 'watch'>, name: string, scope: Scope): Promise<T[]> {
+  return new Promise((resolve) => {
+    let done = false;
+    let stop: (() => void) | undefined;
+    stop = store.watch(name, scope, (rows) => {
+      if (done) return;
+      done = true;
+      resolve(rows as T[]);
+      // Dinleyici ilk sonucu watch dönmeden verebilir; kapatma bir sonraki adıma bırakılır.
+      queueMicrotask(() => stop?.());
+    });
+  });
+}

@@ -52,6 +52,22 @@ export const WATCH_RANGES: Record<MetricKey, [number, number]> = {
   avgSpo2: [70, 100], minSpo2: [70, 100], calories: [1, 5000], avgStrokeRate: [5, 120], swolf: [10, 200], poolLengthM: [15, 100],
 };
 
+export type { MetricKey };
+
+/** Onay formundaki yazıyı sayıya çevirir: virgül ondalıktır, süre dakika yazılır ve saniye saklanır. */
+export function parseMetricInput(key: MetricKey, raw: string): number | undefined {
+  const text = raw.trim().replace(',', '.');
+  if (!text || !/^\d+(\.\d+)?$/.test(text)) return undefined;
+  const n = Number(text);
+  return key === 'durationSec' ? Math.round(n * 60) : n;
+}
+
+export function formatMetricInput(key: MetricKey, n: number | undefined): string {
+  if (n === undefined) return '';
+  const shown = key === 'durationSec' ? Math.round((n / 60) * 10) / 10 : n;
+  return String(shown).replace('.', ',');
+}
+
 /** Velinin düzelttiği değerlerden yalnız geçerli olanlar kaydedilir. */
 export function cleanMetrics(m: WatchMetrics): WatchMetrics {
   const out: WatchMetrics = {};

@@ -29,12 +29,26 @@ function toNumber(value, key) {
   if (key === 'durationSec' && /^\d{1,2}(:\d{2}){1,2}$/.test(text)) {
     return text.split(':').map(Number).reduce((total, part) => total * 60 + part, 0);
   }
+  // "62 dk", "1 sa 5 dk", "45 min": birimli süre parçaları toplanır.
+  if (key === 'durationSec' && /\p{L}/u.test(text)) {
+    let total = 0;
+    let found = false;
+    for (const [, num, unit] of text.matchAll(/(\d+(?:[.,]\d+)?)\s*(saat|sa|hours?|hrs?|h|dakika|dak|dk|minutes?|mins?|min|saniye|sn|sec|s)?/gu)) {
+      const n = Number(num.replace(',', '.'));
+      const scale = /^(saat|sa|hour|hours|hr|hrs|h)$/.test(unit ?? '') ? 3600 : /^(dakika|dak|dk|minute|minutes|min|mins)$/.test(unit ?? '') ? 60 : 1;
+      total += n * scale;
+      found = true;
+    }
+    return found ? total : null;
+  }
   const raw = text.match(/-?\d[\d.,]*/)?.[0];
   if (!raw) return null;
-  const plain = /^\d{1,3}(,\d{3})+$/.test(raw) ? raw.replace(/,/g, '') : /^\d{1,3}(\.\d{3})+$/.test(raw) ? raw.replace(/\./g, '') : raw.replace(',', '.');
+  // Kilometrede virgül ondalıktır ("1,500 km" = 1,5 km); metrede "1,400 m" binlik ayırıcıdır.
+  const km = key === 'distanceM' && /\d\s*km/.test(text);
+  const plain = km ? raw.replace(',', '.') : /^\d{1,3}(,\d{3})+$/.test(raw) ? raw.replace(/,/g, '') : /^\d{1,3}(\.\d{3})+$/.test(raw) ? raw.replace(/\./g, '') : raw.replace(',', '.');
   let n = Number(plain);
   if (!Number.isFinite(n)) return null;
-  if (key === 'distanceM' && /\bkm\b/.test(text)) n *= 1000;
+  if (km) n *= 1000;
   return n;
 }
 

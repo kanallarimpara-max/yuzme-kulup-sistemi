@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Trash2, Upload, Watch } from 'lucide-react';
-import { db, useCollection } from '../../lib/store';
+import { db, listOnce, useCollection } from '../../lib/store';
 import { dateTr, istanbulDate } from '../../lib/format';
-import { cleanMetrics, distanceMismatch, watchSessionId, workoutDistance } from '../../lib/watch';
+import { cleanMetrics, distanceMismatch, formatMetricInput, parseMetricInput, watchSessionId, workoutDistance, type MetricKey } from '../../lib/watch';
 import { prepareWatchRequest } from '../../lib/watchPdf';
 import { readWatch, workerEnabled } from '../../lib/worker';
 import type { Student, User, WatchMetrics, WatchSession, Workout } from '../../lib/types';
@@ -10,17 +10,16 @@ import type { Student, User, WatchMetrics, WatchSession, Workout } from '../../l
 const CONSENT_VERSION = 1;
 const CONSENT_TEXT = 'Çocuğumun saatinden alınan nabız ve oksijen verisinin kulüp antrenörüyle paylaşılmasına ve adsız olarak yapay zekâ ile değerlendirilmesine izin veriyorum.';
 
-type Field = Exclude<keyof WatchMetrics, 'laps' | 'device'>;
+type Field = MetricKey;
 const FIELDS: [Field, string][] = [
   ['avgHr', 'Ortalama nabız'], ['maxHr', 'En yüksek nabız'], ['minHr', 'En düşük nabız'],
   ['avgSpo2', 'Ortalama oksijen (%)'], ['minSpo2', 'En düşük oksijen (%)'], ['calories', 'Kalori (kcal)'],
   ['durationSec', 'Süre (dk)'], ['distanceM', 'Saatin mesafesi (m)'], ['avgStrokeRate', 'Kulaç / dk'], ['swolf', 'SWOLF'], ['poolLengthM', 'Havuz (m)'],
 ];
-// Süre formda dakika olarak gösterilir, saniye olarak saklanır.
-const shown = (key: Field, m: WatchMetrics) => (m[key] === undefined ? '' : key === 'durationSec' ? String(Math.round((m[key]! / 60) * 10) / 10) : String(m[key]));
-const stored = (key: Field, value: string) => (value.trim() === '' ? undefined : key === 'durationSec' ? Math.round(Number(value.replace(',', '.')) * 60) : Number(value.replace(',', '.')));
-
-type Draft = { read: WatchMetrics; metrics: WatchMetrics; source: WatchSession['source'] };
+// Form yazıyı olduğu gibi tutar ("97," yazılırken virgül kaybolmaz); sayıya kayıtta çevrilir.
+type Draft = { read: WatchMetrics; inputs: Partial<Record<Field, string>>; source: WatchSession['source'] };
+const draftOf = (read: WatchMetrics, source: WatchSession['source']): Draft => ({ read, source, inputs: Object.fromEntries(FIELDS.map(([k]) => [k, formatMetricInput(k, read[k])])) });
+const metricsOf = (d: Draft): WatchMetrics => ({ ...(d.read.laps ? { laps: d.read.laps } : {}), ...(d.read.device ? { device: d.read.device } : {}), ...Object.fromEntries(FIELDS.flatMap(([k]) => { const n = parseMetricInput(k, d.inputs[k] ?? ''); return n === undefined ? [] : [[k, n]]; })) });
 
 /** Velinin akıllı saat PDF'ini yüklediği bölüm. PDF tarayıcıda okunur, hiçbir yere yüklenmez. */
 export function WatchUpload({ user, students, workouts }: { user: User; students: Student[]; workouts: Workout[] }) {
@@ -56,7 +55,9 @@ export function WatchUpload({ user, students, workouts }: { user: User; students
     setError('');
     try {
       // Önce kayıtlar silinir; yarıda kalırsa onay durur ve veli yeniden deneyebilir.
-      for (const s of sessions) await db.remove('watchSessions', s.id);
+      // Ekrandaki liste henüz yüklenmemiş olabilir; kulüp filtresi olmadan güncel liste okunur.
+      const fresh = await listOnce<WatchSession>(db, 'watchSessions', { eq: ['parentId', user.id] });
+      for (const id of new Set([...fresh, ...sessions].map((s) => s.id))) await db.remove('watchSessions', id);
       await db.remove('healthConsents', user.id);
       setConsent(false); reset(); setStatus('Onay geri çekildi, saat verileri silindi.');
     } catch { setError('Silme tamamlanamadı. Yeniden deneyin.'); }
@@ -68,9 +69,9 @@ export function WatchUpload({ user, students, workouts }: { user: User; students
     try {
       const names = students.flatMap((s) => [s.firstName, s.lastName]).concat(user.name);
       const r = await readWatch(await prepareWatchRequest(file, names));
-      setDraft({ read: r.metrics, metrics: r.metrics, source: r.source });
+      setDraft(draftOf(r.metrics, r.source));
     } catch (err) {
-      setDraft({ read: {}, metrics: {}, source: 'metin' });
+      setDraft(draftOf({}, 'metin'));
       setError(`${(err as Error).message || 'Bu dosyadan veri okunamadı.'} Değerleri elle girebilirsin.`);
     } finally { setBusy(false); }
   };
@@ -80,9 +81,9 @@ export function WatchUpload({ user, students, workouts }: { user: User; students
     if (!draft) return;
     const id = watchSessionId(student.id, date);
     if (sessions.some((s) => s.id === id) && !replace) { setReplace(true); return; }
-    const metrics = cleanMetrics(draft.metrics);
+    const metrics = cleanMetrics(metricsOf(draft));
     if (!Object.keys(metrics).some((k) => k !== 'device' && k !== 'laps')) { setError('En az bir değer girin.'); return; }
-    const edited = FIELDS.some(([k]) => draft.metrics[k] !== draft.read[k]);
+    const edited = FIELDS.some(([k]) => metrics[k] !== draft.read[k]);
     try {
       await db.put('watchSessions', id, {
         clubId: student.clubId, studentId: student.id, parentId: user.id, coachId: student.coachId, lessonId: student.lessonId, date,
@@ -108,15 +109,15 @@ export function WatchUpload({ user, students, workouts }: { user: User; students
         <small className="muted">Yazısı olmayan (resim) PDF'te sayfanın resmi okunur. Sayfada ad yazıyorsa yapay zekâ servisine gider; servis veriyi saklamaz.</small>
         <div className="form-actions">
           <button type="button" className="primary" disabled={!file || busy || !workerEnabled} onClick={read}><Upload size={16} />{busy ? 'Okunuyor…' : 'PDF\'i oku'}</button>
-          <button type="button" onClick={() => { setDraft({ read: {}, metrics: {}, source: 'metin' }); setError(''); }}>Elle gir</button>
+          <button type="button" onClick={() => { setDraft(draftOf({}, 'metin')); setError(''); }}>Elle gir</button>
         </div>
         {draft && <form className="stack" onSubmit={save}>
           <h3>Değerleri kontrol et</h3>
           <div className="form-grid">{FIELDS.map(([key, label]) => (
-            <label key={key}>{label}<input inputMode="decimal" value={shown(key, draft.metrics)} onChange={(e) => setDraft({ ...draft, metrics: { ...draft.metrics, [key]: stored(key, e.target.value) } })} /></label>
+            <label key={key}>{label}<input inputMode="decimal" value={draft.inputs[key] ?? ''} aria-invalid={Boolean(draft.inputs[key]?.trim()) && parseMetricInput(key, draft.inputs[key]!) === undefined} onChange={(e) => setDraft({ ...draft, inputs: { ...draft.inputs, [key]: e.target.value } })} /></label>
           ))}</div>
-          {draft.metrics.laps?.length ? <small className="muted">{draft.metrics.laps.length} tur okundu{draft.metrics.device ? ` · ${draft.metrics.device}` : ''}.</small> : null}
-          {distanceMismatch(draft.metrics.distanceM, plan) && <p className="help-note">Saatin mesafesi ({draft.metrics.distanceM} m) antrenmandan ({plan} m) çok farklı. Doğru günü seçtiğini kontrol et; analizde antrenmanın mesafesi kullanılır.</p>}
+          {draft.read.laps?.length ? <small className="muted">{draft.read.laps.length} tur okundu{draft.read.device ? ` · ${draft.read.device}` : ''}.</small> : null}
+          {distanceMismatch(metricsOf(draft).distanceM, plan) && <p className="help-note">Saatin mesafesi ({metricsOf(draft).distanceM} m) antrenmandan ({plan} m) çok farklı. Doğru günü seçtiğini kontrol et; analizde antrenmanın mesafesi kullanılır.</p>}
           {replace && <p className="help-note">Bu güne ait kayıt var. Kaydet'e yeniden basarsan eskisinin yerine geçer.</p>}
           <div className="form-actions"><button className="primary">{replace ? 'Evet, değiştir' : 'Kaydet'}</button><button type="button" className="ghost" onClick={reset}>Vazgeç</button></div>
         </form>}

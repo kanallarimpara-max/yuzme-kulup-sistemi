@@ -97,3 +97,27 @@ describe('saat verisi sorgu kapsamı', () => {
     expect(watchScope(null)).toEqual({ skip: true });
   });
 });
+
+describe('onay geri çekmede güncel kayıt listesi', () => {
+  it('dinleyici ilk sonucu hemen verse de bir kez okunur ve dinleyici kapanır', async () => {
+    const { listOnce } = await import('./store');
+    let open = 0;
+    const store = { watch: (_n: string, _s: object, listener: (rows: { id: string }[]) => void) => { open += 1; listener([{ id: 'a' }, { id: 'b' }]); return () => { open -= 1; }; } };
+    await expect(listOnce(store as never, 'watchSessions', { eq: ['parentId', 'p1'] })).resolves.toEqual([{ id: 'a' }, { id: 'b' }]);
+    expect(open).toBe(0);
+  });
+});
+
+describe('onay formundaki sayı girişi', () => {
+  it('virgüllü ondalık okunur, süre dakikadan saniyeye çevrilir, geçersiz yazı boş sayılır', async () => {
+    const { parseMetricInput, formatMetricInput } = await import('./watch');
+    expect(parseMetricInput('durationSec', '45,5')).toBe(2730);
+    expect(parseMetricInput('avgSpo2', '97,5')).toBe(97.5);
+    expect(parseMetricInput('avgHr', ' 142 ')).toBe(142);
+    expect(parseMetricInput('avgHr', 'abc')).toBeUndefined();
+    expect(parseMetricInput('avgHr', '')).toBeUndefined();
+    expect(formatMetricInput('durationSec', 2730)).toBe('45,5');
+    expect(formatMetricInput('avgSpo2', 97.5)).toBe('97,5');
+    expect(formatMetricInput('avgHr', undefined)).toBe('');
+  });
+});

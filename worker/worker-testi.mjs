@@ -535,6 +535,10 @@ const checks = [
   ['saat değerleri aralık dışındaysa atılır, hiç değer yoksa okunamadı döner', async () => {
     assert.deepEqual(normalizeWatch({ avgHr: 300, minSpo2: 50, swolf: 40, device: 'x'.repeat(80) }), { metrics: { swolf: 40, device: 'x'.repeat(40) } });
     assert.equal(normalizeWatch({ avgHr: 999 }), null);
+    assert.deepEqual(normalizeWatch({ durationSec: '62 dk', distanceM: '1,5km' }), { metrics: { durationSec: 3720, distanceM: 1500 } });
+    assert.deepEqual(normalizeWatch({ durationSec: '1 sa 5 dk', distanceM: '1,500 km' }), { metrics: { durationSec: 3900, distanceM: 1500 } });
+    assert.deepEqual(normalizeWatch({ durationSec: '45 min', distanceM: '0,750 km' }), { metrics: { durationSec: 2700, distanceM: 750 } });
+    assert.deepEqual(normalizeWatch({ distanceM: '1,400 m' }), { metrics: { distanceM: 1400 } });
     assert.equal(normalizeWatch(null), null);
     const key = 'users/u1?mask.fieldPaths=role&mask.fieldPaths=accountPlan';
     firestore[key] = { role: str('parent') };
