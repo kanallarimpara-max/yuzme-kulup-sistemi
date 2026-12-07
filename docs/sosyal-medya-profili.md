@@ -161,6 +161,14 @@ Instagram kısıtlama göstermedi. Gordion otomatik yanıt verdi (iletişim bilg
 | 52 | Pasifik Su Sporları Kulübü | @pasifiksusporlari | Tanıtım metni (7.12), otomatik karşılama yanıtı |
 | 53 | Frekans Yüzme Akademisi | @frekansyuzme | Tanıtım metni (7.12 14.44) |
 | 54 | Orka Swim Team | @orkasporkulubu | Tanıtım metni (7.12 14.57) |
+| 55 | UA Yüzme Akademi | @uayuzmeakademi | Tanıtım metni (7.12 15.22), takip, gönderiye yorum |
+| 56 | Diyarbakır Arenaswim Yüzme Kulübü | @arenaswimyuzmeakademisi | Tanıtım metni (7.12 15.28), takip |
+| 57 | Atılım Akademi Spor Kulübü (Ankara) | @atilimakademisporkulubu | Tanıtım metni, yüzme okuluna göre (7.12 15.33), takip |
+| 58 | Dolphin Yüzme Kulübü (Sancaktepe) | @dolphinyuzmekulubu | Tanıtım metni (7.12 15.39), takip |
+| 59 | Athletic Performance Sports Club (Çorum) | @atletikperformans_sporkulubu | Tanıtım metni (7.12 15.44), takip |
+| 60 | Alpha Swim Academy (Ankara) | @alphaswim_academy | Tanıtım metni (7.12 15.51), takip |
+| 61 | Nova Yüzme Kulübü | @novayuzme | Tanıtım metni, şubelere göre (7.12 15.57), takip |
+| 62 | Performans Akademi Spor Kulübü (Ankara) | @performansakademi_sk | Tanıtım metni (7.12 16.04), takip |
 
 Adana Yüzme İhtisas'a daha önce aynı tanıtım metni gitmiş; 4.12 tekrar yazılmadı.
 

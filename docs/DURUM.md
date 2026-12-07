@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Sıradaki: degrade start/donus/kisauzun kartlarını aralıklı paylaş, yeni kulüplere DM ve gerçek yorumlar
+Sıradaki: Chrome bağlanınca Başkent Çankaya, Blue Coach, ODTÜ Yüzme DM; degrade-donus ve kisauzun kartları 30-40 dk arayla
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Sıradaki: degrade start/donus/kisauzun kartlarını aralıklı paylaş, yeni ku
 
 ## Son kayıtlar
 
+- 2026-12-07: Instagram: 7.12 öğleden sonra 10 kulübe tanıtım DM'i (UA, Arenaswim, Atılım, Dolphin, Athletic Performance, Alpha Swim, Nova, Performans Akademi ve öncesi), takip ve yorum; degrade-start kartı paylaşıldı.
 - 2026-12-07: Instagram: 5 özellik Reels serisi paylaşıldı (kronometre tablette, müsaitlik, antrenör, kurulum, başarı); ekranlar tam telefon/tablet ekranı, hepsi ızgaradan kaldırıldı. Orka Swim Team DM. ozellik-reels.mjs tablet ve sabit ekran desteği aldı.
 - 2026-12-05: AI ve geliştirici için mimari rehber eklendi: docs/MIMARI.md (mimari, veri modeli, roller, kurallar, Worker, yayın, tasarım, değişiklik dizini); AGENTS.md ve HARITA bağlandı, DURUM'daki eski yayın satırları düzeltildi
 - 2026-12-05: Beslenme de tüm rollerde 'gelişim sürecinde' ekranıyla kilitlendi; 157 test geçti, web canlıda. Yeni Android ve Windows derlemesi başlatıldı.

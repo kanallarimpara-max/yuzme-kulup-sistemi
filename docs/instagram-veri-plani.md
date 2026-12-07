@@ -88,6 +88,15 @@ Bu yetki kişilere mesaj, başka hesaplara yorum, toplu takip, para harcama ve h
 | 7.12 15.17 | Reels: ozellik-antrenor (panel, antrenman derecesi, öğrenci yorumu; ızgaradan kaldırıldı) | https://www.instagram.com/kulvar.360/reel/DgpZ8JmTnfN/ | `yukleme/ozellik-antrenor.mp4` |
 | 7.12 15.20 | Reels: ozellik-kurulum (kulüp ayarları, personel, panel; ızgaradan kaldırıldı) | https://www.instagram.com/kulvar.360/reel/DgpaGkCz_ru/ | `yukleme/ozellik-kurulum.mp4` |
 | 7.12 15.23 | Reels: ozellik-basari (yarış derecesi, kulüp akışı, gelişim grafiği; ızgaradan kaldırıldı). Kullanıcı 5 Reels seri istedi; reels ekranları tam telefon/tablet ekranı | https://www.instagram.com/kulvar.360/reel/DgpaQNWza2v/ | `yukleme/ozellik-basari.mp4` |
+| 7.12 15.22 | DM: UA Yüzme Akademi tanıtım metni; takip; "Her yaşta yüzme eğitimi" gönderisine yorum | Gönderildi | https://www.instagram.com/p/DfxM6NqopKP/ |
+| 7.12 15.28 | DM: Diyarbakır Arenaswim tanıtım metni; takip | Gönderildi | `docs/sosyal-medya-profili.md` 56 |
+| 7.12 15.33 | DM: Atılım Akademi Spor Kulübü tanıtım metni (yüzme okulu duyurusuna göre); takip | Gönderildi | `docs/sosyal-medya-profili.md` 57 |
+| 7.12 15.39 | DM: Dolphin Yüzme Kulübü tanıtım metni; takip | Gönderildi | `docs/sosyal-medya-profili.md` 58 |
+| 7.12 15.44 | DM: Athletic Performance (Çorum) tanıtım metni; takip | Gönderildi | `docs/sosyal-medya-profili.md` 59 |
+| 7.12 15.47 | Post: degrade-start (starttan önce 4 adım; kaynak World Aquatics) | https://www.instagram.com/kulvar.360/p/DgpdhnZzoYF/ | `gonderiler/degrade-start-1.png` |
+| 7.12 15.51 | DM: Alpha Swim Academy (Ankara) tanıtım metni; takip | Gönderildi | `docs/sosyal-medya-profili.md` 60 |
+| 7.12 15.57 | DM: Nova Yüzme Kulübü tanıtım metni (çok şube); takip | Gönderildi | `docs/sosyal-medya-profili.md` 61 |
+| 7.12 16.04 | DM: Performans Akademi Spor Kulübü tanıtım metni; takip | Gönderildi | `docs/sosyal-medya-profili.md` 62 |
 
 Biyografi 1.12.2026'da değişti: "Yüzmenin verisi, yarışları ve havuz halleri / Yüzücü, veli ve antrenörler için / Kulüplere yönetim sistemi: 2 hafta ücretsiz dene".
 

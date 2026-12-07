@@ -132,7 +132,7 @@ Emre Sakçı, Dünya Kısa Kulvar Yüzme Şampiyonası (Pekin), erkekler 50 m ku
 
 Antrenman tahtasındaki 8 kısaltma (4×50 @1:00, 20 sn ara, desc, pull, kick, drill, IM, neg split). Soru: Anlamadığın başka kısaltma var mı? Yorumlardan gelen kısaltmalar bir sonraki karta konur.
 
-## start (hazır, paylaşılmadı)
+## start (paylaşıldı 7.12 15.47)
 
 Starttan önce 4 adım: kısa düdükler, uzun düdük, "Yerlerinize", sinyal. Tek start kuralı: sinyalden önce çıkan diskalifiye. Kaynak: World Aquatics yüzme kuralları.
 
