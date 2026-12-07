@@ -428,6 +428,22 @@ service cloud.firestore {
       allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['at', 'version']) && request.resource.data.at is string && request.resource.data.version is int;
     }
+    // Menü noktası: kullanıcının sayfaları en son ne zaman açtığı. Yalnız sahibine açık, yalnız bilinen anahtarlar ve sayı.
+    match /menuSeen/{uid} {
+      function seenOk() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['mesajlar', 'duyurular', 'sosyal', 'sporcularim', 'kayit', 'antrenman', 'performans'])
+          && (!('mesajlar' in d) || d.mesajlar is number)
+          && (!('duyurular' in d) || d.duyurular is number)
+          && (!('sosyal' in d) || d.sosyal is number)
+          && (!('sporcularim' in d) || d.sporcularim is number)
+          && (!('kayit' in d) || d.kayit is number)
+          && (!('antrenman' in d) || d.antrenman is number)
+          && (!('performans' in d) || d.performans is number);
+      }
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid && seenOk();
+    }
     // Saat PDF'inden okunan, velinin onayladığı değerler. PDF saklanmaz. Kimlik: öğrenci_gün.
     match /watchSessions/{id} {
       function child() { return get(path('students', request.resource.data.studentId)).data; }

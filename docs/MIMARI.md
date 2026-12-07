@@ -32,7 +32,7 @@ Kulvar360, Türkiye'deki yüzme kulüpleri için yönetim uygulamasıdır. Kulü
 | `src/pages/admin/` | Kulüp yöneticisi: ClubSetup, Lessons, Finance, Staff, Capacity, SetupGuide |
 | `src/pages/secretary/` | Registrations (kayıt), StudentsPayments, PreRegDesign |
 | `src/pages/coach/` | Attendance, MyStudents, ResultsEntry, RaceDay, SkillCards, WorkoutBuilder, WorkoutStore, Wallet, SessionAnalysis |
-| `src/pages/parent/` | ParentHome (Sporcularım), MonthlyReport, SkillSummary, WorkoutValues (Antrenman değerleri: saat PDF yükleme, WatchUpload) |
+| `src/pages/parent/` | ParentToday (veli paneli: sıradaki dersler, cevap bekleyenler: yarış katılımı, dönem yenileme, taksit; son antrenman, son duyurular), ParentHome (Sporcularım: ders, yoklama, aidat ve makbuz, rapor, beceri, antrenmanlar), MonthlyReport, SkillSummary, WorkoutValues (Antrenman değerleri: saat PDF yükleme, WatchUpload) |
 | `src/pages/super/` | OwnerDashboard, Platform, CreditAdmin, ResultUpload |
 | `src/lib/` | İş mantığı, veri katmanı, yardımcılar (aşağıda) |
 | `src/data/*.json` | Uygulamayla gelen yedek veri: barajlar, TYF takvimi, sezon makaleleri |
@@ -107,6 +107,7 @@ useMerged(name, scopeA, scopeB)    // kuralların ayrı sorgu istediği iki list
 - **Hangi grup açık:** Aynı anda tek grup açıktır. Açık sayfanın grubu kendiliğinden açılır.
 - **Telefon:** Alt çubukta Panel, Mesajlar ve Menü düğmesi bulunur (`QUICK`, `src/App.tsx`).
 - **Yeni sayfa eklerken:** `NAV` listesine maddeyi ekle. Uygun grubun `paths` dizisine de yolunu yaz.
+- **Yeni içerik noktası:** `src/lib/menuBadges.ts` (saf mantık, testli) ve `src/lib/useMenuBadges.ts`. Sayfanın son açılma zamanı `menuSeen/{uid}` belgesinde (yalnız sahibi, bilinen anahtarlar). Yalnız bu zamandan sonraki kayıtlar dinlenir (`Scope.after`, dizinler `firestore.indexes.json`). Nokta: Mesajlar, Duyurular, Sosyal (bana açık yeni gönderi, gönderime yorum), Sporcularım (veliye yeni antrenman), Kayıt (sekretere yeni ön kayıt), Antrenman (antrenöre saat verisi), Performans (veliye yeni derece). Sayfa açılınca söner. Yeni kaynak eklerken `SEEN_KEY`, kural anahtar listesi ve kural testi birlikte güncellenir.
 
 Oturumsuz yollar: `/` (Landing), `/giris`, `/bireysel-paketler`, `/on-kayit/:slug` (kulübe özel ön kayıt). `/kronometre/ekran` tam ekran sayaçtır (coach/admin).
 

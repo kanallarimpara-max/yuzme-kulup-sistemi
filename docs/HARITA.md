@@ -12,7 +12,8 @@
 | Kronometre motoru | `src/lib/timer.ts` |
 | Veri katmanı (demo + Firestore) | `src/lib/store.ts` |
 | Oturum ve roller | `src/lib/session.tsx`, `src/lib/types.ts` |
-| Menü ve sayfa yolları | `src/App.tsx`, menü grupları `src/lib/navGroups.ts` |
+| Menü ve sayfa yolları | `src/App.tsx`, menü grupları `src/lib/navGroups.ts`, yeni içerik noktası `src/lib/menuBadges.ts` + `src/lib/useMenuBadges.ts` (`menuSeen/{uid}`) |
+| Veli paneli | `src/pages/parent/ParentToday.tsx` (Dashboard içinde), sıradaki ders `src/lib/parentToday.ts` |
 | Sezon programı ve otomatik takvim eşitlemesi | `src/lib/seasonCycle.ts`, `src/pages/SeasonCycle.tsx`, `worker/seasonSync.js`, `scripts/sezon-esitle.mjs` |
 | Onaylı menü: hazırlama, onay, veliye verme | `worker/seasonMenu.js`, `worker/seasonData.js`, `src/pages/SeasonMenuReview.tsx`, `src/lib/worker.ts`, test: `worker/season-menu-testi.mjs` |
 | Menü yiyecekleri, alerjenler ve belge uyarıları | `src/lib/seasonMeals.ts`, `src/lib/nutrition.ts` (menü kuralı değişirse `MENU_RULES` artırılır) |

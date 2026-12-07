@@ -1,6 +1,8 @@
 import { Camera, FileUp, MessagesSquare, Target, Baby, BadgePlus, Banknote, BookOpen, Building2, CalendarCheck, CalendarDays, ClipboardCheck, Coins, Dumbbell, ShoppingBag, Store, Wallet as Wallet2, LayoutDashboard, LineChart as LineChartIcon, Medal, Palette, Settings, Timer, UserPlus, Users, Waves } from 'lucide-react';
 import { Award, Bell, ChevronDown, Flag, Gauge, Menu, Phone, Radio, Settings2, Sparkles, Watch, X } from 'lucide-react';
 import { buildMenu, groupOf } from './lib/navGroups';
+import { groupBadge } from './lib/menuBadges';
+import { useMenuBadges } from './lib/useMenuBadges';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { NavLink, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { isRinging } from './lib/call';
@@ -144,14 +146,27 @@ function Shell() {
   const [toggled, setToggled] = useState<{ at: string; id: string | null } | null>(null);
   useEffect(() => setMenuOpen(false), [pathname]);
   if (!user) return <Navigate to="/giris" replace />;
+  return <ShellBody user={user} club={club} pathname={pathname} design={design} menuOpen={menuOpen} setMenuOpen={setMenuOpen} toggled={toggled} setToggled={setToggled} />;
+}
+
+const Dot = () => <span className="nav-dot" role="img" aria-label="yeni" />;
+
+type ShellProps = {
+  user: NonNullable<ReturnType<typeof useSession>['user']>; club: ReturnType<typeof useSession>['club']; pathname: string; design: ReturnType<typeof useAppDesign>;
+  menuOpen: boolean; setMenuOpen: (f: (o: boolean) => boolean) => void;
+  toggled: { at: string; id: string | null } | null; setToggled: (t: { at: string; id: string | null } | null) => void;
+};
+
+function ShellBody({ user, club, pathname, design, menuOpen, setMenuOpen, toggled, setToggled }: ShellProps) {
   const items = NAV.filter((n) => n.roles.includes(user.role) && !(user.accountPlan === 'athlete' && n.to === '/sporcularim') && !(user.accountPlan && n.to === '/antrenman-degerleri'));
   // Menüde olmayan sayfa adres çubuğundan da açılamaz. Asıl veri yetkisi Firestore kurallarındadır.
+  const badges = useMenuBadges(user, items.map((n) => n.to), pathname);
   if (!items.some((n) => n.to === pathname)) return <Navigate to="/panel" replace />;
   const menu = buildMenu(items);
   const activeGroup = groupOf(menu, pathname);
   const openGroup = toggled?.at === pathname ? toggled.id : activeGroup;
   const link = ({ to, label, icon: Icon }: NavItem) => (
-    <NavLink key={`${to}-${label}`} to={to}><Icon size={18} /><span>{packageLocked(user.accountPlan, to) ? '🔒 ' : ''}{label}</span></NavLink>
+    <NavLink key={`${to}-${label}`} to={to}><Icon size={18} /><span>{packageLocked(user.accountPlan, to) ? '🔒 ' : ''}{label}</span>{badges.has(to) && <Dot />}</NavLink>
   );
   return (
     <div className="shell">
@@ -169,7 +184,7 @@ function Shell() {
             return (
               <div key={e.id} className={`nav-group${open ? ' open' : ''}${activeGroup === e.id ? ' has-active' : ''}`}>
                 <button type="button" className="nav-group-head" aria-expanded={open} onClick={() => setToggled({ at: pathname, id: open ? null : e.id })}>
-                  <Icon size={18} /><span>{e.label}</span><ChevronDown size={16} className="chev" />
+                  <Icon size={18} /><span>{e.label}</span>{!open && groupBadge(e.items, badges) && <Dot />}<ChevronDown size={16} className="chev" />
                 </button>
                 {open && <div className="nav-group-items">{e.items.map(link)}</div>}
               </div>
@@ -177,7 +192,7 @@ function Shell() {
           })}
         </nav>
         <div className="sidebar-foot">
-          <button className="ghost icon menu-toggle" aria-expanded={menuOpen} aria-label={menuOpen ? 'Menüyü kapat' : 'Tüm menü'} onClick={() => { setToggled(null); setMenuOpen((o) => !o); }}>{menuOpen ? <X size={20} /> : <Menu size={20} />}<span>{menuOpen ? 'Kapat' : 'Menü'}</span></button>
+          <button className="ghost icon menu-toggle" aria-expanded={menuOpen} aria-label={menuOpen ? 'Menüyü kapat' : 'Tüm menü'} onClick={() => { setToggled(null); setMenuOpen((o) => !o); }}>{menuOpen ? <X size={20} /> : <Menu size={20} />}<span>{menuOpen ? 'Kapat' : 'Menü'}</span>{!menuOpen && items.some((n) => !QUICK.includes(n.to) && badges.has(n.to)) && <Dot />}</button>
         </div>
       </aside>
       <ErrorToast />

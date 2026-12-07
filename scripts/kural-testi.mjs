@@ -605,6 +605,12 @@ const checks = [
       no('sağlık onayına fazladan alan yazılamaz', () => setDoc(doc(A, 'healthConsents', 'parentA'), { at: '2026-12-08', version: 1, x: 1 })),
       ok('veli sağlık onayını geri çeker', () => deleteDoc(doc(B, 'healthConsents', 'parentB'))),
       no('onayı olmayan veli saat verisi yazamaz', () => setDoc(doc(B, 'watchSessions', 's2_2026-12-08'), watch({ studentId: 's2', parentId: 'parentB', coachId: 'coach2' }))),
+      ok('kullanıcı kendi menü görülme kaydını yazar', () => setDoc(doc(B, 'menuSeen', 'parentB'), { mesajlar: 1, sporcularim: 2 }, { merge: true })),
+      ok('kullanıcı kendi menü görülme kaydını okur', () => getDoc(doc(B, 'menuSeen', 'parentB'))),
+      no('başkasının menü görülme kaydı okunamaz', () => getDoc(doc(A, 'menuSeen', 'parentB'))),
+      no('başkasının menü görülme kaydı yazılamaz', () => setDoc(doc(A, 'menuSeen', 'parentB'), { mesajlar: 1 })),
+      no('menü görülme kaydına bilinmeyen alan yazılamaz', () => setDoc(doc(B, 'menuSeen', 'parentB'), { x: 1 })),
+      no('menü görülme değeri sayı olmalı', () => setDoc(doc(B, 'menuSeen', 'parentB'), { mesajlar: 'dün' })),
       ok('veli sağlık onayı verir', () => setDoc(doc(B, 'healthConsents', 'parentB'), { at: '2026-12-08', version: 1 })),
     ];
   })(),
