@@ -104,6 +104,8 @@ Bu yetki kişilere mesaj, başka hesaplara yorum, toplu takip, para harcama ve h
 | 7.12 16.26 | DM: ODTÜ Spor Kulübü Yüzme Takımı tanıtım metni; takip | Gönderildi | `docs/sosyal-medya-profili.md` 65 |
 | 7.12 16.28 | Takip: Ankara Yüzme İl Temsilciliği (@ankarayuzme_06); resmi federasyon hesabı olduğu için DM atılmadı | Yapıldı | — |
 | 7.12 16.31 | DM: Zafer Koleji Spor Kulübü tanıtım metni; takip | Gönderildi | `docs/sosyal-medya-profili.md` 66 |
+| 7.12 16.35 | Takip: Yeşilovaspor Yüzme (@yesilovasporyuzme), gizli hesap; istek onaylanınca DM | Takip isteği | — |
+| 7.12 16.55 | Gönderi: degrade-kisauzun kartı (25 m / 50 m havuz farkı) | Paylaşıldı | https://www.instagram.com/kulvar.360/p/DgplbRXT_pP/ |
 
 Biyografi 1.12.2026'da değişti: "Yüzmenin verisi, yarışları ve havuz halleri / Yüzücü, veli ve antrenörler için / Kulüplere yönetim sistemi: 2 hafta ücretsiz dene".
 

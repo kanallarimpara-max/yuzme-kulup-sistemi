@@ -178,3 +178,7 @@ Yarış derecelerini toplu gir. Başarı kulüp akışında paylaşılsın. Spor
 Her başarı görünür, kulüp gurur duyar.
 Kulübün için 2 hafta ücretsiz: DM'den DENEME yaz.
 #yüzme #yüzmekulübü #yüzmeyarışı #derece #yüzücü #kulvar360
+
+## kisauzun (paylaşıldı 7.12 16.55)
+
+Kısa kulvar mı, uzun kulvar mı? 25 m havuzda 100 m = 4 boy, 3 dönüş; 50 m havuzda 2 boy, 1 dönüş. Dönüşlerdeki itiş ve su altı hareketi kısa kulvar derecelerini genellikle hızlandırır. 25 m ve 50 m dereceleri ve barajları ayrı tutulur. #yüzme #yüzmeyarışı #kısakulvar #uzunkulvar #yüzmeantrenörü #yüzücü #kulvar360
