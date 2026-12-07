@@ -32,7 +32,7 @@ Kulvar360, Türkiye'deki yüzme kulüpleri için yönetim uygulamasıdır. Kulü
 | `src/pages/admin/` | Kulüp yöneticisi: ClubSetup, Lessons, Finance, Staff, Capacity, SetupGuide |
 | `src/pages/secretary/` | Registrations (kayıt), StudentsPayments, PreRegDesign |
 | `src/pages/coach/` | Attendance, MyStudents, ResultsEntry, RaceDay, SkillCards, WorkoutBuilder, WorkoutStore, Wallet, SessionAnalysis |
-| `src/pages/parent/` | ParentHome (Sporcularım), MonthlyReport, SkillSummary |
+| `src/pages/parent/` | ParentHome (Sporcularım), MonthlyReport, SkillSummary, WorkoutValues (Antrenman değerleri: saat PDF yükleme, WatchUpload) |
 | `src/pages/super/` | OwnerDashboard, Platform, CreditAdmin, ResultUpload |
 | `src/lib/` | İş mantığı, veri katmanı, yardımcılar (aşağıda) |
 | `src/data/*.json` | Uygulamayla gelen yedek veri: barajlar, TYF takvimi, sezon makaleleri |

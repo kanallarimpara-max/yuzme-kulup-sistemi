@@ -1,5 +1,5 @@
 import { Camera, FileUp, MessagesSquare, Target, Baby, BadgePlus, Banknote, BookOpen, Building2, CalendarCheck, CalendarDays, ClipboardCheck, Coins, Dumbbell, ShoppingBag, Store, Wallet as Wallet2, LayoutDashboard, LineChart as LineChartIcon, Medal, Palette, Settings, Timer, UserPlus, Users, Waves } from 'lucide-react';
-import { Award, Bell, ChevronDown, Flag, Gauge, Menu, Phone, Radio, Settings2, Sparkles, X } from 'lucide-react';
+import { Award, Bell, ChevronDown, Flag, Gauge, Menu, Phone, Radio, Settings2, Sparkles, Watch, X } from 'lucide-react';
 import { buildMenu, groupOf } from './lib/navGroups';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { NavLink, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
@@ -40,6 +40,7 @@ import Social from './pages/Social';
 import Finance from './pages/admin/Finance';
 import Staff from './pages/admin/Staff';
 import ParentHome from './pages/parent/ParentHome';
+import WorkoutValues from './pages/parent/WorkoutValues';
 import NationalRanks from './pages/NationalRanks';
 import Platform from './pages/super/Platform';
 import ResultUpload from './pages/super/ResultUpload';
@@ -76,6 +77,7 @@ const NAV: NavItem[] = [
   { to: '/yaris-gunu', label: 'Yarış günü', icon: Flag, roles: ['coach', 'admin'] },
   { to: '/beceri', label: 'Beceri karnesi', icon: Award, roles: ['coach', 'admin'] },
   { to: '/takvim', label: 'Yarış takvimi', icon: CalendarDays, roles: ['admin', 'coach', 'parent'] },
+  { to: '/antrenman-degerleri', label: 'Antrenman değerleri', icon: Watch, roles: ['parent'] },
   { to: '/beslenme', label: 'Beslenme', icon: CalendarDays, roles: ['coach', 'parent'] },
   { to: '/sezon-plani', label: 'Sezon planı', icon: CalendarDays, roles: ['admin', 'coach', 'parent'] },
   { to: '/canli-sonuclar', label: 'Canlı sonuçlar', icon: Radio, roles: ['admin', 'secretary', 'coach', 'parent'] },
@@ -142,7 +144,7 @@ function Shell() {
   const [toggled, setToggled] = useState<{ at: string; id: string | null } | null>(null);
   useEffect(() => setMenuOpen(false), [pathname]);
   if (!user) return <Navigate to="/giris" replace />;
-  const items = NAV.filter((n) => n.roles.includes(user.role) && !(user.accountPlan === 'athlete' && n.to === '/sporcularim'));
+  const items = NAV.filter((n) => n.roles.includes(user.role) && !(user.accountPlan === 'athlete' && n.to === '/sporcularim') && !(user.accountPlan && n.to === '/antrenman-degerleri'));
   // Menüde olmayan sayfa adres çubuğundan da açılamaz. Asıl veri yetkisi Firestore kurallarındadır.
   if (!items.some((n) => n.to === pathname)) return <Navigate to="/panel" replace />;
   const menu = buildMenu(items);
@@ -224,6 +226,7 @@ export default function App() {
         <Route path="/finans" element={<Finance />} />
         <Route path="/personel" element={<Staff />} />
         <Route path="/sporcularim" element={<ParentHome />} />
+        <Route path="/antrenman-degerleri" element={<WorkoutValues />} />
         <Route path="/turkiye-siralamasi" element={<NationalRanks />} />
         <Route path="/platform" element={<Platform />} />
         <Route path="/sonuc-yukle" element={<ResultUpload />} />
