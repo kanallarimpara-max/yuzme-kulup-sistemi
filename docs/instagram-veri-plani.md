@@ -112,6 +112,7 @@ Bu yetki kişilere mesaj, başka hesaplara yorum, toplu takip, para harcama ve h
 | 7.12 17.16 | Yorum: Sportik Yüzme (Gebze) eğitim gönderisi (DgcPs97xLk7); DM yanıtı yok | Yazıldı | — |
 | 7.12 17.26 | Yorum: Nova Yüzme Türkiye finali gelişim kartı (DgS3BdhCDVr) | Yazıldı | — |
 | 7.12 17.37 | DM: Yeşilovaspor Yüzme tanıtım metni (geri takip sonrası). Bildirim: Dolphin geri takip; Alpha, Bluecoach, UA yorumlarımızı beğendi | Gönderildi | `docs/sosyal-medya-profili.md` 68 |
+| 7.12 17.49 | Yorum: Başkent Çankaya Türkiye finali kadro gönderisi (DgIKrIxMwxs) | Yazıldı | — |
 
 Biyografi 1.12.2026'da değişti: "Yüzmenin verisi, yarışları ve havuz halleri / Yüzücü, veli ve antrenörler için / Kulüplere yönetim sistemi: 2 hafta ücretsiz dene".
 
