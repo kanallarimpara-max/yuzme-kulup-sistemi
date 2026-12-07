@@ -58,7 +58,7 @@ export function AiWorkoutSuggest({ user, clubId, lessons, students, branchName, 
     if (SUGGEST_LOCKED) { setStatus('Bu özellik şu an geliştirilmektedir.'); return; }
     setBusy(true);
     try {
-      const r = await aiProgram({ task: 'program', period, minutes, daysPerWeek: period === 'gunluk' ? 1 : daysPerWeek, pool, note: note.trim(), group: aiGroupPayload(profiles, summaryOf) });
+      const r = await aiProgram({ lessonId: lesson.id, task: 'program', period, minutes, daysPerWeek: period === 'gunluk' ? 1 : daysPerWeek, pool, note: note.trim(), group: aiGroupPayload(profiles, summaryOf) });
       setProgram({ lessonId: lesson.id, period, text: withNames(r.text), days: r.plan?.days ?? [] });
     } catch (err) {
       setError((err as Error).message);

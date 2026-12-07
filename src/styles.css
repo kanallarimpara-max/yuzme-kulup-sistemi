@@ -287,6 +287,10 @@ thead th { border-bottom-color: var(--line-strong); }
 .slot.cell.dolu { background: var(--bad-bg); border-color: var(--bad-bg); color: var(--bad-text); }
 .slot.cell.draft { border: 2px solid var(--accent); color: var(--accent-text); font-weight: 700; }
 .slot.cell.clash { background: var(--danger-fill); border-color: var(--danger-fill); color: #fff; }
+.staff-picks { display: grid; gap: 8px; grid-template-columns: 1fr; }
+.staff-pick { align-items: end; border-bottom: 1px solid var(--line); display: grid; gap: 8px 12px; grid-template-columns: minmax(200px, 1fr) minmax(150px, 200px) minmax(110px, 150px); padding-bottom: 8px; }
+.staff-pick > .check { align-self: center; }
+@media (max-width: 640px) { .staff-pick { grid-template-columns: 1fr 1fr; } .staff-pick > .check { grid-column: 1 / -1; } }
 .pay-box { align-items: center; background: var(--panel); border: 2px solid var(--line-strong); border-radius: 6px; color: var(--muted); display: inline-flex; font-weight: 700; height: 28px; justify-content: center; min-height: 28px; padding: 0; width: 28px; }
 .pay-box.part { border-color: var(--warn-text); color: var(--warn-text); }
 .pay-box.done { background: var(--ok-fill); border-color: var(--ok-fill); color: #fff; }

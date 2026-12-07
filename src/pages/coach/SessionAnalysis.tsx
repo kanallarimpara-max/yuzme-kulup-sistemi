@@ -62,7 +62,7 @@ export default function SessionAnalysis() {
     setBusy(true);
     setError('');
     try {
-      setAnalysisText({ lessonId: lesson.id, text: await aiSession({ task: 'analiz', group: aiGroupPayload(profiles, summaryOf) }) });
+      setAnalysisText({ lessonId: lesson.id, text: await aiSession({ lessonId: lesson.id, task: 'analiz', group: aiGroupPayload(profiles, summaryOf) }) });
     } catch (err) {
       setError((err as Error).message);
     } finally {

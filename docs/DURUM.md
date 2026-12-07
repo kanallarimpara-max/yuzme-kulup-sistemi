@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Ders görevleri (baş/yardımcı/stajyer), terfi, kurallar
+Ekran kısıtları: MyStudents yorum, ResultsEntry, SkillCards, WorkoutBuilder yazma, SessionAnalysis kayıt/görüntüleme, Kronometre (stajyer), menü gizleme; indexes students clubId+staffIds; tarayıcı testi; sonra hosting+firestore+Worker+APK/EXE yayını
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Ders görevleri (baş/yardımcı/stajyer), terfi, kurallar
 
 ## Son kayıtlar
 
+- 2026-12-08: Ders görevleri altyapısı: lessonRoles (7 test), ders formunda görev+kişi başı maaş, terfi (headCoach), öğrenci staffIds, kurallar (staffRole, yoklama, workoutHead, sessionAnalyses, debts) 542/542, Worker /ai/session baş antrenör denetimi 62/62. YAYINLANMADI.
 - 2026-12-08: Yönetici menüsünden beceri/analiz/kronometre kalktı; ders açarken antrenör haftası tablosu (coachGrid); Borçlar sayfası (ders saati başına maaş, elle borç, ödeme penceresi) ve gelir gider süre süzgeci; kural testleri henüz çalışmadı
 - 2026-12-08: Veli paneli (sıradaki dersler, cevap bekleyenler, son antrenman/duyurular), Sporcularım sadeleşti, menüde yeni içerik noktası (menuSeen, Scope.after, dizinler); 201 test, 518 kural testi
 - 2026-12-08: Saat PDF yükleme ana sayfadan Antrenman > Antrenman değerleri sayfasına taşındı (/antrenman-degerleri, yalnız kulüp velisi)

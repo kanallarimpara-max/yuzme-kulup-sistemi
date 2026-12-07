@@ -89,7 +89,8 @@ export async function createParentAccount(clubId: string, name: string, email: s
 /** Yönetici personel açarken kendi oturumu kapanmasın diye Firebase'de ikinci uygulama örneği kullanılır. */
 export async function createStaffAccount(clubId: string, name: string, email: string, password: string, role: 'coach' | 'secretary' | 'admin') {
   // Yöneticinin verdiği geçici şifre ilk girişte değiştirmeye davet edilir.
-  const profile = { clubId, name, role, isPublic: true, tempPassword: true };
+  // Yeni antrenör baş antrenör görevi için yöneticinin terfisini bekler.
+  const profile = { clubId, name, role, isPublic: true, tempPassword: true, ...(role === 'coach' ? { headCoach: false } : {}) };
   if (!firebaseEnabled) {
     const id = newId();
     await saveProfile(id, profile);

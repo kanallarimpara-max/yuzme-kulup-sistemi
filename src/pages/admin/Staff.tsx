@@ -4,6 +4,7 @@ import { Pencil, Trash2 } from 'lucide-react';
 import { accountError, validEmail } from '../../lib/format';
 import { useConfirm } from '../../lib/confirm';
 import { useSession, createStaffAccount } from '../../lib/session';
+import { canBeHead } from '../../lib/lessonRoles';
 import { db, useCollection } from '../../lib/store';
 import { ROLE_LABEL, type Branch, type DiscountCode, type User } from '../../lib/types';
 
@@ -95,6 +96,7 @@ export default function Staff() {
               <span className="form-actions"><button type="button" className="primary" onClick={saveEdit}>Kaydet</button><button type="button" onClick={() => setEditing(null)}>Vazgeç</button></span>
             </span>
           </li> : <li key={u.id} className="wrap-row"><span>{u.name}<small>{ROLE_LABEL[u.role]} · {u.tag}</small>
+            {u.role === 'coach' && <button type="button" className={canBeHead(u) ? 'chip on' : 'chip'} aria-pressed={canBeHead(u)} title="Baş antrenör görevi yalnız terfi verilen antrenöre atanır" onClick={() => db.update('users', u.id, { headCoach: !canBeHead(u) }).then(() => setStatus(`${u.name}: baş antrenör terfisi ${canBeHead(u) ? 'geri alındı' : 'verildi'}.`)).catch(() => setError('Terfi kaydedilemedi.'))}>{canBeHead(u) ? 'Baş antrenör terfisi var' : 'Baş antrenör terfisi ver'}</button>}
             {u.role === 'coach' && <span className="chips">{branches.map((b) => <button type="button" key={b.id} className={u.branchIds?.includes(b.id) ? 'chip on' : 'chip'} aria-pressed={!!u.branchIds?.includes(b.id)} onClick={() => toggleBranch(u, b.id)}>{b.name}</button>)}</span>}</span>
             <span className="row-actions"><button type="button" className="ghost icon" aria-label={`${u.name} bilgilerini düzenle`} title="Düzenle" onClick={() => setEditing({ id: u.id, name: u.name, role: u.role as 'coach' | 'secretary' })}><Pencil size={16} /></button>
             <button type="button" className="ghost icon" aria-label={`${u.name} kişisini kulüpten çıkar`} title="Kulüpten çıkar" onClick={() => removeStaff(u)}><Trash2 size={16} /></button></span></li>)}</ul>

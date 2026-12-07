@@ -34,6 +34,9 @@ const firestore = {
   'notices/baskasi': { senderId: str('u9'), createdAt: fresh, recipientIds: list(['p1']) },
   'notices/eski': { senderId: str('u1'), createdAt: { integerValue: String(Date.now() - 3600000) }, recipientIds: list(['p1']) },
   'notices/buyuk': { clubId: str('c1'), senderId: str('u1'), createdAt: fresh, recipientIds: list(Array.from({ length: 45 }, (_, i) => `k${String(i).padStart(2, '0')}`)) },
+  'lessons/L1?mask.fieldPaths=staff&mask.fieldPaths=coachIds': { coachIds: list(['u1', 'u2']), staff: { mapValue: { fields: { u1: str('bas'), u2: str('yardimci') } } } },
+  'lessons/L2?mask.fieldPaths=staff&mask.fieldPaths=coachIds': { coachIds: list(['u9', 'u1']), staff: { mapValue: { fields: { u9: str('bas'), u1: str('yardimci') } } } },
+  'lessons/L3?mask.fieldPaths=staff&mask.fieldPaths=coachIds': { coachIds: list(['u1']) },
   'messages/m1': { senderId: str('u1'), createdAt: fresh, memberIds: list(['u1', 'p1']), text: str('GIZLI MESAJ') },
 };
 const logs = new Map();
@@ -250,13 +253,26 @@ const checks = [
   }],
   ['ders analizi grubu saniyeyle gönderir', async () => {
     const group = { athleteCount: 1, athletes: [{ no: 1, age: 11, strokes: [{ stroke: 'kelebek', race: { distance: 50, bestMs: 41230, gapPercent: 6.1 } }] }] };
-    const res = await call('/ai/session', valid, { method: 'POST', body: JSON.stringify({ task: 'analiz', group }) });
+    const res = await call('/ai/session', valid, { method: 'POST', body: JSON.stringify({ lessonId: 'L1', task: 'analiz', group }) });
     assert.deepEqual(await res.json(), { text: 'Tavsiye' });
     assert.ok(aiInput.messages[1].content.includes('"bestSaniye":41.23'));
     assert.ok(aiInput.messages[1].content.includes('Bu ders grubunu analiz et'));
   }],
+  ['yardımcı antrenör ders analizi başlatamaz', async () => {
+    aiCount = 0;
+    const res = await call('/ai/session', valid, { method: 'POST', body: JSON.stringify({ lessonId: 'L2', task: 'analiz', group: { athleteCount: 0 } }) });
+    assert.equal(res.status, 403);
+  }],
+  ['antrenör ders seçmeden analiz başlatamaz', async () => {
+    const res = await call('/ai/session', valid, { method: 'POST', body: JSON.stringify({ task: 'analiz', group: { athleteCount: 0 } }) });
+    assert.equal(res.status, 400);
+  }],
+  ['görev yazılmamış eski derste antrenör baş antrenör sayılır', async () => {
+    const res = await call('/ai/session', valid, { method: 'POST', body: JSON.stringify({ lessonId: 'L3', task: 'analiz', group: { athleteCount: 0 } }) });
+    assert.equal(res.status, 200);
+  }],
   ['haftalık program isteği süreyi ve isteği iletir', async () => {
-    await call('/ai/session', valid, { method: 'POST', body: JSON.stringify({ task: 'program', period: 'haftalik', minutes: 999, daysPerWeek: 4, note: 'dönüşler', group: { athleteCount: 0 } }) });
+    await call('/ai/session', valid, { method: 'POST', body: JSON.stringify({ lessonId: 'L1', task: 'program', period: 'haftalik', minutes: 999, daysPerWeek: 4, note: 'dönüşler', group: { athleteCount: 0 } }) });
     const text = aiInput.messages[1].content;
     assert.ok(text.includes('haftalık') && text.includes('180 dakika') && text.includes('haftada 4 gün') && text.includes('dönüşler'));
     assert.equal(aiInput.max_tokens, 2200);
@@ -265,7 +281,7 @@ const checks = [
     aiReply = JSON.stringify({ gunler: [{ baslik: 'Kelebek günü', odak: 'kelebek', setler: [
       { ad: 'Isınma', tekrar: 1, mesafe: 200, stil: 'serbest', intervalSaniye: 240, dinlenmeSaniye: 30, amac: 'açılma' },
       { ad: 'Ana set', tekrar: 8, mesafe: 50, stil: 'kelebek', intervalSaniye: 70, dinlenmeSaniye: 15 }] }] });
-    const res = await call('/ai/session', valid, { method: 'POST', body: JSON.stringify({ task: 'program', period: 'gunluk', minutes: 60, group: { athleteCount: 0 } }) });
+    const res = await call('/ai/session', valid, { method: 'POST', body: JSON.stringify({ lessonId: 'L1', task: 'program', period: 'gunluk', minutes: 60, group: { athleteCount: 0 } }) });
     aiReply = ' Tavsiye ';
     const body = await res.json();
     assert.equal(aiInput.response_format.type, 'json_object');
@@ -275,12 +291,12 @@ const checks = [
   }],
   ['okunamayan program yanıtı anlaşılır hata verir', async () => {
     aiReply = 'bu json değil';
-    const res = await call('/ai/session', valid, { method: 'POST', body: JSON.stringify({ task: 'program', period: 'gunluk', group: { athleteCount: 0 } }) });
+    const res = await call('/ai/session', valid, { method: 'POST', body: JSON.stringify({ lessonId: 'L1', task: 'program', period: 'gunluk', group: { athleteCount: 0 } }) });
     aiReply = ' Tavsiye ';
     assert.equal(res.status, 502);
   }],
   ['aylık program metin kalır', async () => {
-    const res = await call('/ai/session', valid, { method: 'POST', body: JSON.stringify({ task: 'program', period: 'aylik', group: { athleteCount: 0 } }) });
+    const res = await call('/ai/session', valid, { method: 'POST', body: JSON.stringify({ lessonId: 'L1', task: 'program', period: 'aylik', group: { athleteCount: 0 } }) });
     assert.equal(aiInput.response_format, undefined);
     assert.deepEqual(await res.json(), { text: 'Tavsiye' });
   }],
@@ -511,7 +527,7 @@ const checks = [
   }],
   ['analiz istemleri saat verisini tıbbi yorum olmadan değerlendirir', async () => {
     aiCount = 0;
-    await call('/ai/session', valid, { method: 'POST', body: JSON.stringify({ task: 'analiz', group: { athleteCount: 1, athletes: [{ no: 1, watch: { avgHr: 145 } }] } }) });
+    await call('/ai/session', valid, { method: 'POST', body: JSON.stringify({ lessonId: 'L1', task: 'analiz', group: { athleteCount: 1, athletes: [{ no: 1, watch: { avgHr: 145 } }] } }) });
     assert.ok(aiInput.messages[0].content.includes('watch alanı'));
     assert.ok(aiInput.messages[1].content.includes('"avgHr":145'));
     await call('/ai/analyze', valid, { method: 'POST', body: JSON.stringify({ summary: { age: 12, watch: { avgHr: 150 } } }) });

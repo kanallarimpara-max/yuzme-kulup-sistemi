@@ -20,17 +20,36 @@ service cloud.firestore {
         : hasRole(resource.data.clubId, roles) && request.resource.data.clubId == resource.data.clubId);
     }
     // Sonuç, yorum ve yoklama kopyası gerçek öğrencinin velisine ve antrenörüne bağlı olmalı.
+    // Derste antrenörün görevi: bas, yardimci, stajyer ya da ''. Görev haritası olmayan eski derste coachIds herkesi baştır.
+    // Ekrandaki karşılığı src/lib/lessonRoles.ts; Worker /ai/session de aynı kuralı uygular.
+    function lessonRole(lessonId) {
+      let l = get(path('lessons', lessonId)).data;
+      return 'staff' in l ? l.staff.get(request.auth.uid, '') : (request.auth.uid in l.coachIds ? 'bas' : '');
+    }
+    // Görev haritası yazılmış derste görev; eski derste '' (eski derslerde yalnız öğrencinin antrenörü yazar).
+    function staffRole(lessonId) {
+      let l = get(path('lessons', lessonId)).data;
+      return 'staff' in l ? l.staff.get(request.auth.uid, '') : '';
+    }
+    // Yorum, derece, beceri karnesi: öğrencinin sorumlu antrenörü ya da görevli dersin baş antrenörü.
     function validAthleteRecord() {
       let s = get(path('students', request.resource.data.studentId)).data;
       return s.clubId == request.resource.data.clubId && s.parentId == request.resource.data.parentId
-        && (me().role in ['admin', 'super'] || s.coachId == request.auth.uid);
+        && (me().role in ['admin', 'super'] || s.coachId == request.auth.uid || staffRole(s.lessonId) == 'bas');
+    }
+    // Yoklama: dersin her görevlisi (baş, yardımcı, stajyer) alır.
+    function validAttendanceRecord() {
+      let s = get(path('students', request.resource.data.studentId)).data;
+      return s.clubId == request.resource.data.clubId && s.parentId == request.resource.data.parentId
+        && (me().role in ['admin', 'super'] || s.coachId == request.auth.uid || staffRole(s.lessonId) != '');
     }
 
     // Profil: e-posta içermez. Listeleme kulüp personeli ve açık profillerle sınırlıdır.
     match /users/{uid} {
       function next() { return request.resource.data; }
       function validProfile() {
-        return next().keys().hasOnly(['clubId', 'name', 'role', 'tag', 'isPublic', 'createdAt', 'bio', 'avatarUrl', 'tempPassword', 'accountPlan'])
+        return next().keys().hasOnly(['clubId', 'name', 'role', 'tag', 'isPublic', 'createdAt', 'bio', 'avatarUrl', 'tempPassword', 'accountPlan', 'headCoach'])
+          && (!('headCoach' in next()) || next().headCoach == false)
           && ((!('accountPlan' in next()) && !next().get('clubId','').matches('^solo-.*')) || (isSuper() && next().clubId == 'solo-' + uid && ((next().accountPlan == 'athlete' && next().role == 'parent') || (next().accountPlan == 'trainer' && next().role == 'coach'))))
           && next().name is string && next().name.size() > 0 && next().name.size() <= 100
           && next().tag is string && next().tag.matches('^@[a-z0-9]{3,40}$')
@@ -44,7 +63,8 @@ service cloud.firestore {
       // Kullanıcı kendi görünürlüğünü, tanıtımını ve geçici şifre uyarısını değiştirir.
       // Yönetici kendi kulübündeki antrenör ve sekreterin adını, rolünü (bu ikisi arasında) ve şubelerini düzenler.
       allow update: if isSuper() || (signedIn() && request.auth.uid == uid && onlyChanges(['isPublic', 'bio', 'avatarUrl', 'tempPassword']))
-        || (hasRole(resource.data.clubId, ['admin']) && resource.data.role in ['coach', 'secretary'] && onlyChanges(['branchIds', 'name', 'role'])
+        || (hasRole(resource.data.clubId, ['admin']) && resource.data.role in ['coach', 'secretary'] && onlyChanges(['branchIds', 'name', 'role', 'headCoach'])
+          && (!('headCoach' in next()) || next().headCoach is bool)
           && next().role in ['coach', 'secretary'] && next().name is string && next().name.size() > 0 && next().name.size() <= 100
           && (!('branchIds' in next()) || next().branchIds is list));
       allow delete: if isSuper() || (hasRole(resource.data.clubId, ['admin']) && resource.data.role in ['coach', 'secretary']);
@@ -152,7 +172,8 @@ service cloud.firestore {
       }
       allow create, update: if signedIn() && validSoloStudent();
       allow read: if isSuper() || hasRole(resource.data.clubId, ['admin', 'secretary'])
-        || (signedIn() && resource.data.coachId == request.auth.uid) || (signedIn() && resource.data.parentId == request.auth.uid);
+        || (signedIn() && resource.data.coachId == request.auth.uid) || (signedIn() && resource.data.parentId == request.auth.uid)
+        || (signedIn() && request.auth.uid in resource.data.get('staffIds', []));
       allow create, update: if canWrite(['admin', 'secretary']);
       allow delete: if isSuper() || hasRole(resource.data.clubId, ['admin', 'secretary']);
     }
@@ -211,7 +232,7 @@ service cloud.firestore {
     }
     match /attendanceMarks/{id} {
       allow read: if !individual() && (isSuper() || isStaff(resource.data.clubId) || (signedIn() && resource.data.parentId == request.auth.uid));
-      allow create, update: if !individual() && (canWrite(['coach', 'admin']) && validAthleteRecord());
+      allow create, update: if !individual() && (canWrite(['coach', 'admin']) && validAttendanceRecord());
     }
     match /results/{id} {
       allow create: if solo('athlete') && request.resource.data.studentId == request.auth.uid
@@ -439,6 +460,15 @@ service cloud.firestore {
       allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['at', 'version']) && request.resource.data.at is string && request.resource.data.version is int;
     }
+    // Baş antrenörün yaptığı son yapay zekâ ders analizi; dersin bütün görevlileri ve yönetici okur.
+    match /sessionAnalyses/{lessonId} {
+      allow read: if isSuper() || isStaff(resource.data.clubId);
+      allow create, update: if hasRole(request.resource.data.clubId, ['coach']) && lessonRole(lessonId) == 'bas'
+        && request.resource.data.keys().hasOnly(['clubId', 'lessonId', 'text', 'at', 'by'])
+        && request.resource.data.lessonId == lessonId && request.resource.data.by == request.auth.uid
+        && request.resource.data.text is string && request.resource.data.text.size() <= 20000 && request.resource.data.at is int
+        && get(path('lessons', lessonId)).data.clubId == request.resource.data.clubId;
+    }
     // Menü noktası: kullanıcının sayfaları en son ne zaman açtığı. Yalnız sahibine açık, yalnız bilinen anahtarlar ve sayı.
     match /menuSeen/{uid} {
       function seenOk() {
@@ -479,7 +509,14 @@ service cloud.firestore {
       allow read: if isSuper() || isStaff(resource.data.clubId)
         || (signedIn() && resource.data.clubId == get(path('parentAccess', request.auth.uid)).data.clubId
           && resource.data.lessonId in get(path('parentAccess', request.auth.uid)).data.lessonIds);
-      allow create, update: if hasRole(request.resource.data.clubId, ['coach']) && request.resource.data.coachId == request.auth.uid
+      // Yeni antrenmanı yalnız baş antrenör yazar: derse bağlıysa o dersin baş antrenörü, değilse terfili antrenör.
+      function workoutHead() {
+        let w = request.resource.data;
+        return 'lessonId' in w && w.lessonId is string && w.lessonId != '' ? lessonRole(w.lessonId) == 'bas'
+          : ('privateLessonId' in w && w.privateLessonId is string && w.privateLessonId != '' ? lessonRole(w.privateLessonId) == 'bas'
+          : me().get('headCoach', true) == true);
+      }
+      allow create, update: if hasRole(request.resource.data.clubId, ['coach']) && request.resource.data.coachId == request.auth.uid && workoutHead()
         && (resource == null || (resource.data.coachId == request.auth.uid && resource.data.clubId == request.resource.data.clubId));
       allow delete: if signedIn() && resource.data.coachId == request.auth.uid;
     }

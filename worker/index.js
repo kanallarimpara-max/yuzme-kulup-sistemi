@@ -151,6 +151,17 @@ async function sessionAi(request, env, uid) {
   const profile=await fetch(profileUrl,{headers:{Authorization:request.headers.get('Authorization')}});
   const fields=profile.ok?(await profile.json()).fields:null;
   if (!fields || fields.accountPlan || !['coach','admin'].includes(fields.role?.stringValue)) return json({error:'Bu özellik kulüp antrenörlerine ve yöneticilerine açıktır.'},403);
+  // Antrenör yalnız baş antrenörü olduğu ders için analiz ve program ister; yardımcı ve stajyer yapılmış analizi görür.
+  if (fields.role.stringValue === 'coach') {
+    if (typeof body.lessonId !== 'string' || !body.lessonId) return json({ error: 'Ders seçilmedi.' }, 400);
+    const lessonUrl = `https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/lessons/${encodeURIComponent(body.lessonId)}?mask.fieldPaths=staff&mask.fieldPaths=coachIds`;
+    const lessonRes = await fetch(lessonUrl, { headers: { Authorization: request.headers.get('Authorization') } });
+    const lesson = lessonRes.ok ? (await lessonRes.json()).fields : null;
+    const coachIds = (lesson?.coachIds?.arrayValue?.values ?? []).map((v) => v.stringValue);
+    const staff = lesson?.staff?.mapValue?.fields;
+    const role = staff ? staff[uid]?.stringValue : coachIds.includes(uid) ? 'bas' : '';
+    if (role !== 'bas') return json({ error: 'Ders analizini yalnız baş antrenör başlatabilir.' }, 403);
+  }
   const options = {
     minutes: Math.min(Math.max(Number(body.minutes) || 60, 20), 180),
     daysPerWeek: Math.min(Math.max(Number(body.daysPerWeek) || 3, 1), 7),

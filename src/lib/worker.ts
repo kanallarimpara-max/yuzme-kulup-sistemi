@@ -139,7 +139,7 @@ export async function aiAnalysis(summary: object): Promise<string> {
   return (await res.json()).text;
 }
 
-export type SessionAiRequest = { task: 'analiz' | 'program'; period?: 'gunluk' | 'haftalik' | 'aylik'; minutes?: number; daysPerWeek?: number; pool?: '25m' | '50m'; note?: string; group: object };
+export type SessionAiRequest = { lessonId: string; task: 'analiz' | 'program'; period?: 'gunluk' | 'haftalik' | 'aylik'; minutes?: number; daysPerWeek?: number; pool?: '25m' | '50m'; note?: string; group: object };
 
 /** Dersteki sporcular numarayla gider; ad ve kimlik gönderilmez. */
 export async function aiSession(request: SessionAiRequest): Promise<string> {

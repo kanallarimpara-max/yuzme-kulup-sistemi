@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { useSession } from '../../lib/session';
 import { db, newId, useCollection } from '../../lib/store';
+import { lessonRole } from '../../lib/lessonRoles';
 import { applyDiscount, buildInstallments, toIso } from '../../lib/rules';
 import { dateTr, dayNames, money } from '../../lib/format';
 import type { Branch, Chat, DiscountCode, Lesson, PreReg, Student, TrainingModel, User } from '../../lib/types';
@@ -59,7 +60,7 @@ export default function Registrations() {
       // Kayıt yarım kalmaz: öğrenci, ödeme planı, erişim ve sohbet birlikte yazılır.
       await db.batch([
         { name: 'students', id: studentId, data: {
-          clubId, parentId: current.parentId, lessonId: lesson.id, coachId, firstName: current.firstName, lastName: current.lastName,
+          clubId, parentId: current.parentId, lessonId: lesson.id, coachId, staffIds: lesson.coachIds, firstName: current.firstName, lastName: current.lastName,
           birthYear: current.birthYear, gender: current.gender, createdAt: now,
         } },
         { name: 'enrollments', id: newId(), data: {
@@ -104,10 +105,11 @@ export default function Registrations() {
             <label>Ders saati<select required value={lessonId} onChange={(e) => {
               const next = lessons.find((l) => l.id === e.target.value);
               setLessonId(e.target.value);
-              setCoachId(next?.coachIds.length === 1 ? next.coachIds[0] : '');
+              const heads = next ? next.coachIds.filter((id) => lessonRole(next, id) === 'bas') : [];
+              setCoachId(heads.length === 1 ? heads[0] : '');
               setCount(1);
             }}><option value="">Seçin</option>{options.map((l) => <option key={l.id} value={l.id}>{l.name} · {dayNames(l.weekdays)} {l.startTime}</option>)}</select></label>
-            <label>Antrenör<select required value={coachId} onChange={(e) => setCoachId(e.target.value)}><option value="">Seçin</option>{lesson?.coachIds.map((id) => <option key={id} value={id}>{users.find((u) => u.id === id)?.name}</option>)}</select></label>
+            <label>Sorumlu baş antrenör<select required value={coachId} onChange={(e) => setCoachId(e.target.value)}><option value="">Seçin</option>{lesson?.coachIds.filter((id) => lessonRole(lesson, id) === 'bas').map((id) => <option key={id} value={id}>{users.find((u) => u.id === id)?.name}</option>)}</select></label>
             <label>İndirim kodu<input value={code} onChange={(e) => setCode(e.target.value)} /></label>
             <label>Taksit sayısı<input type="number" min={1} max={lesson?.maxInstallments ?? 1} value={count} onChange={(e) => setCount(Math.min(Math.max(1, Number(e.target.value)), lesson?.maxInstallments ?? 1))} /></label>
             <label>İlk vade<input type="date" required value={firstDue} onChange={(e) => setFirstDue(e.target.value)} /></label>

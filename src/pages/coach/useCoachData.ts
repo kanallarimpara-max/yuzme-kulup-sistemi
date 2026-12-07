@@ -1,18 +1,28 @@
 import { useSession } from '../../lib/session';
-import { useCollection } from '../../lib/store';
+import { useCollection, useMerged } from '../../lib/store';
 import { studentScope } from '../../lib/access';
+import { coachPowers, lessonRole } from '../../lib/lessonRoles';
 import type { Branch, Lesson, Student } from '../../lib/types';
 
-/** Antrenör yalnız kendi derslerini ve öğrencilerini, yönetici tüm kulübü görür. */
+/**
+ * Antrenör yalnız görevli olduğu dersleri ve öğrencilerini, yönetici tüm kulübü görür.
+ * Yardımcı ve stajyer öğrenciyi staffIds ile okur; yetkiler `powers` ve `roleOf` ile (src/lib/lessonRoles.ts).
+ */
 export function useCoachData() {
   const { user } = useSession();
   const clubId = user?.clubId ?? '';
-  const allLessons = useCollection<Lesson>('lessons', { clubId });
-  const allStudents = useCollection<Student>('students', studentScope(user));
-  const branches = useCollection<Branch>('branches', { clubId });
   const isCoach = user?.role === 'coach';
+  const allLessons = useCollection<Lesson>('lessons', { clubId });
+  const allStudents = useMerged<Student>('students', studentScope(user), isCoach && user ? { clubId, contains: ['staffIds', user.id] } : { skip: true });
+  const branches = useCollection<Branch>('branches', { clubId });
   const lessons = isCoach ? allLessons.filter((l) => l.coachIds.includes(user.id)) : allLessons;
-  const students = isCoach ? allStudents.filter((s) => s.coachId === user.id) : allStudents;
+  const students = isCoach ? allStudents.filter((s) => s.coachId === user.id || s.staffIds?.includes(user.id)) : allStudents;
   const branchName = (id: string) => branches.find((b) => b.id === id)?.name ?? '';
-  return { user, clubId, lessons, students, branches, branchName };
+  const roleOf = (lessonId: string) => {
+    if (!isCoach) return 'bas' as const;
+    const l = lessons.find((x) => x.id === lessonId);
+    return l ? lessonRole(l, user.id) : null;
+  };
+  const powers = isCoach ? coachPowers(lessons, user.id, user.headCoach !== false) : { any: true, head: true, lane: true };
+  return { user, clubId, lessons, students, branches, branchName, roleOf, powers };
 }

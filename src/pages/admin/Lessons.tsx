@@ -7,6 +7,7 @@ import { coachFit, lessonEndDate, toIso, type CoachFit } from '../../lib/rules';
 import { dateTr, dayNames, money, toKurus, WEEKDAYS } from '../../lib/format';
 import type { Availability, Branch, Lesson, Notice, TrainingModel, User } from '../../lib/types';
 import { CoachWeekTable } from './CoachWeekTable';
+import { canBeHead, lessonRole, STAFF_LABEL, type StaffRole } from '../../lib/lessonRoles';
 
 const FIT: Record<CoachFit, { label: string; cls: string }> = {
   uygun: { label: 'Müsait', cls: 'good' },
@@ -16,7 +17,7 @@ const FIT: Record<CoachFit, { label: string; cls: string }> = {
 
 const empty = () => ({
   name: '', branchId: '', modelId: '', coachIds: [] as string[], weekdays: [] as number[], startTime: '17:00', endTime: '18:00',
-  startDate: toIso(new Date()), sessionCount: 12, capacity: 10, fee: '', coachPay: '', maxInstallments: 1, interestPercent: 0,
+  startDate: toIso(new Date()), sessionCount: 12, capacity: 10, fee: '', roles: {} as Record<string, StaffRole>, pays: {} as Record<string, string>, maxInstallments: 1, interestPercent: 0,
 });
 
 export default function Lessons() {
@@ -41,22 +42,24 @@ export default function Lessons() {
   const draft = { coachIds: form.coachIds, weekdays: form.weekdays, startTime: form.startTime, endTime: form.endTime, startDate: form.startDate, endDate: endDate ?? form.startDate };
   const fits = useMemo(() => Object.fromEntries(coaches.map((c) => [c.id, coachFit(c.id, form.branchId, draft, slots, lessons)])), [coaches, form, slots, lessons, endDate]);
   const timeValid = form.startTime < form.endTime;
-  const canSave = form.branchId && form.modelId && form.coachIds.length > 0 && form.weekdays.length > 0 && endDate && timeValid && form.capacity > 0;
+  const hasHead = form.coachIds.some((id) => form.roles[id] === 'bas');
+  const canSave = form.branchId && form.modelId && form.coachIds.length > 0 && hasHead && form.weekdays.length > 0 && endDate && timeValid && form.capacity > 0;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!canSave || !endDate || !user) return;
     const name = form.name.trim() || autoName;
     const lessonId = newId();
-    // Maaş herkese açık ders kaydına yazılmaz.
+    // Maaş herkese açık ders kaydına yazılmaz; her antrenörün maaşı ayrı kayıttır, antrenör yalnız kendininkini görür.
+    const staff = Object.fromEntries(form.coachIds.map((id) => [id, form.roles[id] ?? 'yardimci']));
     await db.batch([
       { name: 'lessons', id: lessonId, data: {
-        clubId, branchId: form.branchId, modelId: form.modelId, coachIds: form.coachIds, name, weekdays: form.weekdays,
+        clubId, branchId: form.branchId, modelId: form.modelId, coachIds: form.coachIds, staff, name, weekdays: form.weekdays,
         startTime: form.startTime, endTime: form.endTime, startDate: form.startDate, endDate, sessionCount: form.sessionCount,
         capacity: form.capacity, feeKurus: toKurus(form.fee),
         maxInstallments: form.maxInstallments, interestPercent: form.interestPercent, createdAt: Date.now(),
       } },
-      { name: 'lessonPay', id: lessonId, data: { clubId, coachIds: form.coachIds, coachPayKurus: toKurus(form.coachPay) } },
+      ...form.coachIds.map((id) => ({ name: 'lessonPay', id: `${lessonId}_${id}`, data: { clubId, lessonId, coachId: id, coachIds: [id], coachPayKurus: toKurus(form.pays[id] ?? '') } })),
     ]);
     const notice: Omit<Notice, 'id'> = {
       clubId, senderId: user.id, kind: 'ders', title: 'Yeni ders atandı',
@@ -97,7 +100,6 @@ export default function Lessons() {
           <label>Toplam seans<input type="number" min={1} required value={form.sessionCount} onChange={(e) => set('sessionCount', Number(e.target.value))} /></label>
           <label>Kontenjan<input type="number" min={1} required value={form.capacity} onChange={(e) => set('capacity', Number(e.target.value))} /></label>
           <label>Öğrenci aidatı (TL)<input inputMode="decimal" pattern="[0-9₺ ]+([.,][0-9]+)*" title="Örnek: 1.500 veya 1.500,50" required value={form.fee} onChange={(e) => set('fee', e.target.value)} /></label>
-          <label>Antrenör maaşı (TL)<input inputMode="decimal" pattern="[0-9₺ ]+([.,][0-9]+)*" title="Örnek: 1.500 veya 1.500,50" required value={form.coachPay} onChange={(e) => set('coachPay', e.target.value)} /></label>
           <label>En fazla taksit<input type="number" min={1} max={12} value={form.maxInstallments} onChange={(e) => set('maxInstallments', Number(e.target.value))} /></label>
           <label>Taksit faizi (%)<input type="number" min={0} step="0.01" value={form.interestPercent} onChange={(e) => set('interestPercent', Number(e.target.value))} /></label>
         </div>
@@ -106,17 +108,29 @@ export default function Lessons() {
             <button type="button" key={d.value} aria-pressed={form.weekdays.includes(d.value)} className={form.weekdays.includes(d.value) ? 'chip on' : 'chip'} onClick={() => set('weekdays', toggle(form.weekdays, d.value))}>{d.short}</button>
           ))}</div>
         </fieldset>
-        <fieldset><legend>Antrenör *</legend>
-          <div className="coach-picks">{coaches.map((c) => {
+        <fieldset><legend>Antrenörler, görevleri ve maaşları *</legend>
+          <p className="muted">İstediğin kadar antrenör ekle. Baş antrenör görevi yalnız Personel ekranında terfi verilen antrenöre atanır. Her antrenörün maaşı ayrı tutulur.</p>
+          <div className="coach-picks staff-picks">{coaches.map((c) => {
             const fit = FIT[fits[c.id] ?? 'musait-degil'];
+            const on = form.coachIds.includes(c.id);
+            const head = canBeHead(c);
             return (
-              <label className="check" key={c.id}>
-                <input type="checkbox" checked={form.coachIds.includes(c.id)} onChange={() => set('coachIds', toggle(form.coachIds, c.id))} />
-                <span>{c.name}</span>
-                {form.branchId && form.weekdays.length > 0 && <em className={`badge ${fit.cls}`}>{fit.label}</em>}
-              </label>
+              <div className="staff-pick" key={c.id}>
+                <label className="check">
+                  <input type="checkbox" checked={on} onChange={() => setForm((f) => ({ ...f, coachIds: toggle(f.coachIds, c.id), roles: { ...f.roles, [c.id]: f.roles[c.id] ?? (head ? 'bas' : 'yardimci') } }))} />
+                  <span>{c.name}</span>
+                  {form.branchId && form.weekdays.length > 0 && <em className={`badge ${fit.cls}`}>{fit.label}</em>}
+                </label>
+                {on && <>
+                  <label>Görev<select value={form.roles[c.id] ?? 'yardimci'} onChange={(e) => setForm((f) => ({ ...f, roles: { ...f.roles, [c.id]: e.target.value as StaffRole } }))}>
+                    {(Object.keys(STAFF_LABEL) as StaffRole[]).map((r) => <option key={r} value={r} disabled={r === 'bas' && !head}>{STAFF_LABEL[r]}{r === 'bas' && !head ? ' (terfi gerekli)' : ''}</option>)}
+                  </select></label>
+                  <label>Maaşı (TL)<input inputMode="decimal" pattern="[0-9₺ ]+([.,][0-9]+)*" title="Örnek: 1.500 veya 1.500,50" value={form.pays[c.id] ?? ''} onChange={(e) => setForm((f) => ({ ...f, pays: { ...f.pays, [c.id]: e.target.value } }))} /></label>
+                </>}
+              </div>
             );
           })}</div>
+          {form.coachIds.length > 0 && !hasHead && <p className="error" role="alert">Derste en az bir baş antrenör olmalı.</p>}
         </fieldset>
         <fieldset><legend>Antrenörün haftası</legend>
           <CoachWeekTable coaches={form.coachIds.length ? coaches.filter((c) => form.coachIds.includes(c.id)) : coaches} branchId={form.branchId} draft={draft} slots={slots} lessons={lessons} />
@@ -136,7 +150,7 @@ export default function Lessons() {
             <tr key={l.id}>
               <td>{l.name}</td><td>{branches.find((b) => b.id === l.branchId)?.name}</td><td>{dayNames(l.weekdays)} {l.startTime}-{l.endTime}</td>
               <td>{dateTr(l.startDate)} – {dateTr(l.endDate)}</td><td>{l.capacity}</td><td>{money(l.feeKurus)}</td>
-              <td>{l.coachIds.map((id) => users.find((u) => u.id === id)?.name).join(', ')}</td>
+              <td>{l.coachIds.map((id) => `${users.find((u) => u.id === id)?.name ?? '?'} (${STAFF_LABEL[lessonRole(l, id) ?? 'bas'].toLocaleLowerCase('tr')})`).join(', ')}</td>
             </tr>
           ))}</tbody>
         </table></div>

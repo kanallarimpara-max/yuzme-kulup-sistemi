@@ -14,7 +14,9 @@ export const ROLE_LABEL: Record<Role, string> = {
 };
 
 export type IndividualPlan = 'athlete' | 'trainer';
-export type User = Row & { accountPlan?: IndividualPlan; name: string; role: Role; tag: string; isPublic: boolean; branchIds?: string[]; bio?: string; avatarUrl?: string; tempPassword?: boolean };
+export type User = Row & { accountPlan?: IndividualPlan; name: string; role: Role; tag: string; isPublic: boolean; branchIds?: string[]; bio?: string; avatarUrl?: string; tempPassword?: boolean;
+  /** Baş antrenör görevi için yönetici terfisi. Alan yoksa (eski antrenör) baş antrenör sayılır. Bkz. src/lib/lessonRoles.ts */
+  headCoach?: boolean };
 export type Contact = Row & { fromId: string; toId: string; memberIds: string[]; status: 'bekliyor' | 'kabul' };
 export type Message = Row & { chatId: string; memberIds: string[]; senderId: string; kind: 'text' | 'image' | 'audio'; text?: string; url?: string };
 export type CallDoc = Row & {
@@ -55,13 +57,18 @@ export type Renewal = Row & { clubId: string; studentId: string; parentId: strin
 export type Chat = Row & { clubId?: string; name: string; lessonId?: string; memberIds: string[]; direct?: boolean; pinnedId?: string | null; createdBy?: string };
 export type Branch = Row & { clubId: string; name: string };
 export type Lesson = Row & {
-  clubId: string; branchId: string; coachIds: string[]; name: string; weekdays: number[]; startTime: string;
+  clubId: string; branchId: string; coachIds: string[];
+  /** Derste her antrenörün görevi; yoksa coachIds herkesi baş antrenördür. Bkz. src/lib/lessonRoles.ts */
+  staff?: Partial<Record<string, import('./lessonRoles').StaffRole>>;
+  name: string; weekdays: number[]; startTime: string;
   endTime: string; startDate: string; endDate: string; capacity: number; feeKurus: number;
   modelId?: string; sessionCount?: number; maxInstallments?: number; interestPercent?: number;
 };
 export type Student = Row & {
   clubId: string; parentId: string; lessonId: string; coachId: string; firstName: string; lastName: string;
   birthYear: number; gender: 'K' | 'E'; federationClub?:string;
+  /** Dersin bütün antrenörleri (lessons.coachIds kopyası); yardımcı ve stajyer öğrenciyi bununla okur. */
+  staffIds?: string[];
 };
 export type TrainingModel = Row & { clubId: string; name: string; kind: 'grup' | 'altgrup' | 'performans' | 'sporcu' | 'ozel' | 'yetiskin' | 'minik'; perCoach: number };
 export type Availability = Row & { clubId: string; coachId: string; branchId: string; weekday: number; hour: number };
