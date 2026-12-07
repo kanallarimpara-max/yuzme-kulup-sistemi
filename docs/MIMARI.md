@@ -128,7 +128,7 @@ Tipler `src/lib/types.ts`, `src/lib/credits.ts` ve ilgili `src/lib/*` dosyaları
 | Kimlik | `users` (profil, rol, clubId), `tags` (benzersiz etiket), `parentAccess`, `pushTokens`, `socialPrefs`, `clockSync` |
 | Kulüp yapısı | `clubs`, `branches` (şube), `models` (eğitim modeli), `lessons` (ders saati), `lessonPay` (antrenör maaşı, ayrı tutulur), `availability`, `discounts`, `settings` |
 | Öğrenci ve kayıt | `students`, `prereg` (ön kayıt), `enrollments` (taksitler + `history` yalnız eklenir), `renewals` (gelecek dönem devam yanıtı) |
-| Ders içi | `attendance` (sınıf yoklaması), `attendanceMarks` (velinin okuduğu öğrenci kopyası), `results` (derece: `kind` antrenman/yarış, `source` manuel/tyf), `comments`, `skillCards`, `workouts`, `timers` (kronometre) |
+| Ders içi | `attendance` (sınıf yoklaması), `attendanceMarks` (velinin okuduğu öğrenci kopyası), `results` (derece: `kind` antrenman/yarış, `source` manuel/tyf), `comments`, `skillCards`, `workouts` (veliden gizli antrenmanda ders `lessonId` yerine `privateLessonId` alanında; veli sorgusu ve kural `lessonId` ile çalıştığı için gizli kayıt veliye ulaşmaz), `timers` (kronometre) |
 | Para | `expenses`, `salaries`, `wallets` (bakiye), `ledger` (kredi defteri), `creditRequests` (yükleme/bozdurma), `packages`, `products`, `orders`, `listings` + `listingSets` + `purchases` + `sales` (antrenman pazarı; setler ayrı belgede, satın alınca açılır) |
 | İletişim | `chats`, `messages`, `contacts` (iki taraflı istek), `calls`, `groupPeers`, `groupSignals` (WebRTC sinyali), `notices` (duyuru), `posts` (sosyal) |
 | Yarış ve TYF | `tyfMeets`, `tyfCalendar`, `clubRaces`, `raceDays`, `raceEntries`, `standardSets` (barajlar), `rankCatalog`, `rankPages`, `rankStatus`, `studentRanks` |
@@ -144,7 +144,7 @@ Kurallardaki yardımcılar: `isSuper()`, `inClub(clubId)`, `hasRole(clubId, role
 
 | Uç | Dosya | İş |
 | --- | --- | --- |
-| `POST /ai/analyze`, `/ai/session` | `index.js` | Performans ve ders analizi (günlük AI kotası) |
+| `POST /ai/analyze`, `/ai/session` | `index.js` | Performans ve ders analizi (günlük AI kotası). `/ai/session` program görevinde günlük ve haftalık öneri yapılı plan da döner (`normalizePlan`, `planText`); aylık yalnız metin |
 | `GET /tyf/meet`, `/tyf/meet-detail`, `/tyf/pdf` | `index.js`, `tyfMeets.js` | Yalnız TYF adreslerini okuyan vekil |
 | `POST /push/notify` | `push.js` | FCM bildirimi; metinde içerik/ad yok |
 | `POST /files/upload` | `files.js` | Cloudinary yükleme (preset adı Worker secret) |

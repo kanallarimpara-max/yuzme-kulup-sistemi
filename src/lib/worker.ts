@@ -1,6 +1,7 @@
 import { firebaseEnabled } from './store';
 import type { LiveMeet } from './tyfLinks';
 import type { Meal } from './nutrition';
+import type { AiPlan } from './aiWorkout';
 import { istanbulDate } from './format';
 import { dayDiff } from './season';
 
@@ -141,6 +142,12 @@ export type SessionAiRequest = { task: 'analiz' | 'program'; period?: 'gunluk' |
 
 /** Dersteki sporcular numarayla gider; ad ve kimlik gönderilmez. */
 export async function aiSession(request: SessionAiRequest): Promise<string> {
+  return (await aiProgram(request)).text;
+}
+
+/** Günlük ve haftalık programda Worker forma aktarılabilir yapılı planı da döner. */
+export async function aiProgram(request: SessionAiRequest): Promise<{ text: string; plan: AiPlan | null }> {
   const res = await call('/ai/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(request) });
-  return String((await res.json()).text ?? '').replace(/\*\*|^#+\s*/gm, '');
+  const body = await res.json();
+  return { text: String(body.text ?? '').replace(/\*\*|^#+\s*/gm, ''), plan: Array.isArray(body.plan?.days) ? body.plan as AiPlan : null };
 }

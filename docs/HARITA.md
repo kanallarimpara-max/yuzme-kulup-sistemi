@@ -19,6 +19,7 @@
 | Velinin sporcuya özel alerji girişi | `src/pages/ParentAllergens.tsx`, `src/pages/NutritionPage.tsx`; sahiplik ve alan sınırı: `firestore.rules` / `athleteNutrition`; test: `scripts/kural-testi.mjs` |
 | Beslenme kaydı, sporcu yükü, lisans ve evrak takibi | `src/pages/SeasonStaffAthlete.tsx` |
 | Sade veli sezon sayfası, motivasyon ve ısınma | `src/pages/SeasonParent.tsx`, `src/lib/seasonMotivation.ts`, `src/pages/SeasonRaceGuide.tsx` |
+| Antrenman sayfası: AI öneri, forma aktarma, yeni güne atama, veliden gizleme | `src/pages/coach/WorkoutBuilder.tsx`, `src/pages/coach/AiWorkoutSuggest.tsx`, `src/lib/aiWorkout.ts` |
 | Antrenman açıklaması ve kaynak bağlantıları | `src/pages/WorkoutNote.tsx`, `sessionNote` (`src/lib/seasonCycle.ts`) |
 | Makalelerde anlam araması | `worker/seasonVectors.js`, `embedLibrary` (`worker/season.js`) |
 | Ekranlar | `src/pages/` |

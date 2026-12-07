@@ -1,6 +1,6 @@
 // Worker'ı Cloudflare hesabı olmadan, ağ çağrılarını taklit ederek dener: npm run test:worker
 import assert from 'node:assert/strict';
-import worker, { REMINDER_CRON, REPORT_CRON } from './index.js';
+import worker, { REMINDER_CRON, REPORT_CRON, normalizePlan, planText } from './index.js';
 import { previousMonth, sendMonthlyReportNotices, sendPaymentReminders, trToday } from './reminders.js';
 import { sameClubRecipients } from './push.js';
 import { pickWrites, validResult } from './results.js';
@@ -106,9 +106,10 @@ globalThis.fetch = async (url, init) => {
 };
 
 let aiInput;
+let aiReply = ' Tavsiye ';
 let uploaded = null;
 const pkcs8 = Buffer.from(await crypto.subtle.exportKey('pkcs8', other.privateKey)).toString('base64');
-const env = { FIREBASE_PROJECT_ID: PROJECT, FIREBASE_SERVICE_ACCOUNT: JSON.stringify({ client_email: 'test@test.invalid', private_key: `-----BEGIN PRIVATE KEY-----\n${pkcs8}\n-----END PRIVATE KEY-----\n` }), AI: { run: async (_model, input) => { aiInput = input; return { response: ' Tavsiye ' }; } } };
+const env = { FIREBASE_PROJECT_ID: PROJECT, FIREBASE_SERVICE_ACCOUNT: JSON.stringify({ client_email: 'test@test.invalid', private_key: `-----BEGIN PRIVATE KEY-----\n${pkcs8}\n-----END PRIVATE KEY-----\n` }), AI: { run: async (_model, input) => { aiInput = input; return { response: aiReply }; } } };
 const call = async (path, t, init = {}) => worker.fetch(new Request(`https://w.test${path}`, { ...init, headers: { ...(t ? { Authorization: `Bearer ${t}` } : {}), 'Content-Type': 'application/json' } }), env);
 const meetPath = `/tyf/meet?url=${encodeURIComponent(page)}`;
 const valid = await token();
@@ -256,7 +257,40 @@ const checks = [
     await call('/ai/session', valid, { method: 'POST', body: JSON.stringify({ task: 'program', period: 'haftalik', minutes: 999, daysPerWeek: 4, note: 'dönüşler', group: { athleteCount: 0 } }) });
     const text = aiInput.messages[1].content;
     assert.ok(text.includes('haftalık') && text.includes('180 dakika') && text.includes('haftada 4 gün') && text.includes('dönüşler'));
-    assert.equal(aiInput.max_tokens, 1300);
+    assert.equal(aiInput.max_tokens, 2200);
+  }],
+  ['günlük program yapılı set döner ve metne çevrilir', async () => {
+    aiReply = JSON.stringify({ gunler: [{ baslik: 'Kelebek günü', odak: 'kelebek', setler: [
+      { ad: 'Isınma', tekrar: 1, mesafe: 200, stil: 'serbest', intervalSaniye: 240, dinlenmeSaniye: 30, amac: 'açılma' },
+      { ad: 'Ana set', tekrar: 8, mesafe: 50, stil: 'kelebek', intervalSaniye: 70, dinlenmeSaniye: 15 }] }] });
+    const res = await call('/ai/session', valid, { method: 'POST', body: JSON.stringify({ task: 'program', period: 'gunluk', minutes: 60, group: { athleteCount: 0 } }) });
+    aiReply = ' Tavsiye ';
+    const body = await res.json();
+    assert.equal(aiInput.response_format.type, 'json_object');
+    assert.equal(body.plan.days.length, 1);
+    assert.deepEqual(body.plan.days[0].sets[1], { name: 'Ana set', reps: 8, distance: 50, stroke: 'kelebek', intervalSec: 70, restSec: 15, aim: '' });
+    assert.ok(body.text.includes('Kelebek günü') && body.text.includes('8 x 50 m Kelebek') && body.text.includes('Toplam 600 m'));
+  }],
+  ['okunamayan program yanıtı anlaşılır hata verir', async () => {
+    aiReply = 'bu json değil';
+    const res = await call('/ai/session', valid, { method: 'POST', body: JSON.stringify({ task: 'program', period: 'gunluk', group: { athleteCount: 0 } }) });
+    aiReply = ' Tavsiye ';
+    assert.equal(res.status, 502);
+  }],
+  ['aylık program metin kalır', async () => {
+    const res = await call('/ai/session', valid, { method: 'POST', body: JSON.stringify({ task: 'program', period: 'aylik', group: { athleteCount: 0 } }) });
+    assert.equal(aiInput.response_format, undefined);
+    assert.deepEqual(await res.json(), { text: 'Tavsiye' });
+  }],
+  ['program setleri sınırlanır, bozuk set atılır', async () => {
+    const plan = normalizePlan({ gunler: [{ baslik: 'x', setler: [
+      { ad: 'a', tekrar: 999, mesafe: 10000, stil: 'uçmak', intervalSaniye: 5, dinlenmeSaniye: -3 },
+      { ad: 'b', tekrar: 0, mesafe: 100, stil: 'serbest', intervalSaniye: 90 }] }, { baslik: 'boş', setler: [] }] }, 7);
+    assert.equal(plan.days.length, 1);
+    assert.deepEqual(plan.days[0].sets, [{ name: 'a', reps: 50, distance: 2000, stroke: 'serbest', intervalSec: 10, restSec: 0, aim: '' }]);
+    assert.equal(normalizePlan({ gunler: [] }, 7), null);
+    assert.equal(normalizePlan(null, 7), null);
+    assert.ok(planText(plan).includes('Toplam 100000 m'));
   }],
   ['aşırı büyük ders verisi reddedilir', async () => assert.equal((await call('/ai/session', valid, { method: 'POST', body: JSON.stringify({ group: 'x'.repeat(15000) }) })).status, 400)],
   ['takvim yayını kullanıcı oturumuyla yapılamaz', async () => assert.equal((await call('/calendar/publish', valid, { method: 'POST', body: '{}' })).status, 401)],

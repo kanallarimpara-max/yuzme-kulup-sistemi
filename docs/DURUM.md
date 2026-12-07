@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Menü gruplarını yayınla: firebase hosting, Android ve Windows derlemesi
+Yayın: firebase hosting, Worker wrangler deploy (Terminal paneli), APK/EXE
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Menü gruplarını yayınla: firebase hosting, Android ve Windows derlemesi
 
 ## Son kayıtlar
 
+- 2026-12-07: Antrenman önerisi Antrenman sayfasına taşındı: AI günlük/haftalık yapılı plan forma aktarılır, süre ders saatinden; Antrenmanlarım'da yeni güne ata ve veliden gizle/paylaş (privateLessonId). 169 test, 54 Worker, 491 kural testi geçti, build temiz
 - 2026-12-07: Menü gruplandı: 7 açılır grup (Dersler ve sporcular, Antrenman, Yarış, Kulüp, Platform, İletişim, Hesap), telefonda Panel/Mesajlar/Menü; src/lib/navGroups.ts + 7 test, 164 test geçti, build temiz
 - 2026-12-07: Instagram 7.12 günü kapandı: 14 DM, 2 kart, 5 Reels, 7 yorum; yanıt yok
 - 2026-12-07: Instagram: Başkent Çankaya gönderisine yorum (17.49)

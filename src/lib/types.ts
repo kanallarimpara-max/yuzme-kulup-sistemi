@@ -81,6 +81,8 @@ export type RaceEntry = Row & {
 };
 export type Workout = Row & {
   clubId: string; coachId: string; title: string; sets: WorkoutSet[]; lessonId?: string; date?: string; description?: string;
+  /** Velilerden gizli antrenmanın dersi (lessonId yerine). Bkz. src/lib/aiWorkout.ts */
+  privateLessonId?: string;
 };
 export type Expense = Row & { clubId: string; title: string; category: string; date: string; amountKurus: number };
 export type SalaryPayment = Row & { clubId: string; coachId: string; date: string; amountKurus: number; note?: string };

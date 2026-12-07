@@ -1,16 +1,17 @@
-import { useState, type FormEvent } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { useRef, useState, type FormEvent } from 'react';
+import { CalendarPlus, Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
 import { db, useCollection } from '../../lib/store';
 import { toIso } from '../../lib/rules';
 import { dateTr, STROKE_LABEL } from '../../lib/format';
 import { totalMs } from '../../lib/timer';
 import { prepareAfterSave } from '../../lib/worker';
+import { copyToDay, isShared, lessonFields, planToDrafts, withSharing, workoutLesson, type AiPlanDay, type SetDraft } from '../../lib/aiWorkout';
 import type { Workout } from '../../lib/types';
 import { useCoachData } from './useCoachData';
 import { WorkoutNote } from '../WorkoutNote';
+import { AiWorkoutSuggest } from './AiWorkoutSuggest';
 
-type Draft = { name: string; reps: number; distance: number; stroke: string; min: number; sec: number; cs: number; restMin: number; restSec: number };
-const blank = (): Draft => ({ name: '', reps: 4, distance: 100, stroke: 'Serbest', min: 2, sec: 0, cs: 0, restMin: 0, restSec: 30 });
+const blank = (): SetDraft => ({ name: '', reps: 4, distance: 100, stroke: 'Serbest', min: 2, sec: 0, cs: 0, restMin: 0, restSec: 30 });
 
 export default function WorkoutBuilder() {
   const { user, clubId, lessons, students, branchName } = useCoachData();
@@ -18,12 +19,17 @@ export default function WorkoutBuilder() {
   const [title, setTitle] = useState('');
   const [lessonId, setLessonId] = useState('');
   const [date, setDate] = useState(toIso(new Date()));
-  const [drafts, setDrafts] = useState<Draft[]>([blank()]);
+  const [drafts, setDrafts] = useState<SetDraft[]>([blank()]);
+  const [shared, setShared] = useState(true);
   const [status, setStatus] = useState('');
+  const [assign, setAssign] = useState<{ id: string; date: string; lessonId: string; shared: boolean } | null>(null);
+  const [listStatus, setListStatus] = useState('');
+  const formRef = useRef<HTMLFormElement>(null);
   if (!user) return null;
+  const club = user.accountPlan !== 'trainer';
 
-  const patch = (i: number, change: Partial<Draft>) => setDrafts((list) => list.map((d, n) => (n === i ? { ...d, ...change } : d)));
-  const num = (i: number, key: keyof Draft, label: string, min = 0) => (
+  const patch = (i: number, change: Partial<SetDraft>) => setDrafts((list) => list.map((d, n) => (n === i ? { ...d, ...change } : d)));
+  const num = (i: number, key: keyof SetDraft, label: string, min = 0) => (
     <label>{label}<input type="number" min={min} value={drafts[i][key]} onChange={(e) => patch(i, { [key]: Number(e.target.value) })} /></label>
   );
   const sets = drafts.map((d, i) => ({
@@ -31,31 +37,57 @@ export default function WorkoutBuilder() {
     intervalMs: d.min * 60000 + d.sec * 1000 + d.cs * 10, restMs: d.restMin * 60000 + d.restSec * 1000,
   }));
   const valid = title.trim() && lessonId && sets.every((s) => s.reps > 0 && s.distance > 0 && s.intervalMs > 0);
+  const lessonName = (id: string) => { const l = lessons.find((x) => x.id === id); return l ? `${branchName(l.branchId)} · ${l.name}` : ''; };
+
+  /** Paylaşılan antrenman için dersin velilerine duyuru gider. Gizli antrenmanda kimseye bildirim gitmez. */
+  const notifyParents = async (forLesson: string, name: string, day: string) => {
+    const recipientIds = [...new Set(students.filter((s) => s.lessonId === forLesson).map((s) => s.parentId))];
+    if (recipientIds.length) await db.add('notices', { clubId, senderId: user.id, kind: 'ders', title: 'Yeni antrenman paylaşıldı', body: `${name} · ${dateTr(day)}`, recipientIds, readBy: [] });
+    return recipientIds.length;
+  };
+
+  const transfer = (day: AiPlanDay, forLesson: string) => {
+    setTitle(day.title);
+    setLessonId(forLesson);
+    setDrafts(planToDrafts(day));
+    setStatus('Öneri forma aktarıldı. Gözden geçirip kaydet.');
+    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!valid) return;
-    await db.add('workouts', { clubId, coachId: user.id, title: title.trim(), lessonId, date, sets });
-    if (user.accountPlan === "trainer") {
-      setTitle(""); setDrafts([blank()]); setStatus("Antrenman kaydedildi."); return;
-    }
-    const recipientIds = [...new Set(students.filter((s) => s.lessonId === lessonId).map((s) => s.parentId))];
-    if (recipientIds.length) {
-      await db.add('notices', { clubId, senderId: user.id, kind: 'ders', title: 'Yeni antrenman paylaşıldı', body: `${title.trim()} · ${dateTr(date)}`, recipientIds, readBy: [] });
-    }
+    const share = club && shared;
+    await db.add('workouts', { clubId, coachId: user.id, title: title.trim(), date, sets, ...lessonFields(lessonId, share) });
     setTitle('');
     setDrafts([blank()]);
-    const notified = `${recipientIds.length} veliye bildirildi.`;
+    if (!share) { setStatus(club ? 'Antrenman kaydedildi. Velilerle paylaşılmadı.' : 'Antrenman kaydedildi.'); return; }
+    const notified = `${await notifyParents(lessonId, title.trim(), date)} veliye bildirildi.`;
     setStatus(`Antrenman kaydedildi, ${notified}`);
     // Kayıt bitti; menü ayrıca hazırlanır ve hatası antrenmanı etkilemez.
     setStatus(`${await prepareAfterSave(lessonId, [date])} ${notified}`);
   };
 
-  const mine = workouts.filter((w) => w.coachId === user.id);
+  const assignTo = async (w: Workout) => {
+    if (!assign?.date || !assign.lessonId) return;
+    const share = club && assign.shared;
+    await db.add('workouts', copyToDay(w, { date: assign.date, lessonId: assign.lessonId, shared: share }));
+    const count = share ? await notifyParents(assign.lessonId, w.title, assign.date) : 0;
+    setAssign(null);
+    setListStatus(`${w.title} ${dateTr(assign.date)} gününe atandı.${share ? ` ${count} veliye bildirildi.` : ' Velilerle paylaşılmadı.'}`);
+  };
+  const toggleShare = async (w: Workout) => {
+    await db.put('workouts', w.id, withSharing(w, !isShared(w)));
+    setListStatus(isShared(w) ? `${w.title} velilerden gizlendi.` : `${w.title} velilerle paylaşıldı.`);
+  };
+
+  const mine = workouts.filter((w) => w.coachId === user.id).sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
   return (
     <div className="page">
-      <header className="page-head"><div><h1>Antrenman oluştur</h1></div></header>
-      <form className="card stack" onSubmit={submit}>
+      <header className="page-head"><div><h1>Antrenman</h1></div></header>
+      {club && <AiWorkoutSuggest user={user} clubId={clubId} lessons={lessons} students={students} branchName={branchName} onTransfer={transfer} />}
+      <form ref={formRef} className="card stack" onSubmit={submit}>
+        <h2>Antrenman oluştur</h2>
         <div className="form-grid">
           <label>Antrenman adı<input required value={title} onChange={(e) => setTitle(e.target.value)} /></label>
           <label>Şube ve ders saati<select required value={lessonId} onChange={(e) => setLessonId(e.target.value)}><option value="">Seçin</option>{lessons.map((l) => <option key={l.id} value={l.id}>{branchName(l.branchId)} · {l.name}</option>)}</select></label>
@@ -78,6 +110,7 @@ export default function WorkoutBuilder() {
             {drafts.length > 1 && <button type="button" className="ghost" onClick={() => setDrafts(drafts.filter((_, n) => n !== i))}><Trash2 size={15} />Seti sil</button>}
           </fieldset>
         ))}
+        {club && <label className="check"><input type="checkbox" checked={shared} onChange={(e) => setShared(e.target.checked)} /><span>Velilerle paylaş (işaretli değilse veliler bu antrenmanı görmez ve bildirim gitmez)</span></label>}
         <div className="form-actions">
           <button type="button" onClick={() => setDrafts([...drafts, blank()])}><Plus size={16} />Set ekle</button>
           <button className="primary" disabled={!valid}>Antrenmanı kaydet</button>
@@ -85,9 +118,30 @@ export default function WorkoutBuilder() {
           {status && <span className="ok" role="status">{status}</span>}
         </div>
       </form>
-      <section className="card"><h2>Antrenmanlarım</h2><ul className="simple-list">{mine.map((w) => (
-        <li key={w.id}><span>{w.title}<small>{w.sets.length} set · {w.sets.reduce((s, x) => s + x.reps * x.distance, 0)} m{w.date ? ` · ${dateTr(w.date)}` : ''}</small><WorkoutNote text={w.description} /></span></li>
-      ))}</ul></section>
+      <section className="card stack"><h2>Antrenmanlarım</h2>
+        {listStatus && <p className="ok" role="status">{listStatus}</p>}
+        <ul className="simple-list">{mine.map((w) => {
+          const own = workoutLesson(w);
+          const open = assign?.id === w.id;
+          return (
+            <li key={w.id} className="workout-row">
+              <span>{w.title}{club && own && !isShared(w) && <span className="badge"> Velilerden gizli</span>}
+                <small>{w.sets.length} set · {w.sets.reduce((s, x) => s + x.reps * x.distance, 0)} m{w.date ? ` · ${dateTr(w.date)}` : ''}{own ? ` · ${lessonName(own)}` : ''}</small>
+                <WorkoutNote text={w.description} /></span>
+              <span className="form-actions">
+                <button type="button" onClick={() => setAssign(open ? null : { id: w.id, date: toIso(new Date()), lessonId: own, shared: club && (isShared(w) || !own) })}><CalendarPlus size={16} />Yeni güne ata</button>
+                {club && own && <button type="button" className="ghost" onClick={() => toggleShare(w)}>{isShared(w) ? <><EyeOff size={16} />Velilerden gizle</> : <><Eye size={16} />Velilerle paylaş</>}</button>}
+              </span>
+              {open && assign && <div className="form-grid assign-form">
+                <label>Gün<input type="date" value={assign.date} onChange={(e) => setAssign({ ...assign, date: e.target.value })} /></label>
+                <label>Ders<select value={assign.lessonId} onChange={(e) => setAssign({ ...assign, lessonId: e.target.value })}><option value="">Seçin</option>{lessons.map((l) => <option key={l.id} value={l.id}>{branchName(l.branchId)} · {l.name}</option>)}</select></label>
+                {club && <label className="check"><input type="checkbox" checked={assign.shared} onChange={(e) => setAssign({ ...assign, shared: e.target.checked })} /><span>Velilerle paylaş</span></label>}
+                <div className="form-actions"><button type="button" className="primary" disabled={!assign.date || !assign.lessonId} onClick={() => assignTo(w)}>Ata</button><button type="button" className="ghost" onClick={() => setAssign(null)}>Vazgeç</button></div>
+              </div>}
+            </li>
+          );
+        })}</ul>
+      </section>
     </div>
   );
 }
