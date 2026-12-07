@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Task 5: veli ekranı WatchUpload.tsx
+Task 6: antrenör ekranları
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Task 5: veli ekranı WatchUpload.tsx
 
 ## Son kayıtlar
 
+- 2026-12-08: Saat verisi Task 5: veli ekranı WatchUpload.tsx (onay, PDF oku, değer düzeltme, aynı gün değiştirme, sil, onayı geri çek) + cleanMetrics testi
 - 2026-12-08: Saat verisi Task 4: src/lib/watchPdf.ts (pdfjs metin, yazısızsa JPEG sayfa, ad silme, 10 MB/PDF denetimi) + worker.ts readWatch + 2 test
 - 2026-12-08: Saat verisi Task 3: firestore.rules healthConsents + watchSessions (onaylı veli kendi çocuğu, antrenör kendi öğrencisi, yönetici kulübü) + 21 kural testi, 512/512
 - 2026-12-08: Saat verisi Task 2: Worker /watch/read (worker/watch.js, normalizeWatch, metin mistral, resim llama-4-scout) + 4 Worker testi

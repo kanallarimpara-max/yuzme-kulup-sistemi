@@ -75,3 +75,11 @@ describe('saat PDF dosyası denetimi', () => {
     await expect(prepareWatchRequest(new File(['x'], 'a.png', { type: 'image/png' }), [])).rejects.toThrow('Yalnız PDF yüklenebilir.');
   });
 });
+
+describe('velinin onayladığı değerler', () => {
+  it('aralık dışı ve boş değerler kayda girmez, turlar ve cihaz korunur', async () => {
+    const { cleanMetrics } = await import('./watch');
+    expect(cleanMetrics({ avgHr: 142, maxHr: 400, avgSpo2: Number.NaN, calories: 0, device: 'Garmin', laps: [{ distanceM: 50, durationSec: 55 }] }))
+      .toEqual({ avgHr: 142, device: 'Garmin', laps: [{ distanceM: 50, durationSec: 55 }] });
+  });
+});

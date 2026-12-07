@@ -1,4 +1,4 @@
-import type { WatchSession, Workout } from './types';
+import type { WatchMetrics, WatchSession, Workout } from './types';
 
 /** Aynı sporcunun aynı güne tek kaydı olur; ikinci yükleme öncekinin yerine geçer. */
 export const watchSessionId = (studentId: string, date: string) => `${studentId}_${date}`;
@@ -40,6 +40,26 @@ export const workoutDistance = (w: Workout) => w.sets.reduce((sum, s) => sum + s
 export function distanceMismatch(watchMetres: number | undefined, planMetres: number): boolean {
   if (!watchMetres || watchMetres <= 0 || planMetres <= 0) return false;
   return Math.abs(watchMetres - planMetres) / planMetres > 0.3;
+}
+
+type MetricKey = Exclude<keyof WatchMetrics, 'laps' | 'device'>;
+/** Worker'daki aralıklarla aynı (worker/watch.js). */
+export const WATCH_RANGES: Record<MetricKey, [number, number]> = {
+  durationSec: [60, 18000], distanceM: [25, 20000], avgHr: [40, 230], maxHr: [40, 230], minHr: [40, 230],
+  avgSpo2: [70, 100], minSpo2: [70, 100], calories: [1, 5000], avgStrokeRate: [5, 120], swolf: [10, 200], poolLengthM: [15, 100],
+};
+
+/** Velinin düzelttiği değerlerden yalnız geçerli olanlar kaydedilir. */
+export function cleanMetrics(m: WatchMetrics): WatchMetrics {
+  const out: WatchMetrics = {};
+  for (const key of Object.keys(WATCH_RANGES) as MetricKey[]) {
+    const n = m[key];
+    const [min, max] = WATCH_RANGES[key];
+    if (typeof n === 'number' && Number.isFinite(n) && n >= min && n <= max) out[key] = n;
+  }
+  if (m.device) out.device = m.device.slice(0, 40);
+  if (m.laps?.length) out.laps = m.laps.slice(0, 60);
+  return out;
 }
 
 export type WatchSummary = {

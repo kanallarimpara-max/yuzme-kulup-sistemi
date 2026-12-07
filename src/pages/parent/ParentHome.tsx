@@ -6,6 +6,7 @@ import { downloadReceiptPdf } from '../../lib/pdf';
 import { type SkillCard } from '../../lib/skills';
 import SkillSummary from './SkillSummary';
 import MonthlyReport from './MonthlyReport';
+import { WatchUpload } from './WatchUpload';
 import { WorkoutNote } from '../WorkoutNote';
 import { useSession } from '../../lib/session';
 import { useCollection } from '../../lib/store';
@@ -131,6 +132,7 @@ export default function ParentHome() {
           </section>
         );
       })}
+      {mine.length > 0 && !user.accountPlan && <WatchUpload user={user} students={mine} workouts={workouts} />}
       <section className="card stack"><h2>TYF canlı sonuçlar</h2><p className="muted">Yarış sonuçlarını uygulamadan çıkmadan izleyin.</p><div><Link className="button" to="/canli-sonuclar">Canlı sonuçları aç</Link></div></section>
       <section className="card"><h2>Diğer yarış duyuruları</h2>{races.length === 0 ? <p className="muted">Planlı yarış duyurusu yok.</p> : <ul className="simple-list">{races.map((r) => <li key={r.id}><span>{r.title}<small>{r.date ? dateTr(r.date) : ''} · {r.body}</small></span></li>)}</ul>}</section>
     </div>
