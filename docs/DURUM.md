@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Plan onayı ve yürütme yöntemi seçimi bekleniyor
+Task 2: Worker /watch/read
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Plan onayı ve yürütme yöntemi seçimi bekleniyor
 
 ## Son kayıtlar
 
+- 2026-12-08: Saat verisi Task 1: src/lib/watch.ts (ad silme, resim kararı, mesafe uyarısı, 30 gün özeti) + 10 test
 - 2026-12-08: Akıllı saat verisi uygulama planı: docs/superpowers/plans/2026-12-08-saat-verisi.md (8 görev)
 - 2026-12-08: Akıllı saat verisi tasarım belgesi: docs/superpowers/specs/2026-12-08-saat-verisi-design.md (yapay zekâ okur + veli onaylar)
 - 2026-12-07: AI antrenman önerisi bölümüne kilit katmanı: içerik gri ve soluk (bulanıklık yok), ortada kilit simgesi ve 'Bu özellik şu an geliştirilmektedir.'

@@ -84,6 +84,13 @@ export type Workout = Row & {
   /** Velilerden gizli antrenmanın dersi (lessonId yerine). Bkz. src/lib/aiWorkout.ts */
   privateLessonId?: string;
 };
+/** Velinin yüklediği saat PDF'inden okunan, velinin onayladığı değerler. PDF saklanmaz. Bkz. src/lib/watch.ts */
+export type WatchLap = { distanceM: number; durationSec: number; avgHr?: number; stroke?: string };
+export type WatchMetrics = Partial<Record<'durationSec' | 'distanceM' | 'avgHr' | 'maxHr' | 'minHr' | 'avgSpo2' | 'minSpo2' | 'calories' | 'avgStrokeRate' | 'swolf' | 'poolLengthM', number>> & { laps?: WatchLap[]; device?: string };
+export type WatchSession = Row & {
+  clubId: string; studentId: string; parentId: string; coachId: string; lessonId: string; date: string;
+  workoutId?: string; metrics: WatchMetrics; source: 'metin' | 'resim'; edited: boolean;
+};
 export type Expense = Row & { clubId: string; title: string; category: string; date: string; amountKurus: number };
 export type SalaryPayment = Row & { clubId: string; coachId: string; date: string; amountKurus: number; note?: string };
 export type AttendanceMark ='geldi' | 'gelmedi' | 'izinli';

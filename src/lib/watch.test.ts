@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest';
+import { distanceMismatch, needsImage, stripNames, watchSessionId, watchSummary, workoutDistance } from './watch';
+import type { WatchSession, Workout } from './types';
+
+const workout = (id: string, metres: number): Workout => ({ id, clubId: 'c1', coachId: 'u1', title: 'x', sets: [{ name: 'a', reps: 1, distance: metres, stroke: 'Serbest', intervalMs: 60000, restMs: 0 }] });
+const session = (date: string, avgHr?: number, workoutId?: string): WatchSession => ({
+  id: watchSessionId('s1', date), clubId: 'c1', studentId: 's1', parentId: 'p1', coachId: 'u1', lessonId: 'l1', date,
+  ...(workoutId ? { workoutId } : {}), metrics: avgHr ? { avgHr, maxHr: avgHr + 20, avgSpo2: 97 } : {}, source: 'metin', edited: false,
+});
+
+describe('saat verisi yardımcıları', () => {
+  it('kayıt kimliği sporcu ve günden oluşur', () => {
+    expect(watchSessionId('s1', '2026-12-08')).toBe('s1_2026-12-08');
+  });
+
+  it('bütün çocukların adları Türkçe harf ve büyük harf farkı gözetmeden silinir', () => {
+    expect(stripNames('ELİF Yılmaz 45 dk', ['Elif', 'Yılmaz', 'Can'])).toBe('[ad] [ad] 45 dk');
+    expect(stripNames(' Işıl ışıl', ['IŞIL'])).toBe(' [ad] [ad]');
+    expect(stripNames('Canlı kayıt, Can', ['Can'])).toBe('Canlı kayıt, [ad]');
+  });
+
+  it('yazısı olmayan PDF resim yoluna gider', () => {
+    expect(needsImage('  \n ')).toBe(true);
+    expect(needsImage('Ortalama nabız 142 '.repeat(10))).toBe(false);
+  });
+
+  it('antrenman mesafesi setlerden hesaplanır', () => {
+    expect(workoutDistance({ ...workout('w', 0), sets: [{ name: 'a', reps: 4, distance: 100, stroke: 'Serbest', intervalMs: 1, restMs: 0 }, { name: 'b', reps: 2, distance: 50, stroke: 'Sırt', intervalMs: 1, restMs: 0 }] })).toBe(500);
+  });
+
+  it('saat mesafesi yüzde 30 dan fazla saparsa uyarır', () => {
+    expect(distanceMismatch(1400, 1000)).toBe(true);
+    expect(distanceMismatch(1200, 1000)).toBe(false);
+    expect(distanceMismatch(undefined, 1000)).toBe(false);
+    expect(distanceMismatch(800, 0)).toBe(false);
+  });
+});
+
+describe('saat verisi özeti', () => {
+  it('kayıt yoksa özet yoktur', () => {
+    expect(watchSummary([], [], '2026-12-08')).toBeNull();
+  });
+
+  it('son 30 günün dışındaki kayıt sayılmaz', () => {
+    expect(watchSummary([session('2026-11-07', 150)], [], '2026-12-08')).toBeNull();
+    expect(watchSummary([session('2026-11-08', 150)], [], '2026-12-08')?.sessions).toBe(1);
+  });
+
+  it('nabız ortalaması ve 100 metre başına nabız antrenman mesafesinden hesaplanır', () => {
+    const s = watchSummary([session('2026-12-07', 140, 'w1'), session('2026-12-08', 150, 'w1')], [workout('w1', 1000)], '2026-12-08');
+    expect(s).toMatchObject({ sessions: 2, avgHr: 145, maxHr: 170, avgSpo2: 97, minSpo2: null, hrPer100m: 14.5, trendPercent: null });
+  });
+
+  it('antrenmanı olmayan kayıtta 100 metre başına nabız hesaplanmaz', () => {
+    const s = watchSummary([session('2026-12-08', 150)], [], '2026-12-08');
+    expect(s?.hrPer100m).toBeNull();
+    expect(JSON.stringify(s)).not.toMatch(/NaN|Infinity/);
+  });
+
+  it('son üç kaydın nabzı önceki üçe göre yüzde değişim olarak verilir', () => {
+    const list = ['01', '02', '03'].map((d) => session(`2026-12-${d}`, 150)).concat(['04', '05', '06'].map((d) => session(`2026-12-${d}`, 135)));
+    expect(watchSummary(list, [], '2026-12-08')?.trendPercent).toBe(-10);
+  });
+});
