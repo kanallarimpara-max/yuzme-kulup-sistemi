@@ -133,6 +133,7 @@ Tipler `src/lib/types.ts`, `src/lib/credits.ts` ve ilgili `src/lib/*` dosyaları
 | İletişim | `chats`, `messages`, `contacts` (iki taraflı istek), `calls`, `groupPeers`, `groupSignals` (WebRTC sinyali), `notices` (duyuru), `posts` (sosyal) |
 | Yarış ve TYF | `tyfMeets`, `tyfCalendar`, `clubRaces`, `raceDays`, `raceEntries`, `standardSets` (barajlar), `rankCatalog`, `rankPages`, `rankStatus`, `studentRanks` |
 | Sezon/beslenme | `seasonPlans/{lesson}`, `seasonTargets`, `seasonLoads`, `seasonFamily`, `seasonLibrary`, `athleteNutrition`, `aiPrograms`; iç içe `diary/{day}`, `makeups/{day}`, `months/{month}`, `goals/{event}` |
+| Akıllı saat | `watchSessions/{öğrenci_gün}` (velinin onayladığı saat değerleri: nabız, oksijen, kalori, tur; PDF saklanmaz; veli yazar, antrenör kendi öğrencisini, yönetici kulübü okur), `healthConsents/{veliUid}` (sağlık verisi paylaşım onayı; geri çekilince istemci önce kayıtları siler) |
 | Bireysel paket | `soloNotes`, `soloOffers`, `soloOrders`, `soloPreferences`, `soloRaceDays` |
 | Platform | `appDesign` (uygulama adı/logo/renk), `ads` (reklam alanları) |
 
@@ -145,6 +146,7 @@ Kurallardaki yardımcılar: `isSuper()`, `inClub(clubId)`, `hasRole(clubId, role
 | Uç | Dosya | İş |
 | --- | --- | --- |
 | `POST /ai/analyze`, `/ai/session` | `index.js` | Performans ve ders analizi (günlük AI kotası). `/ai/session` program görevinde günlük ve haftalık öneri yapılı plan da döner (`normalizePlan`, `planText`); aylık yalnız metin |
+| `POST /watch/read` | `watch.js` | Saat PDF okuma: yalnız kulüp velisi, AI kotası. Metin (ad silinmiş) `mistral-small-3.1`, yazısız PDF sayfa resmi `llama-4-scout`; `normalizeWatch` aralık dışı değeri atar |
 | `GET /tyf/meet`, `/tyf/meet-detail`, `/tyf/pdf` | `index.js`, `tyfMeets.js` | Yalnız TYF adreslerini okuyan vekil |
 | `POST /push/notify` | `push.js` | FCM bildirimi; metinde içerik/ad yok |
 | `POST /files/upload` | `files.js` | Cloudinary yükleme (preset adı Worker secret) |

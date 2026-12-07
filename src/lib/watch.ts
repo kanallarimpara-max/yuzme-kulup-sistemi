@@ -4,24 +4,27 @@ import type { WatchMetrics, WatchSession, Workout } from './types';
 export const watchSessionId = (studentId: string, date: string) => `${studentId}_${date}`;
 
 const isLetter = (ch: string | undefined) => Boolean(ch && /\p{L}/u.test(ch));
+const FOLD: Record<string, string> = { ı: 'i', ş: 's', ğ: 'g', ü: 'u', ö: 'o', ç: 'c' };
+/** Saat PDF'leri Türkçe harfleri çoğu zaman basmaz ("Ayşe" → "Ayse"). Harf harf eşlendiği için konumlar korunur. */
+const fold = (s: string) => s.toLocaleLowerCase('tr').replace(/[ışğüöç]/g, (c) => FOLD[c]);
 
 /**
  * Yapay zekâya ad gitmez: velinin bütün çocuklarının ad ve soyadları metinden silinir.
- * Türkçe büyük-küçük harf (İ/i, I/ı) gözetilir; ad başka bir kelimenin parçasıysa dokunulmaz.
+ * Türkçe büyük-küçük harf (İ/i, I/ı) ve Türkçe harfsiz yazım gözetilir; ad başka bir kelimenin parçasıysa dokunulmaz.
  */
 export function stripNames(text: string, names: string[]): string {
   let out = text;
   const words = [...new Set(names.flatMap((n) => n.split(/\s+/)).map((n) => n.trim()).filter((n) => n.length > 1))]
     .sort((a, b) => b.length - a.length);
   for (const word of words) {
-    const needle = word.toLocaleLowerCase('tr');
-    let lower = out.toLocaleLowerCase('tr');
+    const needle = fold(word);
+    let lower = fold(out);
     let at = lower.indexOf(needle);
     while (at >= 0) {
       const end = at + needle.length;
       if (!isLetter(lower[at - 1]) && !isLetter(lower[end])) {
         out = `${out.slice(0, at)}[ad]${out.slice(end)}`;
-        lower = out.toLocaleLowerCase('tr');
+        lower = fold(out);
         at = lower.indexOf(needle, at + 4);
       } else {
         at = lower.indexOf(needle, end);

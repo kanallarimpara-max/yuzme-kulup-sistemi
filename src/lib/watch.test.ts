@@ -17,6 +17,7 @@ describe('saat verisi yardımcıları', () => {
     expect(stripNames('ELİF Yılmaz 45 dk', ['Elif', 'Yılmaz', 'Can'])).toBe('[ad] [ad] 45 dk');
     expect(stripNames(' Işıl ışıl', ['IŞIL'])).toBe(' [ad] [ad]');
     expect(stripNames('Canlı kayıt, Can', ['Can'])).toBe('Canlı kayıt, [ad]');
+    expect(stripNames('Athlete: Ayse Kaya, OZGUR', ['Ayşe', 'Kaya', 'Özgür'])).toBe('Athlete: [ad] [ad], [ad]');
   });
 
   it('yazısı olmayan PDF resim yoluna gider', () => {

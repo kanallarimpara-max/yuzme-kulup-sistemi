@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Task 8: doğrulama, belgeler, yayın
+Son inceleme, sonra yayın (hosting+rules, Worker, APK/EXE)
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Task 8: doğrulama, belgeler, yayın
 
 ## Son kayıtlar
 
+- 2026-12-08: Saat verisi Task 8: Türkçe harfsiz ad silme düzeltmesi (Ayşe/Ayse) + örnek PDF betiği + MIMARI/HARITA; tarayıcıda veli onay/elle giriş/değiştir ve antrenör Performans/Ders analizi doğrulandı; 184/59/512 test
 - 2026-12-08: Saat verisi Task 7: analizlere watch özeti (aiGroupPayload watchOf, Performans aiAnalysis, Worker WATCH_RULE istem cümlesi) + 2 test; 184 test, 59 Worker testi
 - 2026-12-08: Saat verisi Task 6: antrenör ekranları (Antrenmanlarım N saat verisi, Ders analizi ort. nabız sütunu, Performans saat tablosu WatchHistory) + watchScope testi
 - 2026-12-08: Saat verisi Task 5: veli ekranı WatchUpload.tsx (onay, PDF oku, değer düzeltme, aynı gün değiştirme, sil, onayı geri çek) + cleanMetrics testi
