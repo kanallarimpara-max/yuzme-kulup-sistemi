@@ -119,3 +119,62 @@ Kulvar360 veli ekranında katılım, dereceler ve gelişim tek yerde.
 Kulübün için 2 hafta ücretsiz dene: DM'den DENEME yaz 💬
 
 #yüzmeveli #yüzme #yüzmeantrenmanı #yüzmekulübü #kulvar360
+
+## kulvar (7.12)
+
+Yarış listesine bakınca hep aynı soru: En hızlı yüzücü neden 4. kulvarda? Seriler giriş derecesine göre dizilir; 8 kulvarlı havuzda en hızlı derece 4. kulvara, sonrakiler 5, 3, 6, 2, 7, 1 ve 8. kulvara yerleşir. Soru: Senin yüzücün hangi kulvarı seviyor?
+
+## altin (7.12)
+
+Emre Sakçı, Dünya Kısa Kulvar Yüzme Şampiyonası (Pekin), erkekler 50 m kurbağalama, 25.14, 6.12.2026. Türkiye'nin bu şampiyonadaki ilk altını. Kaynak: World Aquatics ve TYF Instagram hesapları. @sakciemree @yuzmefederasyonu etiketlendi.
+
+## tahta (7.12)
+
+Antrenman tahtasındaki 8 kısaltma (4×50 @1:00, 20 sn ara, desc, pull, kick, drill, IM, neg split). Soru: Anlamadığın başka kısaltma var mı? Yorumlardan gelen kısaltmalar bir sonraki karta konur.
+
+## start (hazır, paylaşılmadı)
+
+Starttan önce 4 adım: kısa düdükler, uzun düdük, "Yerlerinize", sinyal. Tek start kuralı: sinyalden önce çıkan diskalifiye. Kaynak: World Aquatics yüzme kuralları.
+
+## donus (hazır, paylaşılmadı)
+
+Duvara dokunuş kuralları: serbest ve sırtüstü herhangi bir yerle; kurbağalama ve kelebek iki el aynı anda ve ayrı ayrı. Kaynak: World Aquatics yüzme kuralları.
+
+## Reels: ozellik-kronometre (7.12)
+
+Havuz kenarında hâlâ elde kronometre mi? ⏱️
+Kulvar360'ta her kulvar kendi setini sayar. Başka bir telefondan başlatır, durdurursun. Ekranı kilitlersin, su damlası bozmasın.
+Set ve dinlenme kendiliğinden, sen sporcuya bak.
+Kulübün için 2 hafta ücretsiz: DM'den DENEME yaz.
+#yüzme #yüzmeantrenörü #yüzmekulübü #kronometre #antrenman #kulvar360
+
+## Reels: ozellik-musait (7.12)
+
+Ders programı hâlâ telefonla mı ayarlanıyor? 📅
+Antrenör uygun saatlerini işaretler. Yönetici ders açarken bunu görür, günü ve antrenörü seçer. Açık dersler tek listede durur.
+Kulübün için 2 hafta ücretsiz: DM'den DENEME yaz.
+#yüzme #yüzmekursu #yüzmekulübü #dersprogramı #yüzmeantrenörü #kulvar360
+
+## Reels: ozellik-antrenor (7.12)
+
+Antrenör her şeyi hâlâ defterde mi tutuyor? 📒
+Kulvar360'ta günün dersi, öğrenci sayısı ve maaş ilk ekranda. Antrenman derecesini havuz başında girersin, her öğrenciye yorum bırakırsın.
+Defter yok, her şey telefonda.
+Kulübün için 2 hafta ücretsiz: DM'den DENEME yaz.
+#yüzme #yüzmeantrenörü #yüzmekulübü #antrenman #yüzmeantrenmanı #kulvar360
+
+## Reels: ozellik-kurulum (7.12)
+
+Kulübü sisteme almak günler mi sürer? 🏊
+Kulüp adını, logosunu ve şubelerini gir. Antrenör ve sekreteri sen ata. Günün özeti ilk ekranda seni bekler.
+Kurulum dakikalar, kulübün hazır.
+Kulübün için 2 hafta ücretsiz: DM'den DENEME yaz.
+#yüzme #yüzmekulübü #sporkulübü #kulüpyönetimi #yüzmeakademisi #kulvar360
+
+## Reels: ozellik-basari (7.12)
+
+Rekor kırıldı. Kimin haberi var? 🏅
+Yarış derecelerini toplu gir. Başarı kulüp akışında paylaşılsın. Sporcunun gelişim grafiği kendiliğinden güncellensin.
+Her başarı görünür, kulüp gurur duyar.
+Kulübün için 2 hafta ücretsiz: DM'den DENEME yaz.
+#yüzme #yüzmekulübü #yüzmeyarışı #derece #yüzücü #kulvar360

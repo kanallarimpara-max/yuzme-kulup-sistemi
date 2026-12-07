@@ -115,6 +115,66 @@ SETS.sezon = [
     <div style="margin-top:56px"><span class="pill">${icon('Sparkles', 32, '#03101e', 2.4)}Kulübün için 2 hafta ücretsiz</span></div>${foot(ST, ST, true)}`, P),
 ];
 
+
+SETS.kulvar = [page(`${brand}<div style="margin-top:60px">${kick('Waves', 'Hiç merak ettin mi?')}
+  <h1 style="margin-top:24px">En hızlı yüzücü neden <span class="hl">4. kulvarda?</span></h1></div>
+  <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin-top:50px">${[1,2,3,4,5,6,7,8].map((k) => { const s = [4,5,3,6,2,7,1,8].indexOf(k) + 1; return `<div class="card" style="padding:18px 0;text-align:center;${s === 1 ? `background:linear-gradient(180deg,${T[0]}55,${T[1]}55)` : ''}"><div style="font-size:24px;color:#9fc3d6">Kulvar</div><div style="font-size:54px;font-weight:900">${k}</div><div class="hl" style="font-size:30px;font-weight:900;margin-top:6px">${s}.</div></div>`; }).join('')}</div>
+  <p class="sub" style="margin-top:20px;font-size:26px;color:#9fc3d6">Alttaki sayı: giriş derecesine göre sıra.</p>
+  <p class="sub" style="margin-top:30px">Seriler giriş derecesine göre dizilir. En hızlı yüzücü ortaya, sonrakiler sırayla 5, 3, 6, 2, 7, 1 ve 8. kulvara yerleşir. Ortada dalga daha azdır, rakipler iki yandan görülür.</p>
+  <p class="sub" style="margin-top:18px;font-size:24px;color:#9fc3d6">8 kulvarlı havuz için. Kaynak: World Aquatics yüzme kuralları.</p>${single}`)];
+
+SETS.start = [page(`${brand}<div style="margin-top:56px">${kick('Flag', 'Yarış başlarken')}
+  <h1 style="margin-top:20px;font-size:84px">Starttan önce <span class="hl">4 adım</span></h1></div>
+  <div style="display:grid;gap:14px;margin-top:30px">${[
+  ['Kısa düdükler', 'Hazırlan. Eşofman çıkar, bone ve gözlük takılır.'],
+  ['Uzun düdük', 'Çıkış bloğuna çık. Sırtüstünde suya gir.'],
+  ['"Yerlerinize"', 'Hemen çıkış pozisyonu al ve hareketsiz kal.'],
+  ['Sinyal', 'Herkes hareketsizken çıkış sinyali verilir.'],
+].map(([a, b], i) => item(num(i + 1), a, b)).join('')}</div>
+  <div class="card" style="margin-top:18px;border-color:#ff5c7a88"><div style="font-size:34px;font-weight:900;color:#ff9aac">Tek start kuralı</div><div class="sub" style="font-size:28px;margin-top:6px">Sinyalden önce çıkan yüzücü diskalifiye olur. İkinci şans yoktur.</div></div>
+  <p class="sub" style="margin-top:18px;font-size:24px;color:#9fc3d6">Kaynak: World Aquatics yüzme kuralları.</p>${single}`, C)];
+
+SETS.donus = [page(`${brand}<div style="margin-top:56px">${kick('Ruler', 'Dönüşte ve bitişte')}
+  <h1 style="margin-top:24px">Duvara nasıl <span class="hl">dokunulur?</span></h1></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:44px">${[
+  ['Serbest', 'Vücudun herhangi bir yeri duvara değmesi yeterli.'],
+  ['Sırtüstü', 'Herhangi bir yerle dokunulur. Bitişte yüzücü sırtüstü olmalı.'],
+  ['Kurbağalama', 'İki el aynı anda ve ayrı ayrı duvara değmeli.'],
+  ['Kelebek', 'İki el aynı anda ve ayrı ayrı duvara değmeli.'],
+].map(([a, b]) => `<div class="card"><div class="hl" style="font-size:42px;font-weight:900">${a}</div><div class="sub" style="font-size:28px;margin-top:8px;line-height:1.3">${b}</div></div>`).join('')}</div>
+  <p class="sub" style="margin-top:34px">Tek elle dokunulan kurbağalama veya kelebek dönüşü diskalifiye sebebidir. Karışıkta her stil kendi kuralıyla bitirilir.</p>
+  <p class="sub" style="margin-top:18px;font-size:24px;color:#9fc3d6">Kaynak: World Aquatics yüzme kuralları.</p>${single}`, P)];
+
+SETS.tahta = [page(`${brand}<div style="margin-top:56px">${kick('ClipboardList', 'Antrenör böyle yazar')}
+  <h1 style="margin-top:20px;font-size:84px">Antrenman tahtası <span class="hl">nasıl okunur?</span></h1></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:30px">${[
+  ['4×50 @1:00', '4 tekrar 50 m. Her dakika başı çıkış, kalan süre dinlenme.'],
+  ['20 sn ara', 'Her tekrardan sonra 20 saniye dinlenme.'],
+  ['Desc 1-4', 'Her tekrar bir öncekinden hızlı.'],
+  ['Pull', 'Pull buoy ile, yalnız kollar.'],
+  ['Kick', 'Tahta ile, yalnız ayaklar.'],
+  ['Drill', 'Teknik çalışması, hız değil.'],
+  ['IM', 'Karışık: kelebek, sırtüstü, kurbağalama, serbest.'],
+  ['Neg split', 'İkinci yarı ilk yarıdan hızlı.'],
+].map(([a, b]) => `<div class="card" style="padding:22px 26px"><div class="hl" style="font-size:38px;font-weight:900">${a}</div><div class="sub" style="font-size:25px;margin-top:6px;line-height:1.3">${b}</div></div>`).join('')}</div>
+  <p class="sub" style="margin-top:20px;font-size:30px">Kaydet, havuz kenarında çocuğuna sorabilirsin.</p>${single}`, C)];
+
+SETS.altin = [page(`${brand}<div style="margin-top:70px">${kick('Medal', 'Pekin · Dünya Kısa Kulvar Şampiyonası')}
+  <h1 style="margin-top:24px">Türkiye'nin <span class="hl">ilk altını.</span></h1></div>
+  <div class="big hl" style="margin-top:56px;font-size:260px;letter-spacing:-.03em">25.14</div>
+  <div style="font-size:52px;font-weight:900;margin-top:18px">Emre Sakçı</div>
+  <p class="sub" style="margin-top:10px">Erkekler 50 m kurbağalama, 6 Aralık 2026</p>
+  <p class="sub" style="margin-top:40px">Dünya Kısa Kulvar Şampiyonası tarihinde Türkiye'nin ilk altın madalyası. Pekin'de İstiklal Marşı çaldı.</p>
+  <p class="sub" style="margin-top:18px;font-size:24px;color:#9fc3d6">Kaynak: World Aquatics, Türkiye Yüzme Federasyonu.</p>${single}`, ['#ffd36b', '#ff7a59'])];
+
+SETS.kisauzun = [page(`${brand}<div style="margin-top:56px">${kick('Waves', 'Aynı mesafe, farklı havuz')}
+  <h1 style="margin-top:22px;font-size:88px">Kısa kulvar mı, <span class="hl">uzun kulvar mı?</span></h1></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:40px">
+  <div class="card"><div class="hl" style="font-size:44px;font-weight:900">25 m havuz</div><div class="sub" style="font-size:28px;margin-top:6px">Kısa kulvar</div><div style="font-size:30px;font-weight:800;margin-top:22px">100 m = 4 boy</div><div class="sub" style="font-size:28px">3 dönüş</div></div>
+  <div class="card"><div class="hl" style="font-size:44px;font-weight:900">50 m havuz</div><div class="sub" style="font-size:28px;margin-top:6px">Uzun kulvar (olimpik)</div><div style="font-size:30px;font-weight:800;margin-top:22px">100 m = 2 boy</div><div class="sub" style="font-size:28px">1 dönüş</div></div></div>
+  <p class="sub" style="margin-top:34px">Her dönüşte duvardan itiş ve su altı hareketi hız kazandırır. Bu yüzden kısa kulvar dereceleri genellikle daha hızlıdır.</p>
+  <p class="sub" style="margin-top:18px">Dereceyi kıyaslarken havuzu da yaz: <b style="color:#fff">25 m</b> ve <b style="color:#fff">50 m</b> dereceleri ayrı tutulur, barajlar da ayrı yayımlanır.</p>${single}`)];
+
 const only = process.argv.slice(2);
 const browser = await chromium.launch({ channel: process.env.KANAL || 'msedge', headless: true });
 for (const [name, slides] of Object.entries(SETS)) {

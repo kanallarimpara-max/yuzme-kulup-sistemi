@@ -11,6 +11,8 @@ import { compose } from './muzik.mjs';
 const OUT = resolve('tanitim-videolari', 'sosyal-medya', 'yukleme');
 mkdirSync(OUT, { recursive: true });
 const W = 1080; const H = 1920; const FPS = 30; const SECONDS = 15; const INK = '#2fd0e3';
+const TW = 960; const TH = Math.round(TW * 1230 / 1770); const TX = (W - TW) / 2; const TY = 800; // tablet ekranı (1770x1230 oranı)
+const isTab = (n) => n.startsWith('tablet-');
 const SW = 560; const SH = 1149; const SX = (W - SW) / 2; const SY = 590; // telefon ekranı (975x2000 oranı)
 const font = (family, file, weight) => `@font-face{font-family:"${family}";font-weight:${weight};src:url(data:font/woff2;base64,${readFileSync(resolve('src/assets/fonts', file)).toString('base64')}) format("woff2")}`;
 const FONTS = [400, 500, 600].flatMap((w) => [font('Plex', `plex-sans-latin-ext-${w}.woff2`, w), font('Plex', `plex-sans-latin-${w}.woff2`, w)]).join('');
@@ -102,6 +104,41 @@ const REELS = {
       ['Canlı sonuçlar da<br>bir dokunuşta', 'reel-canli-sonuc-tam', 60, 1.2]],
     end: `Elle giriş yok.<br><span style="color:${INK}">Derece<br>hazır.</span>`,
   },
+  kronometre: {
+    seed: 4318, still: true, hook: 'Havuz kenarında<br>hâlâ elde kronometre mi?',
+    steps: [['Her kulvar kendi<br>setini sayar', 'tablet-krono-ekran', 0, 1],
+      ['Başka telefondan<br>başlat, durdur', 'reel-krono-kontrol-duz', 0, 1],
+      ['Ekranı kilitle,<br>su damlası bozmasın', 'tablet-krono-kilit', 0, 1]],
+    end: `Set ve dinlenme<br>kendiliğinden.<br><span style="color:${INK}">Sen sporcuya<br>bak.</span>`,
+  },
+  musait: {
+    seed: 4427, still: true, hook: 'Ders programı<br>hâlâ telefonla mı?',
+    steps: [['Antrenör uygun<br>saatlerini işaretler', 'reel-antrenor-musait', 0, 1],
+      ['Yönetici yeni<br>ders saati açar', 'reel-admin-dersler', 0, 1],
+      ['Günü ve antrenörü seçer,<br>ders listeye düşer', 'reel-admin-dersler-alt', 0, 1]],
+    end: `Telefon trafiği<br>yok.<br><span style="color:${INK}">Program<br>hazır.</span>`,
+  },
+  antrenor: {
+    seed: 4536, still: true, hook: 'Antrenör her şeyi<br>defterde mi tutuyor?',
+    steps: [['Günün dersi, öğrencisi<br>ve maaşı ilk ekranda', 'reel-antrenor-panel', 0, 1],
+      ['Antrenman derecesini<br>havuz başında gir', 'reel-antrenor-derece', 0, 1],
+      ['Her öğrenciye<br>yorum bırak', 'reel-antrenor-ogrenci', 0, 1]],
+    end: `Defter yok.<br><span style="color:${INK}">Her şey<br>telefonda.</span>`,
+  },
+  kurulum: {
+    seed: 4645, still: true, hook: 'Kulübü sisteme almak<br>günler mi sürer?',
+    steps: [['Kulüp adı, logo<br>ve şubeler', 'reel-admin-kulup', 0, 1],
+      ['Antrenör ve sekreteri<br>sen atarsın', 'reel-admin-personel', 0, 1],
+      ['Günün özeti<br>ilk ekranda', 'reel-admin-panel', 0, 1]],
+    end: `Kurulum<br>dakikalar.<br><span style="color:${INK}">Kulübün<br>hazır.</span>`,
+  },
+  basari: {
+    seed: 4754, still: true, hook: 'Rekor kırıldı.<br>Kimin haberi var?',
+    steps: [['Yarış derecesini<br>toplu gir', 'reel-admin-derece', 0, 1],
+      ['Başarı kulüp akışında<br>paylaşılır', 'reel-sosyal', 0, 1],
+      ['Gelişim grafiği<br>kendiliğinden güncellenir', 'reel-aydinlik-panel', 0, 1]],
+    end: `Her başarı<br>görünür.<br><span style="color:${INK}">Kulüp<br>gurur duyar.</span>`,
+  },
 };
 
 const html = (cfg) => {
@@ -114,7 +151,9 @@ h1{font-weight:600;letter-spacing:-.035em;line-height:1.02}
 .abs{position:absolute;left:84px;right:84px}
 #phone{position:absolute;left:${SX - 16}px;top:${SY - 16}px;width:${SW + 32}px;height:${SH + 32}px;border-radius:70px;background:#05101a;box-shadow:0 0 0 3px #2a3f52,0 40px 90px rgba(0,0,0,.55)}
 #scr{position:absolute;left:16px;top:16px;width:${SW}px;height:${SH}px;border-radius:56px;overflow:hidden;background:#0f1d29}
-#scr img{position:absolute;left:0;top:0;width:${SW}px;transform-origin:0 0;opacity:0}
+#tab{position:absolute;left:${TX - 18}px;top:${TY - 18}px;width:${TW + 36}px;height:${TH + 36}px;border-radius:44px;background:#05101a;box-shadow:0 0 0 3px #2a3f52,0 40px 90px rgba(0,0,0,.55);opacity:0}
+#tscr{position:absolute;left:18px;top:18px;width:${TW}px;height:${TH}px;border-radius:28px;overflow:hidden;background:#0f1d29}
+.dv img{position:absolute;left:0;top:0;transform-origin:0 0;opacity:0}
 .step{position:absolute;left:84px;right:84px;top:300px;display:flex;gap:26px;align-items:flex-start;opacity:0}
 .badge{flex:none;width:84px;height:84px;border-radius:50%;background:${INK};color:#0f1d29;font-size:52px;font-weight:600;display:grid;place-items:center}
 .step h1{font-size:58px;line-height:1.1;padding-top:6px}
@@ -130,26 +169,28 @@ h1{font-weight:600;letter-spacing:-.035em;line-height:1.02}
 <div class="brand">${logoSvg(52)}Kulvar360</div>
 <div class="abs" id="hook" style="top:520px"><h1 style="font-size:126px">${cfg.hook}</h1>
   <p style="font-size:44px;font-weight:500;margin-top:40px;color:${INK}">Kulvar360 ile böyle çözülür</p></div>
-<div id="phone"><div id="scr">${imgs.map((n, i) => `<img id="i${i}" src="${shot(n)}">`).join('')}</div></div>
+<div id="phone"><div id="scr" class="dv">${imgs.map((n, i) => (isTab(n) ? '' : `<img id="i${i}" style="width:${SW}px" src="${shot(n)}">`)).join('')}</div></div>
+<div id="tab"><div id="tscr" class="dv">${imgs.map((n, i) => (isTab(n) ? `<img id="i${i}" style="width:${TW}px" src="${shot(n)}">` : '')).join('')}</div></div>
 ${cfg.steps.map((s, i) => `<div class="step" id="st${i}"><div class="badge">${i + 1}</div><h1>${s[0]}</h1></div>`).join('')}
 <div id="end"><div class="brand">${logoSvg(52)}Kulvar360</div>
   <div class="abs" style="top:400px"><h1 style="font-size:112px">${cfg.end}</h1></div>
   <div class="cta" id="cta"><p style="font-size:52px;font-weight:600;line-height:1.1">Kulübün için 2 hafta ücretsiz</p><p style="font-size:38px;margin-top:14px">DM'den DENEME yaz · @kulvar.360</p></div></div>
 <script>
-const ST=${JSON.stringify(cfg.steps.map((s) => ({ img: imgs.indexOf(s[1]), y: s[2], z: s[3], x: s[4] || 0 })))};
-const K=${SW}/975,T0=3.0,STEP=2.9,TE=T0+STEP*3;
+const ST=${JSON.stringify(cfg.steps.map((s) => ({ img: imgs.indexOf(s[1]), y: s[2], z: s[3], x: s[4] || 0, d: isTab(s[1]) ? 'tab' : 'phone', K: isTab(s[1]) ? TW / 1770 : SW / 975 })))};
+const T0=3.0,STEP=2.9,TE=T0+STEP*3,MV=${cfg.still ? 0 : 1};
 const clamp=(x)=>Math.max(0,Math.min(1,x));const ease=(x)=>1-Math.pow(1-clamp(x),3);const $=(id)=>document.getElementById(id);
 window.render=(t)=>{
   $('cg').setAttribute('transform','translate('+(Math.sin(t*.6)*30)+','+(t*16%60-30)+')');
   const hk=1-clamp((t-T0+0.5)/.35);$('hook').style.opacity=hk;$('hook').style.transform='translateY('+(1-hk)*-40+'px)';
-  const up=ease((t-T0+0.45)/.6);$('phone').style.transform='translateY('+(1-up)*1500+'px)';$('phone').style.opacity=t<T0-0.5?0:1;
-  const k=Math.min(ST.length-1,Math.max(0,Math.floor((t-T0)/STEP)));
+  const up=ease((t-T0+0.45)/.6);const k=Math.min(ST.length-1,Math.max(0,Math.floor((t-T0)/STEP)));
+  const cd=ST[k].d,pd=k>0?ST[k-1].d:cd,fd=clamp((t-T0-k*STEP)/.3);
+  ['phone','tab'].forEach((d)=>{const el=$(d);el.style.transform='translateY('+(1-up)*1500+'px)';el.style.opacity=t<T0-0.5?0:(d===cd?(pd===cd?1:fd):(d===pd?1-fd:0));});
   ST.forEach((s,i)=>{const a=clamp((t-T0-i*STEP)/.3)*(i<ST.length-1?1-clamp((t-T0-(i+1)*STEP)/.3):1);
     const el=$('st'+i);el.style.opacity=a;el.style.transform='translateY('+(1-ease((t-T0-i*STEP)/.4))*24+'px)';});
-  document.querySelectorAll('#scr img').forEach((im)=>im.style.opacity=0);
-  const s=ST[k],p=clamp((t-T0-k*STEP)/STEP),z=s.z*(1+0.03*p),y=s.y+p*60;
-  const im=$('i'+s.img);im.style.opacity=k===0?1:clamp((t-T0-k*STEP)/.3)+0;im.style.transform='scale('+z+') translate('+(-s.x*K)+'px,'+(-y*K)+'px)';
-  if(k>0&&t-T0-k*STEP<.3){const q=ST[k-1];if(q.img!==s.img){const pm=$('i'+q.img);pm.style.opacity=1-clamp((t-T0-k*STEP)/.3);pm.style.transform='scale('+(q.z*1.03)+') translate('+(-q.x*K)+'px,'+(-(q.y+60)*K)+'px)';}else{im.style.opacity=1;}}
+  document.querySelectorAll('.dv img').forEach((im)=>im.style.opacity=0);
+  const s=ST[k],p=clamp((t-T0-k*STEP)/STEP),z=s.z*(1+0.03*p*MV),y=s.y+p*60*MV;
+  const im=$('i'+s.img);im.style.opacity=k===0?1:clamp((t-T0-k*STEP)/.3)+0;im.style.transform='scale('+z+') translate('+(-s.x*s.K)+'px,'+(-y*s.K)+'px)';
+  if(k>0&&t-T0-k*STEP<.3){const q=ST[k-1];if(q.img!==s.img){const pm=$('i'+q.img);pm.style.opacity=1-clamp((t-T0-k*STEP)/.3);pm.style.transform='scale('+(q.z*(1+0.03*MV))+') translate('+(-q.x*q.K)+'px,'+(-(q.y+60*MV)*q.K)+'px)';}else{im.style.opacity=1;}}
   const e=clamp((t-TE)/.35);$('end').style.opacity=e;$('cta').style.transform='translateY('+(1-ease((t-TE-0.5)/.4))*60+'px)';$('cta').style.opacity=clamp((t-TE-0.5)/.3);
 };
 </script></body></html>`;
@@ -158,7 +199,7 @@ window.render=(t)=>{
 const [name, ...times] = process.argv.slice(2);
 const names = name === 'hepsi' ? Object.keys(REELS) : [name];
 if (!names.every((n) => REELS[n])) throw new Error(`Ad seç: ${Object.keys(REELS).join(', ')}, hepsi`);
-const browser = await chromium.launch({ channel: 'msedge', headless: true });
+const browser = await chromium.launch({ channel: process.env.KANAL || 'msedge', headless: true });
 for (const n of names) {
   const cfg = REELS[n];
   const page = await browser.newPage({ viewport: { width: W, height: H } });

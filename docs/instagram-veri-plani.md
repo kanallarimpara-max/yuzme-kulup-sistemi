@@ -74,6 +74,20 @@ Bu yetki kişilere mesaj, başka hesaplara yorum, toplu takip, para harcama ve h
 | 4.12 21.27 | Reels: havuz-rapor (ızgaradan kaldırıldı) | https://www.instagram.com/kulvar.360/reel/DgiWB3ezZ5M/ | `yukleme/havuz-rapor.mp4` |
 | 4.12 21.42 | Post: degrade-tanitim-1 (ızgaranın en üstü) | https://www.instagram.com/kulvar.360/p/DgiXvOizz1l/ | `gonderiler/degrade-tanitim-1.png` |
 | 4.12 21.45 | Akşam özeti: 4 post, 4 Reels, 5 kulübe DM (Stil ulaşmadı, Adana zaten yazılmıştı), 1 sıcak aday (SDC). Doğrulama ekranı çıkmadı. Izgara 12 degrade gönderi, Reels yok | - | - |
+| 7.12 | Gelen mesaj, istek ve yorum yok; yanıt bekleyen yok. Hesap 48 takipçi | - | - |
+| 7.12 | Post: degrade-kulvar (en hızlı neden 4. kulvarda) | https://www.instagram.com/kulvar.360/p/DgpVr7Gz9aU/ | `gonderiler/degrade-kulvar-1.png` |
+| 7.12 | Yorum: TYF'nin Emre Sakçı altın gönderisine tebrik | Yayında | https://www.instagram.com/p/DgmuRFBCRvR/ |
+| 7.12 | Post: degrade-altin (Emre Sakçı, 50 m kurbağalama 25.14, Türkiye'nin Dünya Kısa Kulvar Şampiyonası'ndaki ilk altını; kaynak World Aquatics ve TYF hesapları) | https://www.instagram.com/kulvar.360/p/DgpWKB4T_Z_/ | `gonderiler/degrade-altin-1.png` |
+| 7.12 | DM: Pasifik Su Sporları tanıtım metni | Gönderildi, otomatik karşılama geldi | `docs/sosyal-medya-profili.md` 52 |
+| 7.12 | Yorum: Adana Yüzme İhtisas su topu MVP gönderisine tebrik (çocuk adı yazılmadı) | Yayında | https://www.instagram.com/p/DgpKhmrnP2V/ |
+| 7.12 14.44 | DM: Frekans Yüzme Akademisi tanıtım metni | Gönderildi | `docs/sosyal-medya-profili.md` 53 |
+| 7.12 | Post: degrade-tahta (antrenman tahtası kısaltmaları) | https://www.instagram.com/kulvar.360/p/DgpWny2TAOm/ | `gonderiler/degrade-tahta-1.png` |
+| 7.12 14.57 | DM: Orka Swim Team tanıtım metni | Gönderildi | `docs/sosyal-medya-profili.md` 54 |
+| 7.12 15.09 | Reels: ozellik-kronometre (kronometre tablette, diğer ekranlar telefonda, tam ekran; ızgaradan kaldırıldı) | https://www.instagram.com/kulvar.360/reel/DgpZUfRzbF-/ | `yukleme/ozellik-kronometre.mp4` |
+| 7.12 15.13 | Reels: ozellik-musait (müsaitlik ve ders açma; ızgaradan kaldırıldı) | https://www.instagram.com/kulvar.360/reel/DgpZsXfTmh-/ | `yukleme/ozellik-musait.mp4` |
+| 7.12 15.17 | Reels: ozellik-antrenor (panel, antrenman derecesi, öğrenci yorumu; ızgaradan kaldırıldı) | https://www.instagram.com/kulvar.360/reel/DgpZ8JmTnfN/ | `yukleme/ozellik-antrenor.mp4` |
+| 7.12 15.20 | Reels: ozellik-kurulum (kulüp ayarları, personel, panel; ızgaradan kaldırıldı) | https://www.instagram.com/kulvar.360/reel/DgpaGkCz_ru/ | `yukleme/ozellik-kurulum.mp4` |
+| 7.12 15.23 | Reels: ozellik-basari (yarış derecesi, kulüp akışı, gelişim grafiği; ızgaradan kaldırıldı). Kullanıcı 5 Reels seri istedi; reels ekranları tam telefon/tablet ekranı | https://www.instagram.com/kulvar.360/reel/DgpaQNWza2v/ | `yukleme/ozellik-basari.mp4` |
 
 Biyografi 1.12.2026'da değişti: "Yüzmenin verisi, yarışları ve havuz halleri / Yüzücü, veli ve antrenörler için / Kulüplere yönetim sistemi: 2 hafta ücretsiz dene".
 

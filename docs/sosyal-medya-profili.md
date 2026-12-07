@@ -158,6 +158,9 @@ Instagram kısıtlama göstermedi. Gordion otomatik yanıt verdi (iletişim bilg
 | 49 | İskenderun Yüzme İhtisas | @iskenderunyuzmeihtisas | Tanıtım metni (4.12 20.31; önceden yalnız Reels) |
 | 50 | Samsun Yıldız Su Sporları | @yildizsusporlari | Tanıtım metni (4.12 20.47; önceden yalnız Reels) |
 | 51 | Beylikdüzü Stil Yüzme | @stil_yuzme_kulubu | 4.12 21.03 metin denendi; hesap yeni mesaj isteklerini kabul etmiyor, ulaşmadı |
+| 52 | Pasifik Su Sporları Kulübü | @pasifiksusporlari | Tanıtım metni (7.12), otomatik karşılama yanıtı |
+| 53 | Frekans Yüzme Akademisi | @frekansyuzme | Tanıtım metni (7.12 14.44) |
+| 54 | Orka Swim Team | @orkasporkulubu | Tanıtım metni (7.12 14.57) |
 
 Adana Yüzme İhtisas'a daha önce aynı tanıtım metni gitmiş; 4.12 tekrar yazılmadı.
 
