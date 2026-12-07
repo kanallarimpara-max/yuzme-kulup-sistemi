@@ -40,6 +40,7 @@ Instagram: yanıt kontrolü; 18.59'da tüm iş durur
 
 ## Son kayıtlar
 
+- 2026-12-07: Instagram: Sportik ve Nova gönderilerine yorum; Sportik'e önceki temas nedeniyle ikinci DM atılmadı
 - 2026-12-07: Instagram: Zafer Koleji, Iceman ve Alpha Swim gönderilerine yorum
 - 2026-12-07: Instagram: degrade-kisauzun kartı paylaşıldı; Yeşilovaspor takip isteği
 - 2026-12-07: Instagram: ODTÜ (16.26) ve Zafer Koleji (16.31) DM, Bluecoach yorum, Ankara Yüzme İl Temsilciliği takip

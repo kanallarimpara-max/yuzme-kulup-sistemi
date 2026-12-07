@@ -109,6 +109,8 @@ Bu yetki kişilere mesaj, başka hesaplara yorum, toplu takip, para harcama ve h
 | 7.12 16.59 | Yorum: Zafer Koleji Türkiye finali gönderisi (DgKq6P_Owf8) | Yazıldı | — |
 | 7.12 17.01 | Yorum: Iceman Yüzme Türkiye finali gönderisi (DgMHGiiuZ5p) | Yazıldı | — |
 | 7.12 17.06 | Yorum: Alpha Swim Gelişim Müsabakası derece gönderisi (DgZFQCcoZoa) | Yazıldı | — |
+| 7.12 17.16 | Yorum: Sportik Yüzme (Gebze) eğitim gönderisi (DgcPs97xLk7); DM yanıtı yok | Yazıldı | — |
+| 7.12 17.26 | Yorum: Nova Yüzme Türkiye finali gelişim kartı (DgS3BdhCDVr) | Yazıldı | — |
 
 Biyografi 1.12.2026'da değişti: "Yüzmenin verisi, yarışları ve havuz halleri / Yüzücü, veli ve antrenörler için / Kulüplere yönetim sistemi: 2 hafta ücretsiz dene".
 
