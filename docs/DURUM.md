@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Instagram: son yanıt kontrolü ~18.40; 18.59'da tüm iş durur
+Instagram: kullanıcı dönünce gelen DM yanıtlarını ve Yeşilovaspor/Dolphin dönüşlerini kontrol et
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Instagram: son yanıt kontrolü ~18.40; 18.59'da tüm iş durur
 
 ## Son kayıtlar
 
+- 2026-12-07: Instagram 7.12 günü kapandı: 14 DM, 2 kart, 5 Reels, 7 yorum; yanıt yok
 - 2026-12-07: Instagram: Başkent Çankaya gönderisine yorum (17.49)
 - 2026-12-07: Instagram: Yeşilovaspor geri takip etti, DM gönderildi (17.37); Dolphin geri takip; bugün 14 DM
 - 2026-12-07: Instagram: Sportik ve Nova gönderilerine yorum; Sportik'e önceki temas nedeniyle ikinci DM atılmadı
