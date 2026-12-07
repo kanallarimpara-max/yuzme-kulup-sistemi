@@ -136,7 +136,7 @@ Antrenman tahtasındaki 8 kısaltma (4×50 @1:00, 20 sn ara, desc, pull, kick, d
 
 Starttan önce 4 adım: kısa düdükler, uzun düdük, "Yerlerinize", sinyal. Tek start kuralı: sinyalden önce çıkan diskalifiye. Kaynak: World Aquatics yüzme kuralları.
 
-## donus (hazır, paylaşılmadı)
+## donus (paylaşıldı 7.12 16.19)
 
 Duvara dokunuş kuralları: serbest ve sırtüstü herhangi bir yerle; kurbağalama ve kelebek iki el aynı anda ve ayrı ayrı. Kaynak: World Aquatics yüzme kuralları.
 

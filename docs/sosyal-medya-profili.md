@@ -169,6 +169,8 @@ Instagram kısıtlama göstermedi. Gordion otomatik yanıt verdi (iletişim bilg
 | 60 | Alpha Swim Academy (Ankara) | @alphaswim_academy | Tanıtım metni (7.12 15.51), takip |
 | 61 | Nova Yüzme Kulübü | @novayuzme | Tanıtım metni, şubelere göre (7.12 15.57), takip |
 | 62 | Performans Akademi Spor Kulübü (Ankara) | @performansakademi_sk | Tanıtım metni (7.12 16.04), takip |
+| 63 | Başkent Çankaya Spor Kulübü (Ankara) | @baskentcankayasporkulubu | Tanıtım metni (7.12 16.17), takip |
+| 64 | Bluecoach Yüzme Spor Kulübü (Ankara) | @bluecoach.academy | Tanıtım metni (7.12 16.20), takip |
 
 Adana Yüzme İhtisas'a daha önce aynı tanıtım metni gitmiş; 4.12 tekrar yazılmadı.
 
