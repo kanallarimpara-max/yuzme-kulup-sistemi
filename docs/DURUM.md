@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Instagram: yanıt kontrolü ve kulüp gönderilerine yorum; 18.59'da tüm iş durur
+Instagram: yanıt kontrolü; 18.59'da tüm iş durur
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Instagram: yanıt kontrolü ve kulüp gönderilerine yorum; 18.59'da tüm iş du
 
 ## Son kayıtlar
 
+- 2026-12-07: Instagram: Zafer Koleji, Iceman ve Alpha Swim gönderilerine yorum
 - 2026-12-07: Instagram: degrade-kisauzun kartı paylaşıldı; Yeşilovaspor takip isteği
 - 2026-12-07: Instagram: ODTÜ (16.26) ve Zafer Koleji (16.31) DM, Bluecoach yorum, Ankara Yüzme İl Temsilciliği takip
 - 2026-12-07: Instagram: degrade-donus kartı paylaşıldı (16.19), Bluecoach DM (16.20)
