@@ -55,6 +55,8 @@ const seed = {
   branches: { sube1: { clubId: 'c1', name: 'Şube' } },
   models: { model1: { clubId: 'c1', name: 'Grup' } },
   lessonPay: { l1: { clubId: 'c1', coachIds: ['coach1'], coachPayKurus: 150000 } },
+  healthConsents: { parentA: { at: '2026-12-08', version: 1 }, parentB: { at: '2026-12-01', version: 1 } },
+  watchSessions: { 's2_2026-12-01': { clubId: 'c1', studentId: 's2', parentId: 'parentB', coachId: 'coach2', lessonId: 'l1', date: '2026-12-01', metrics: { avgHr: 140 }, source: 'metin', edited: false } },
   workouts: { w1: { clubId: 'c1', coachId: 'coach1', lessonId: 'l1', title: 'x', sets: [] }, w2: { clubId: 'c1', coachId: 'coach2', lessonId: 'l2', title: 'y', sets: [] }, w3: { clubId: 'c1', coachId: 'coach1', privateLessonId: 'l1', title: 'gizli', sets: [] } },
   parentAccess: { parentA: { clubId: 'c1', lessonIds: ['l1'] } },
   availability: { v1: { clubId: 'c1', coachId: 'coach1' } },
@@ -578,6 +580,34 @@ const checks = [
   ok('yönetici sekreteri yeniden antrenör yapar', () => updateDoc(doc(M, 'users', 'coach2'), { role: 'coach', name: 'coach' })),
   no('kullanıcı kendi rolünü değiştiremez', () => updateDoc(doc(C, 'users', 'coach1'), { role: 'admin' })),
   ok('kullanıcı geçici şifre uyarısını kapatır', () => updateDoc(doc(C, 'users', 'coach1'), { tempPassword: false })),
+  // Akıllı saat verisi: veli onayıyla kendi çocuğuna yazar; antrenör kendi öğrencisini, yönetici kulübünü okur.
+  ...(() => {
+    const watch = (over = {}) => ({ clubId: 'c1', studentId: 's1', parentId: 'parentA', coachId: 'coach1', lessonId: 'l1', date: '2026-12-08', metrics: { avgHr: 142, laps: [{ distanceM: 50, durationSec: 55 }] }, source: 'metin', edited: false, ...over });
+    const B = as('parentB'); const C2 = as('coach2');
+    return [
+      ok('onaylı veli çocuğunun saat verisini kaydeder', () => setDoc(doc(A, 'watchSessions', 's1_2026-12-08'), watch({ workoutId: 'w1' }))),
+      no('veli başka çocuğa saat verisi yazamaz', () => setDoc(doc(A, 'watchSessions', 's2_2026-12-08'), watch({ studentId: 's2', coachId: 'coach2' }))),
+      no('veli saat verisinde antrenörü değiştiremez', () => setDoc(doc(A, 'watchSessions', 's1_2026-12-07'), watch({ date: '2026-12-07', coachId: 'coach2' }))),
+      no('saat verisi kimliği gün ile uyuşmalı', () => setDoc(doc(A, 'watchSessions', 's1_2026-12-09'), watch())),
+      no('saat verisine fazladan alan yazılamaz', () => setDoc(doc(A, 'watchSessions', 's1_2026-12-06'), watch({ date: '2026-12-06', pdfUrl: 'https://x' }))),
+      no('saat verisi kaynağı yalnız metin veya resim', () => setDoc(doc(A, 'watchSessions', 's1_2026-12-05'), watch({ date: '2026-12-05', source: 'x' }))),
+      no('antrenör saat verisi yazamaz', () => setDoc(doc(C, 'watchSessions', 's1_2026-12-04'), watch({ date: '2026-12-04' }))),
+      ok('antrenör kendi öğrencisinin saat verisini okur', () => getDoc(doc(C2, 'watchSessions', 's2_2026-12-01'))),
+      ok('antrenör kendi öğrencilerinin saat verisini sorgular', () => getDocs(q(C2, 'watchSessions', ['clubId', 'c1'], ['coachId', 'coach2']))),
+      no('başka antrenör saat verisini okuyamaz', () => getDoc(doc(C, 'watchSessions', 's2_2026-12-01'))),
+      ok('yönetici kulübün saat verisini okur', () => getDocs(q(M, 'watchSessions', ['clubId', 'c1']))),
+      no('başka kulüp yöneticisi saat verisini okuyamaz', () => getDoc(doc(X, 'watchSessions', 's2_2026-12-01'))),
+      no('veli başka çocuğun saat verisini okuyamaz', () => getDoc(doc(A, 'watchSessions', 's2_2026-12-01'))),
+      ok('veli kendi saat verilerini sorgular', () => getDocs(q(B, 'watchSessions', ['clubId', 'c1'], ['parentId', 'parentB']))),
+      no('antrenör saat verisini silemez', () => deleteDoc(doc(C2, 'watchSessions', 's2_2026-12-01'))),
+      ok('veli kendi saat verisini siler', () => deleteDoc(doc(B, 'watchSessions', 's2_2026-12-01'))),
+      no('veli başkasının sağlık onayını okuyamaz', () => getDoc(doc(A, 'healthConsents', 'parentB'))),
+      no('sağlık onayına fazladan alan yazılamaz', () => setDoc(doc(A, 'healthConsents', 'parentA'), { at: '2026-12-08', version: 1, x: 1 })),
+      ok('veli sağlık onayını geri çeker', () => deleteDoc(doc(B, 'healthConsents', 'parentB'))),
+      no('onayı olmayan veli saat verisi yazamaz', () => setDoc(doc(B, 'watchSessions', 's2_2026-12-08'), watch({ studentId: 's2', parentId: 'parentB', coachId: 'coach2' }))),
+      ok('veli sağlık onayı verir', () => setDoc(doc(B, 'healthConsents', 'parentB'), { at: '2026-12-08', version: 1 })),
+    ];
+  })(),
   ...crossClub,
 ];
 

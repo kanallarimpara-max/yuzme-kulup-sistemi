@@ -422,6 +422,32 @@ service cloud.firestore {
       allow read: if isSuper() || isStaff(resource.data.clubId) || (signedIn() && resource.data.parentId == request.auth.uid);
       allow create: if hasRole(request.resource.data.clubId, ['coach']) && request.resource.data.coachId == request.auth.uid && validAthleteRecord();
     }
+    // Velinin sağlık verisi paylaşım onayı. Geri çekilince istemci önce saat kayıtlarını siler.
+    match /healthConsents/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['at', 'version']) && request.resource.data.at is string && request.resource.data.version is int;
+    }
+    // Saat PDF'inden okunan, velinin onayladığı değerler. PDF saklanmaz. Kimlik: öğrenci_gün.
+    match /watchSessions/{id} {
+      function child() { return get(path('students', request.resource.data.studentId)).data; }
+      function validWatch() {
+        let w = request.resource.data;
+        return w.keys().hasOnly(['clubId', 'studentId', 'parentId', 'coachId', 'lessonId', 'date', 'workoutId', 'metrics', 'source', 'edited', 'createdAt'])
+          && exists(path('healthConsents', request.auth.uid))
+          && w.parentId == request.auth.uid && child().parentId == request.auth.uid
+          && w.clubId == child().clubId && w.coachId == child().coachId && w.lessonId == child().lessonId
+          && w.date is string && w.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && id == w.studentId + '_' + w.date
+          && w.metrics is map && w.source in ['metin', 'resim'] && w.edited is bool
+          && (!('workoutId' in w) || w.workoutId is string);
+      }
+      allow read: if isSuper() || (signedIn() && resource.data.parentId == request.auth.uid)
+        || (hasRole(resource.data.clubId, ['coach']) && resource.data.coachId == request.auth.uid)
+        || hasRole(resource.data.clubId, ['admin']);
+      allow create: if signedIn() && validWatch();
+      allow update: if signedIn() && resource.data.parentId == request.auth.uid && validWatch();
+      allow delete: if signedIn() && resource.data.parentId == request.auth.uid;
+    }
     match /workouts/{id} {
       allow read: if isSuper() || isStaff(resource.data.clubId)
         || (signedIn() && resource.data.clubId == get(path('parentAccess', request.auth.uid)).data.clubId

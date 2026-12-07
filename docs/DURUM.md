@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Task 3: Firestore kuralları watchSessions, healthConsents
+Task 4: istemci PDF okuyucu src/lib/watchPdf.ts
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Task 3: Firestore kuralları watchSessions, healthConsents
 
 ## Son kayıtlar
 
+- 2026-12-08: Saat verisi Task 3: firestore.rules healthConsents + watchSessions (onaylı veli kendi çocuğu, antrenör kendi öğrencisi, yönetici kulübü) + 21 kural testi, 512/512
 - 2026-12-08: Saat verisi Task 2: Worker /watch/read (worker/watch.js, normalizeWatch, metin mistral, resim llama-4-scout) + 4 Worker testi
 - 2026-12-08: Saat verisi Task 1: src/lib/watch.ts (ad silme, resim kararı, mesafe uyarısı, 30 gün özeti) + 10 test
 - 2026-12-08: Akıllı saat verisi uygulama planı: docs/superpowers/plans/2026-12-08-saat-verisi.md (8 görev)
