@@ -22,6 +22,11 @@ describe('menü grupları', () => {
       ['/panel', 'dersler', 'antrenman', 'yaris', 'kulup', 'iletisim', 'hesap']);
   });
 
+  it('kayıt ve ödeme ayarları kulüp grubunda, personelden sonra', () => {
+    const kulup = buildMenu(['/panel', '/kulup', '/personel', '/kayit-ayarlari', '/finans', '/borclar'].map(item)).find((e) => e.kind === 'group' && e.id === 'kulup');
+    expect(kulup?.kind === 'group' && kulup.items.map((i) => i.to)).toEqual(['/kulup', '/personel', '/kayit-ayarlari', '/finans', '/borclar']);
+  });
+
   it('süper adminde platform iletişimden önce gelir', () => {
     const sup = ['/panel', '/mesajlar', '/sosyal', '/turkiye-siralamasi', '/platform', '/sonuc-yukle', '/kredi-yonetimi', '/market', '/ayarlar'].map(item);
     expect(buildMenu(sup).map((e) => (e.kind === 'link' ? e.item.to : e.id))).toEqual(['/panel', '/turkiye-siralamasi', 'platform', 'iletisim', 'hesap']);

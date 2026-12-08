@@ -235,6 +235,7 @@ npm run e2e                   # emülatör + kurgusal veri, 5175 portu
 | Ders tarihleri, taksit, faiz, indirim | `src/lib/rules.ts` |
 | Kayıt formu ve tahsilat | `src/pages/secretary/Registrations.tsx`, `StudentsPayments.tsx` |
 | Borçlar, maaş satırları, gelir gider süzgeci | `src/lib/finance.ts` (`salaryRows`, `debtRows`, `periodRange`, `financeInRange`), `src/pages/admin/Debts.tsx`, `src/pages/admin/Finance.tsx` |
+| Kayıt ve ödeme ayarları (indirim kodları, ön kayıt ödeme türleri, taksit hatırlatması; Kulüp menüsü) | `src/pages/admin/RegistrationSettings.tsx` (`/kayit-ayarlari`) |
 | Ders görevleri ve yetkiler | `src/lib/lessonRoles.ts`, `src/pages/coach/useCoachData.ts`, `firestore.rules` (`lessonRole`, `athleteHead`) |
 | Ders seansları (gün+saat listesi, sabah/akşam) | `src/lib/lessonSlots.ts`, `src/lib/rules.ts` (`lessonsAt`, `coachFit`, `lessonSessions`) |
 | Ders açarken antrenör haftası tablosu (müsait hücreye tıklayınca seans eklenir/kaldırılır: `pickSlot`) | `src/lib/coachGrid.ts`, `src/pages/admin/CoachWeekTable.tsx`, `src/pages/admin/Lessons.tsx` |

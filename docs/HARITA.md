@@ -15,6 +15,7 @@
 | Menü ve sayfa yolları | `src/App.tsx`, menü grupları `src/lib/navGroups.ts`, yeni içerik noktası `src/lib/menuBadges.ts` + `src/lib/useMenuBadges.ts` (`menuSeen/{uid}`) |
 | Ders görevleri (baş/yardımcı/stajyer), terfi | `src/lib/lessonRoles.ts`, `src/pages/coach/useCoachData.ts` (`roleOf`, `headFor`, `powers`), `src/pages/admin/Lessons.tsx`, `src/pages/admin/Staff.tsx`, kurallar `lessonRole`/`athleteHead` |
 | Borçlar ve gelir gider süzgeci | `src/pages/admin/Debts.tsx` (`/borclar`), `src/pages/admin/Finance.tsx`, `src/lib/finance.ts` |
+| Kayıt ve ödeme ayarları (indirim kodları, ön kayıt ödeme türleri, taksit hatırlatması; Kulüp menüsü) | `src/pages/admin/RegistrationSettings.tsx` (`/kayit-ayarlari`) |
 | Ders seansları (gün+saat listesi) | `src/lib/lessonSlots.ts` |
 | Ders açarken antrenör haftası tablosu (müsait hücreye tıklayınca seans eklenir/kaldırılır: `pickSlot`) | `src/lib/coachGrid.ts`, `src/pages/admin/CoachWeekTable.tsx` |
 | Kaydedilen ders analizi | `src/pages/coach/SessionAnalysis.tsx` → `sessionAnalyses/{lessonId}` |

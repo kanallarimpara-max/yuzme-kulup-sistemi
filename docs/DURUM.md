@@ -40,6 +40,7 @@ APK/EXE derlemesini indir
 
 ## Son kayıtlar
 
+- 2026-12-08: İndirim kodları, ön kayıt ödeme türleri ve taksit hatırlatması Personel ekranından yeni Kayıt ve ödeme ayarları sayfasına (/kayit-ayarlari, Kulüp menüsü) taşındı; Personel ekranı form + liste. Web yayında.
 - 2026-12-08: Ders seansları: bir derste gün gün farklı saat ve aynı gün birden çok seans (sabah+akşam), tablodan seans ekle/kaldır, yoklama seans başına, rapor seans sütunlu; Gelir giderde Kalan borç kartı. Web yayında, 237 test.
 - 2026-12-08: Ders formu: antrenör haftası tablosunda müsait hücreye tıklayınca gün/saat forma yazılır, antrenör eklenir (pickSlot, 3 test). Web yayında.
 - 2026-12-08: Görev yetkileri tamam: athleteHead kuralı (kayıtlı antrenör yardımcıysa yazamaz) 544/544, headFor ekranda; tarayıcıda Borçlar ödeme, gelir gider süzgeci, ders tablosu, yardımcı/stajyer kısıtları denendi; MIMARI/HARITA güncel

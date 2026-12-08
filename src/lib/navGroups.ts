@@ -3,7 +3,7 @@ export const NAV_GROUPS: { id: string; label: string; paths: string[] }[] = [
   { id: 'dersler', label: 'Dersler ve sporcular', paths: ['/dersler', '/musaitlik', '/yoklama', '/ogrencilerim', '/ogrenciler', '/sporcularim', '/kayit', '/on-kayit-ayar', '/beceri', '/ders-analizi', '/doluluk'] },
   { id: 'antrenman', label: 'Antrenman', paths: ['/antrenman', '/kronometre/kontrol', '/derece', '/antrenman-pazari', '/antrenman-degerleri', '/beslenme', '/sezon-plani'] },
   { id: 'yaris', label: 'Yarış', paths: ['/takvim', '/yaris-gunu', '/canli-sonuclar', '/barajlar', '/performans', '/turkiye-siralamasi'] },
-  { id: 'kulup', label: 'Kulüp', paths: ['/kulup', '/personel', '/finans', '/borclar'] },
+  { id: 'kulup', label: 'Kulüp', paths: ['/kulup', '/personel', '/kayit-ayarlari', '/finans', '/borclar'] },
   { id: 'platform', label: 'Platform', paths: ['/platform', '/sonuc-yukle', '/kredi-yonetimi'] },
   { id: 'iletisim', label: 'İletişim', paths: ['/mesajlar', '/sosyal', '/duyurular'] },
   { id: 'hesap', label: 'Hesap', paths: ['/kredilerim', '/market', '/ayarlar'] },

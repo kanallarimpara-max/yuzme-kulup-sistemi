@@ -1,5 +1,5 @@
 import { Camera, FileUp, MessagesSquare, Target, Baby, BadgePlus, Banknote, BookOpen, Building2, CalendarCheck, CalendarDays, ClipboardCheck, Coins, Dumbbell, ShoppingBag, Store, Wallet as Wallet2, LayoutDashboard, LineChart as LineChartIcon, Medal, Palette, Settings, Timer, UserPlus, Users, Waves } from 'lucide-react';
-import { Award, Bell, ChevronDown, Flag, Gauge, Menu, Phone, Radio, ReceiptText, Settings2, Sparkles, Watch, X } from 'lucide-react';
+import { Award, Bell, ChevronDown, Flag, Gauge, Menu, Phone, Radio, ReceiptText, TicketPercent, Settings2, Sparkles, Watch, X } from 'lucide-react';
 import { buildMenu, groupOf } from './lib/navGroups';
 import { groupBadge } from './lib/menuBadges';
 import { useMenuBadges } from './lib/useMenuBadges';
@@ -44,6 +44,7 @@ import Social from './pages/Social';
 import Finance from './pages/admin/Finance';
 import Debts from './pages/admin/Debts';
 import Staff from './pages/admin/Staff';
+import RegistrationSettings from './pages/admin/RegistrationSettings';
 import ParentHome from './pages/parent/ParentHome';
 import WorkoutValues from './pages/parent/WorkoutValues';
 import NationalRanks from './pages/NationalRanks';
@@ -72,6 +73,7 @@ const NAV: NavItem[] = [
   { to: '/borclar', label: 'Borçlar', icon: ReceiptText, roles: ['admin'] },
   { to: '/doluluk', label: 'Dönem doluluğu', icon: Gauge, roles: ['admin', 'secretary'] },
   { to: '/personel', label: 'Personel', icon: BadgePlus, roles: ['admin'] },
+  { to: '/kayit-ayarlari', label: 'Kayıt ve ödeme ayarları', icon: TicketPercent, roles: ['admin'] },
   { to: '/sporcularim', label: 'Sporcularım', icon: Baby, roles: ['parent'] },
   { to: '/kulup', label: 'Kulüp ayarları', icon: Settings, roles: ['admin'] },
   { to: '/kayit', label: 'Kayıt', icon: UserPlus, roles: ['secretary'] },
@@ -252,6 +254,7 @@ export default function App() {
         <Route path="/finans" element={<Finance />} />
         <Route path="/borclar" element={<Debts />} />
         <Route path="/personel" element={<Staff />} />
+        <Route path="/kayit-ayarlari" element={<RegistrationSettings />} />
         <Route path="/sporcularim" element={<ParentHome />} />
         <Route path="/antrenman-degerleri" element={<WorkoutValues />} />
         <Route path="/turkiye-siralamasi" element={<NationalRanks />} />
