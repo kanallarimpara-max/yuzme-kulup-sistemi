@@ -8,7 +8,7 @@ import AttendanceReport from './AttendanceReport';
 import { useCoachData } from './useCoachData';
 
 export default function MyStudents() {
-  const { user, clubId, lessons, students, branches, branchName } = useCoachData();
+  const { user, clubId, lessons, students, branches, branchName, roleOf } = useCoachData();
   const comments = useCollection<CoachComment>('comments', athleteRecordScope(user));
   const [branchId, setBranchId] = useState('');
   const [lessonId, setLessonId] = useState('');
@@ -28,6 +28,8 @@ export default function MyStudents() {
   const notesOf = (id: string) => comments.filter((c) => c.studentId === id).sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0) || b.date.localeCompare(a.date));
   const selected = students.find((s) => s.id === commentFor);
   const notes = commentFor ? notesOf(commentFor) : [];
+  // Yorumu yalnız baş antrenör girer; yardımcı ve stajyer yorumları okur.
+  const canComment = selected ? roleOf(selected.lessonId) === 'bas' || selected.coachId === user?.id : false;
   const save = async (e: FormEvent) => {
     e.preventDefault();
     if (!selected || !text.trim()) return;
@@ -58,10 +60,10 @@ export default function MyStudents() {
             <p className="muted">Yapılan yorumlar ({notes.length})</p>
             {notes.length === 0 ? <p className="muted">Bu öğrenciye henüz yorum yapılmadı.</p> : <ul className="comment-history">{notes.map((c) => <li key={c.id}><p>{c.text}</p><small>{dateTr(c.date)}</small></li>)}</ul>}
           </div>
-          <label>Yeni yorum<textarea required rows={3} maxLength={2000} value={text} onChange={(e) => { setText(e.target.value); setStatus(''); }} /></label>
+          {canComment ? <label>Yeni yorum<textarea required rows={3} maxLength={2000} value={text} onChange={(e) => { setText(e.target.value); setStatus(''); }} /></label> : <p className="muted">Öğrenciye yorumu yalnız baş antrenör girer.</p>}
           {error && <p className="error" role="alert">{error}</p>}
           {status && <p className="ok" role="status">{status}</p>}
-          <div className="form-actions"><button className="primary" disabled={busy}>{busy ? 'Kaydediliyor…' : 'Kaydet'}</button><button type="button" onClick={() => { setCommentFor(null); setText(''); setStatus(''); setError(''); }}>Kapat</button></div>
+          <div className="form-actions">{canComment && <button className="primary" disabled={busy}>{busy ? 'Kaydediliyor…' : 'Kaydet'}</button>}<button type="button" onClick={() => { setCommentFor(null); setText(''); setStatus(''); setError(''); }}>Kapat</button></div>
         </form>
       )}
       <section className="card"><div className="table-wrap"><table>
