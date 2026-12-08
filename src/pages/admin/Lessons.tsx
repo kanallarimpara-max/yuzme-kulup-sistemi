@@ -47,7 +47,8 @@ export default function Lessons() {
   const setSlot = (i: number, patch: Partial<LessonSlot>) => setForm((f) => ({ ...f, slots: f.slots.map((s, j) => (j === i ? { ...s, ...patch } : s)) }));
   const addSlot = () => setForm((f) => {
     const last = f.slots.at(-1);
-    return { ...f, slots: [...f.slots, last ? { ...last } : { weekday: 1, startTime: '17:00', endTime: '18:00' }] };
+    // Yeni seans, son seansın saatini alır ve sıradaki güne geçer; aynı güne aynı saat çakışma olurdu.
+    return { ...f, slots: [...f.slots, last ? { ...last, weekday: (last.weekday + 1) % 7 } : { weekday: 1, startTime: '17:00', endTime: '18:00' }] };
   });
   const fits = useMemo(() => Object.fromEntries(coaches.map((c) => [c.id, coachFit(c.id, form.branchId, draft, slots, lessons)])), [coaches, form, slots, lessons, endDate]);
   const timeValid = form.slots.every((s) => s.startTime && s.endTime && s.startTime < s.endTime);

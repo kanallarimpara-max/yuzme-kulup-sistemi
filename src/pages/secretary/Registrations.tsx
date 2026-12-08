@@ -6,6 +6,7 @@ import { applyDiscount, buildInstallments, toIso } from '../../lib/rules';
 import { dateTr, money } from '../../lib/format';
 import type { Branch, Chat, DiscountCode, Lesson, PreReg, Student, TrainingModel, User } from '../../lib/types';
 import { scheduleLabel } from '../../lib/lessonSlots';
+import { discountKey } from '../../lib/discountCode';
 
 export default function Registrations() {
   const { club } = useSession();
@@ -32,7 +33,7 @@ export default function Registrations() {
   const options = lessons.filter((l) => l.branchId === branchId && (!current || l.modelId === current.modelId || !l.modelId));
   const taken = lesson ? students.filter((s) => s.lessonId === lesson.id).length : 0;
   const isFull = !!lesson && taken >= lesson.capacity;
-  const discount = discounts.find((d) => d.active && d.code.toLocaleUpperCase('tr-TR') === code.trim().toLocaleUpperCase('tr-TR'));
+  const discount = discounts.find((d) => d.active && discountKey(d.code) === discountKey(code));
   const net = lesson ? applyDiscount(lesson.feeKurus, discount) : 0;
   const plan = useMemo(() => buildInstallments(net, count, lesson?.interestPercent ?? 0, firstDue), [net, count, lesson?.interestPercent, firstDue]);
 

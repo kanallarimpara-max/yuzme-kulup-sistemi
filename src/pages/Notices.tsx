@@ -80,10 +80,10 @@ export default function Notices() {
         </form>
       )}
       <section className="card">
-        <h2>Gelen bildirimler</h2>
+        <h2>Bildirimler</h2>
         {visible.length === 0 ? <p className="muted">Henüz bildirim yok.</p> : (
           <ul className="simple-list">{visible.map((n) => (
-            <li key={n.id}><span><strong>{n.title}</strong><small>{n.body}{n.date ? ` · ${dateTr(n.date)}` : ''}</small></span><em className="badge">{n.kind === 'yaris' ? 'Yarış' : n.kind === 'ders' ? 'Ders' : n.kind === 'odeme' ? 'Ödeme' : 'Duyuru'}</em></li>
+            <li key={n.id}><span><strong>{n.title}</strong><small>{n.body}{n.date ? ` · ${dateTr(n.date)}` : ''}{n.senderId === user.id && !n.recipientIds.includes(user.id) ? ` · Gönderdiğin bildirim, ${n.recipientIds.length} kişiye` : ''}</small></span><em className="badge">{n.kind === 'yaris' ? 'Yarış' : n.kind === 'ders' ? 'Ders' : n.kind === 'odeme' ? 'Ödeme' : 'Duyuru'}</em></li>
           ))}</ul>
         )}
       </section>

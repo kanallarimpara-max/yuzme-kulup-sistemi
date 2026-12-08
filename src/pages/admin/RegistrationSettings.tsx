@@ -4,6 +4,7 @@ import { useConfirm } from '../../lib/confirm';
 import { useSession } from '../../lib/session';
 import { db, useCollection } from '../../lib/store';
 import type { DiscountCode } from '../../lib/types';
+import { discountKey } from '../../lib/discountCode';
 
 const METHODS = ['Kredi kartı', 'Nakit', 'EFT / Havale'];
 
@@ -22,8 +23,9 @@ export default function RegistrationSettings() {
   const addCode = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
-    const normalized = code.code.trim().toLocaleUpperCase('tr-TR');
-    if (discounts.some((d) => d.code === normalized)) return setError('Bu indirim kodu zaten var.');
+    setStatus('');
+    const normalized = discountKey(code.code);
+    if (discounts.some((d) => discountKey(d.code) === normalized)) return setError('Bu indirim kodu zaten var.');
     if (code.value <= 0 || (code.type === 'percent' && code.value > 100)) return setError('İndirim değeri geçersiz.');
     await db.add('discounts', { clubId, code: normalized, type: code.type, value: code.type === 'amount' ? Math.round(code.value * 100) : code.value, active: true });
     setCode({ code: '', type: 'percent', value: 10 });

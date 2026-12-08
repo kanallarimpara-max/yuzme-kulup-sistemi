@@ -82,6 +82,7 @@ export default function StudentsPayments() {
     const text = reminderText({ no: sum.next!.no, count: e.installments.length, dueDate: sum.next!.dueDate, amountKurus: sum.next!.amountKurus, stage, days }, `${s.firstName} ${s.lastName}`);
     if (!(await confirm({ title: 'Veliye hatırlatma gönderilsin mi?', text: text.body, ok: 'Gönder' }))) return;
     setError('');
+    setStatus('');
     try {
       await db.add('notices', { clubId, senderId: user.id, kind: 'odeme', title: text.title, body: text.body, recipientIds: [e.parentId], readBy: [] });
       setReminded((r) => [...r, s.id]);
@@ -112,6 +113,7 @@ export default function StudentsPayments() {
 
   const pdf = async () => {
     setError('');
+    setStatus('');
     try {
       const scopeName = [branches.find((b) => b.id === branchId)?.name, lessons.find((l) => l.id === lessonId)?.name].filter(Boolean).join(' · ') || 'Tüm öğrenciler';
       await downloadTablePdf('ogrenci-listesi.pdf', `${club?.name} öğrenci listesi`, `${scopeName} · ${dateTr(today)}`, ['Ad', 'Soyad', 'Ders', 'Antrenör'],

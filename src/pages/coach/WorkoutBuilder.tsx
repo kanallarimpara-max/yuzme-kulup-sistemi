@@ -11,6 +11,7 @@ import type { WatchSession, Workout } from '../../lib/types';
 import { useCoachData } from './useCoachData';
 import { WorkoutNote } from '../WorkoutNote';
 import { AiWorkoutSuggest } from './AiWorkoutSuggest';
+import { scheduleLabel, slotsOn } from '../../lib/lessonSlots';
 
 const blank = (): SetDraft => ({ name: '', reps: 4, distance: 100, stroke: 'Serbest', min: 2, sec: 0, cs: 0, restMin: 0, restSec: 30 });
 
@@ -100,6 +101,12 @@ export default function WorkoutBuilder() {
           <label>Şube ve ders saati<select required value={lessonId} onChange={(e) => setLessonId(e.target.value)}><option value="">Seçin</option>{lessons.map((l) => <option key={l.id} value={l.id}>{branchName(l.branchId)} · {l.name}</option>)}</select></label>
           <label>Yapılacak gün<input type="date" required value={date} onChange={(e) => setDate(e.target.value)} /></label>
         </div>
+        {(() => {
+          // Uyarı, kaydı engellemez: antrenör bilerek ek gün seçebilir.
+          const l = lessons.find((x) => x.id === lessonId);
+          if (!l || !date || slotsOn(l, new Date(`${date}T12:00:00Z`).getUTCDay()).length) return null;
+          return <p className="help-note" role="status">Seçtiğin gün bu dersin günü değil. Ders günleri: {scheduleLabel(l)}.</p>;
+        })()}
         {drafts.map((d, i) => (
           <fieldset className="set-card" key={i}>
             <legend>{i + 1}. set</legend>

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { FileDown } from 'lucide-react';
 import { useSession } from '../../lib/session';
 import { lessonSessions, sessionState } from '../../lib/rules';
-import { isSessionDoc, scheduleLabel } from '../../lib/lessonSlots';
+import { isSessionDoc, lessonSlots, scheduleLabel } from '../../lib/lessonSlots';
 import { dateTr } from '../../lib/format';
 import { downloadTablePdf } from '../../lib/pdf';
 import { useAttendance } from '../../lib/useAttendance';
@@ -24,6 +24,8 @@ export default function AttendanceReport({ lessons, students, lessonId }: { less
   if (!lesson) return null;
 
   const now = new Date();
+  // Saat yalnız seans saatleri farklıysa (ör. sabah ve akşam) sütun başlığında yazılır.
+  const showTime = new Set(lessonSlots(lesson).map((x) => x.startTime)).size > 1;
   const roster = students.filter((s) => s.lessonId === lesson.id);
   type Sess = { date: string; startTime: string; endTime: string };
   const markOf = (studentId: string, s: Sess) => attendance.find((d) => isSessionDoc(d, lesson, s.date, s.startTime) && d.marks[studentId])?.marks[studentId];
@@ -53,7 +55,7 @@ export default function AttendanceReport({ lessons, students, lessonId }: { less
       {error && <p className="error" role="alert">{error}</p>}
       {roster.length === 0 ? <p className="muted">Bu derste öğrenci yok.</p> : dates.length === 0 ? <p className="muted">Bu dersin takvimi yok.</p> : (
         <div className="table-wrap"><table className="attendance-grid">
-          <thead><tr><th>Öğrenci</th>{dates.map((d, i) => <th key={`${d.date}_${d.startTime}`}>{i + 1}. ders<small>{dateTr(d.date)}</small><small>{d.startTime}</small></th>)}</tr></thead>
+          <thead><tr><th>Öğrenci</th>{dates.map((d, i) => <th key={`${d.date}_${d.startTime}`}>{i + 1}. ders<small>{dateTr(d.date)}</small>{showTime && <small>{d.startTime}</small>}</th>)}</tr></thead>
           <tbody>{roster.map((s) => (
             <tr key={s.id}>
               <th scope="row">{s.firstName} {s.lastName}</th>

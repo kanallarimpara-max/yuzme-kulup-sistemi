@@ -24,6 +24,7 @@ export default function Staff() {
   const addPerson = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
+    setStatus('');
     if (!validEmail(person.email)) return setError('Geçerli bir e-posta adresi yaz (örnek: ad@ornek.com).');
     if (person.password.length < 8) return setError('Geçici şifre en az 8 karakter olmalı.');
     try {
@@ -41,6 +42,7 @@ export default function Staff() {
     if (!(await confirm({ title: `${u.name} kulüpten çıkarılsın mı?`, text: 'Sisteme erişimi hemen kapanır. Bu işlem geri alınamaz.', ok: 'Evet, çıkar', danger: true }))) return;
     try {
       setError('');
+      setStatus('');
       await db.remove('users', u.id);
       setStatus(`${u.name} kulüpten çıkarıldı.`);
     } catch {
@@ -52,6 +54,7 @@ export default function Staff() {
     if (!editing || !editing.name.trim()) return;
     try {
       setError('');
+      setStatus('');
       await db.update('users', editing.id, { name: editing.name.trim().slice(0, 100), role: editing.role });
       setEditing(null);
       setStatus('Personel bilgileri güncellendi.');
