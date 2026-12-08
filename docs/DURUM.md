@@ -40,6 +40,7 @@ Kullanici onayi sonrasi hesap acilinca ozur Reels'ini paylas
 
 ## Son kayıtlar
 
+- 2026-12-08: Instagram: ozur Reels 20,5 sn, her sahne tek tam uygulama ekrani, kronometre tablet + yonetici telefon
 - 2026-12-08: Instagram: ozur Reels kronometre tablet cercevesinde, tum kareler tam
 - 2026-12-08: Instagram: ozur Reels kareleri tam sigacak sekilde (panel kart + telefon cercevesi)
 - 2026-12-08: Instagram: ozur Reels taslagi (ozur-reels.mjs, ozur-muzik.mjs), paylasilmadi

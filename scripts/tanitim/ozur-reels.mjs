@@ -11,30 +11,30 @@ import { logoSvg } from './motor.mjs';
 
 const OUT = resolve('tanitim-videolari', 'sosyal-medya', 'yukleme');
 mkdirSync(OUT, { recursive: true });
-const W = 1080; const H = 1920; const FPS = 30; const SEC = 13;
-const BEAT = 60 / 140; const DROP = 3.0; const CUT = BEAT * 2;
+const W = 1080; const H = 1920; const FPS = 30; const SEC = 20.5;
+const BEAT = 60 / 140; const DROP = 4.0; const SLAM = 1.5; const CUT = BEAT * 4;
 const font = (family, file, weight) => `@font-face{font-family:"${family}";font-weight:${weight};src:url(data:font/woff2;base64,${readFileSync(resolve('src/assets/fonts', file)).toString('base64')}) format("woff2")}`;
 const FONTS = [400, 500, 600].flatMap((w) => [font('Plex', `plex-sans-latin-ext-${w}.woff2`, w), font('Plex', `plex-sans-latin-${w}.woff2`, w)]).join('');
 const img = (f) => `data:image/png;base64,${readFileSync(resolve('tanitim-videolari/kaynak/ekran', f)).toString('base64')}`;
-const SRC = { aidat: img('reel-aidat-masaustu.png'), tablet: img('tablet-ders-analizi.png'), mAnaliz: img('reel-ders-analizi-tam.png'), tKrono: img('tablet-krono-ekran.png'), mPerf: img('reel-veli-performans-tam.png') };
+// Her sahne uygulamanın tek bir tam ekranıdır: telefonda 975x2000 görüntü, tablette 1770x1230 görüntü. Kırpma ve kaydırma yok.
+const SHOT = { aidat: 'reel-aidat-masaustu.png', program: 'reel-ders-program.png', baraj: 'reel-ders-analizi-tam.png', rapor: 'reel-ders-analizi.png', tKrono: 'tablet-krono-ekran.png', kontrol: 'reel-krono-kontrol-duz.png', perf: 'reel-veli-performans.png' };
+const SRC = Object.fromEntries(Object.entries(SHOT).map(([k, f]) => [k, img(f)]));
 // PNG başlığından genişlik ve yükseklik
-const SIZE = Object.fromEntries(Object.entries({ tablet: 'tablet-ders-analizi.png', mAnaliz: 'reel-ders-analizi-tam.png', tKrono: 'tablet-krono-ekran.png', mPerf: 'reel-veli-performans-tam.png' })
-  .map(([k, f]) => { const b = readFileSync(resolve('tanitim-videolari/kaynak/ekran', f)); return [k, [b.readUInt32BE(16), b.readUInt32BE(20)]]; }));
+const SIZE = Object.fromEntries(Object.entries(SHOT).map(([k, f]) => { const b = readFileSync(resolve('tanitim-videolari/kaynak/ekran', f)); return [k, [b.readUInt32BE(16), b.readUInt32BE(20)]]; }));
 const INK = '#2fd0e3';
 
-// Vuruş sahneleri. card: tek panel, kenarlarıyla birlikte tam sığar (x, y, w, h).
-// phone: telefon ekran görüntüsü, tam genişlikte telefon çerçevesinde, from -> to kaydırılır.
-// Telefon görüntülerinde 1845-2005 arası sabit alt menü var, o aralık gösterilmez.
+// Sahneler. phone: telefon çerçevesinde ekranın ilk 2000 satırı (gerçek telefon ekranı, alt menüsüyle).
+// tablet: tablet çerçevesinde görüntünün tamamı. Yazı, ekranda görünenle birebir aynı şeyi söyler.
 const CUTS = [
-  { card: 'tablet', box: [1081, 392, 652, 655], label: ['Yapay zekâ', 'antrenmanı yazar.'] },
-  { phone: 'mAnaliz', from: 2050, to: 2450, label: ['Her sporcu', 'baraja yüzde kaç uzak?'] },
-  { phone: 'mAnaliz', from: 3750, to: 3940, label: ['Grubun ve sporcunun', 'raporu hazır.'] },
-  { card: 'tKrono', tablet: true, box: null, label: ['Her kulvara', 'ayrı kronometre.'] },
-  { watch: true, label: ['Akıllı saat verisi', 'analize girer.'] },
-  { phone: 'mPerf', from: 0, to: 420, label: ['Gelişim', 'gözünün önünde.'] },
+  { phone: 'program', label: ['Yapay zekâ', 'antrenmanı yazar.'] },
+  { phone: 'baraj', label: ['Grup barajdan', 'yüzde kaç uzak?'] },
+  { phone: 'rapor', label: ['Grubun ve her sporcunun', 'raporu hazır.'] },
+  { tablet: 'tKrono', label: ['Havuz başındaki tablette', 'her kulvara ayrı kronometre.'] },
+  { phone: 'kontrol', label: ['Antrenör hepsini', 'telefonundan yönetir.'] },
+  { phone: 'perf', label: ['Her sporcunun', 'performans raporu.'] },
 ];
-const T_ASK = DROP + 1 + CUTS.length * CUT; // sorunun başladığı an
-const T_END = T_ASK + 1.6;
+const T_ASK = DROP + SLAM + CUTS.length * CUT; // sorunun başladığı an
+const T_END = T_ASK + 2.2;
 
 const html = `<html lang="tr"><meta charset="utf-8"><style>${FONTS}
 *{box-sizing:border-box}body{margin:0;width:${W}px;height:${H}px;background:#000;overflow:hidden;font-family:Plex,Arial;color:#fff}
@@ -51,7 +51,7 @@ const html = `<html lang="tr"><meta charset="utf-8"><style>${FONTS}
 #slam h1{position:absolute;left:70px;right:70px;top:200px;margin:0;font-size:132px;line-height:.95;letter-spacing:-5px;font-weight:600}
 #cut{background:#071824}
 #cut .frame{position:absolute;border-radius:28px;overflow:hidden;border:4px solid ${INK};box-shadow:0 0 0 14px #2fd0e322,0 50px 100px #000a;background-repeat:no-repeat}
-#cut .phone{position:absolute;left:230px;top:560px;width:620px;height:1272px;border-radius:72px;border:16px solid #02080d;background-color:#0b1a26;background-repeat:no-repeat;box-shadow:0 0 0 4px #2fd0e366,0 60px 120px #000c;overflow:hidden}
+#cut .phone{position:absolute;left:230px;top:590px;width:620px;height:1238px;border-radius:72px;border:16px solid #02080d;background-color:#0b1a26;background-repeat:no-repeat;box-shadow:0 0 0 4px #2fd0e366,0 60px 120px #000c;overflow:hidden}
 #cut .phone::before{content:"";position:absolute;left:50%;top:14px;width:130px;height:34px;margin-left:-65px;border-radius:20px;background:#02080d;z-index:2}
 #cut h2{position:absolute;left:70px;right:70px;top:230px;margin:0;font-size:104px;line-height:1;letter-spacing:-4px;font-weight:600}
 #cut h2 b{color:${INK};font-weight:600;display:block}
@@ -83,7 +83,7 @@ const html = `<html lang="tr"><meta charset="utf-8"><style>${FONTS}
 <div id="flash"></div>
 <script>
 const SRC=${JSON.stringify(SRC)}, SIZE=${JSON.stringify(SIZE)}, CUTS=${JSON.stringify(CUTS)};
-const DROP=${DROP}, CUT=${CUT}, T_ASK=${T_ASK}, T_END=${T_END}, BEAT=${BEAT};
+const DROP=${DROP}, SLAM=${SLAM}, CUT=${CUT}, T_ASK=${T_ASK}, T_END=${T_END}, BEAT=${BEAT};
 const $=(s)=>document.querySelector(s);
 const show=(id)=>document.querySelectorAll('.layer').forEach(l=>l.style.display=l.id===id?'block':'none');
 const ease=(x)=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3);
@@ -94,38 +94,34 @@ window.render=(t)=>{
     const words=[...document.querySelectorAll('#apology .q span')];
     words.forEach((w,i)=>w.style.opacity=ease((t-0.05-i*0.22)/0.25));
     const s=$('#apology .s');
-    s.innerHTML = t<1.15?'' : t<2.25?'Günlerdir Kulvar360\\'ı size<br>aidat programı diye anlattık.' : 'Oysa asıl olanı<br>saklamışız.';
+    s.innerHTML = t<1.3?'' : t<2.7?'Günlerdir Kulvar360\\'ı size<br>aidat programı diye anlattık.' : 'Oysa asıl olanı<br>saklamışız.';
     $('#apology .q').style.transform='scale('+(1+t*0.02)+')';
     $('#apology .rec').style.opacity=(Math.floor(t*2)%2)?0.25:1;
-  } else if(t<DROP+1){
+  } else if(t<DROP+SLAM){
     show('slam'); const k=t-DROP;
     flash=Math.max(0,1-k/0.18);
     $('#slam h1').style.transform='scale('+(1.35-0.35*ease(k/0.2))+')';
     $('#slam .strike').style.width=(1000*ease((k-0.25)/0.25))+'px';
     $('#slam .shot').style.transform='rotate(-6deg) translateX('+(Math.sin(k*70)*Math.max(0,1-k/0.3)*18)+'px)';
   } else if(t<T_ASK){
-    show('cut'); const i=Math.min(CUTS.length-1,Math.floor((t-DROP-1)/CUT)); const c=CUTS[i]; const k=(t-DROP-1-i*CUT)/CUT;
+    show('cut'); const i=Math.min(CUTS.length-1,Math.floor((t-DROP-SLAM)/CUT)); const c=CUTS[i]; const k=(t-DROP-SLAM-i*CUT)/CUT;
     flash=Math.max(0,0.55-k*4);
     $('#cut .n').textContent=String(i+1).padStart(2,'0')+' / '+String(CUTS.length).padStart(2,'0');
     $('#cut h2').innerHTML=c.label[0]+'<b>'+c.label[1]+'</b>';
     $('#cut h2').style.transform='translateY('+((1-ease(k/0.18))*60)+'px)';
     const fr=$('#cut .frame'), wt=$('#cut .watch'), ph=$('#cut .phone');
-    fr.style.display=c.card?'block':'none'; ph.style.display=c.phone?'block':'none'; wt.style.display=c.watch?'grid':'none';
+    fr.style.display=c.tablet?'block':'none'; ph.style.display=c.phone?'block':'none'; wt.style.display=c.watch?'grid':'none';
     const pop='scale('+(0.92+0.08*ease(k/0.2))+') rotate('+((i%2?1:-1)*1.5*(1-ease(k/0.3)))+'deg)';
     if(c.watch){wt.style.transform=pop;}
-    if(c.card){
-      const [iw,ih]=SIZE[c.card]; const [x,y,w,h]=c.box||[0,0,iw,ih]; const sc=Math.min((c.tablet?956:992)/w,1150/h);
-      const bd=c.tablet?44:8; const fw=w*sc+bd, fh=h*sc+bd; fr.style.width=fw+'px'; fr.style.height=fh+'px';
-      fr.style.left=((1080-fw)/2)+'px'; fr.style.top=(600+(1150-fh)/2)+'px';
-      fr.style.backgroundImage='url('+SRC[c.card]+')'; fr.style.backgroundSize=(iw*sc)+'px '+(ih*sc)+'px';
-      fr.style.backgroundPosition=(-x*sc)+'px '+(-y*sc)+'px'; fr.style.transform=pop;
-      fr.style.border=c.tablet?'22px solid #02080d':''; fr.style.borderRadius=c.tablet?'46px':''; fr.style.backgroundOrigin='content-box';
+    if(c.tablet){
+      const [iw,ih]=SIZE[c.tablet]; const sc=956/iw; const fw=iw*sc+44, fh=ih*sc+44;
+      fr.style.width=fw+'px'; fr.style.height=fh+'px'; fr.style.left=((1080-fw)/2)+'px'; fr.style.top=(620+(1150-fh)/2)+'px';
+      fr.style.border='22px solid #02080d'; fr.style.borderRadius='46px';
+      fr.style.backgroundImage='url('+SRC[c.tablet]+')'; fr.style.backgroundSize=(iw*sc)+'px '+(ih*sc)+'px'; fr.style.backgroundPosition='0 0'; fr.style.transform=pop;
     }
     if(c.phone){
-      const [iw,ih]=SIZE[c.phone]; const sw=588, sh=1240; const sc=Math.max(sw/iw, sh/Math.min(ih,2056));
-      const y=c.from+(c.to-c.from)*(0.5-0.5*Math.cos(Math.PI*Math.min(1,k)));
-      ph.style.backgroundImage='url('+SRC[c.phone]+')'; ph.style.backgroundSize=(iw*sc)+'px '+(ih*sc)+'px';
-      ph.style.backgroundPosition=((sw-iw*sc)/2)+'px '+(-y*sc)+'px'; ph.style.transform=pop;
+      const [iw]=SIZE[c.phone]; const sc=588/iw;
+      ph.style.backgroundImage='url('+SRC[c.phone]+')'; ph.style.backgroundSize=(iw*sc)+'px auto'; ph.style.backgroundPosition='0 0'; ph.style.transform=pop;
     }
   } else if(t<T_END){
     show('ask'); const k=t-T_ASK;
@@ -157,7 +153,7 @@ if (times.length) {
   }
   ff.stdin.end(); await done;
   const music = resolve(OUT, 'ozur-muzik.wav');
-  execFileSync('node', [resolve('scripts/tanitim/ozur-muzik.mjs'), music, String(SEC)], { stdio: 'inherit' });
+  execFileSync('node', [resolve('scripts/tanitim/ozur-muzik.mjs'), music, String(SEC), String(DROP), String(T_ASK), String(T_END)], { stdio: 'inherit' });
   execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', silent, '-i', music, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', `afade=t=out:st=${SEC - 0.8}:d=0.8,loudnorm=I=-14:TP=-1.2:LRA=11`, '-c:a', 'aac', '-b:a', '160k', '-t', String(SEC), '-movflags', '+faststart', FILE]);
   rmSync(silent); rmSync(music);
   console.log(FILE);

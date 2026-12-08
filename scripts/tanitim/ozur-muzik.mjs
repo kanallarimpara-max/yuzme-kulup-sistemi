@@ -5,11 +5,11 @@
 // Kullanım: node scripts/tanitim/ozur-muzik.mjs <çıkış.wav> <saniye>
 import { writeFileSync } from 'node:fs';
 
-const [file, secArg] = process.argv.slice(2);
+const [file, secArg, dropArg, askArg, endArg] = process.argv.slice(2);
 const SEC = Number(secArg || 13); const RATE = 44100; const N = Math.round(SEC * RATE);
 const L = new Float32Array(N); const R = new Float32Array(N);
-const BEAT = 60 / 140; const DROP = 3.0; const CUT = BEAT * 2;
-const T_ASK = DROP + 1 + 6 * CUT; const T_END = T_ASK + 1.6;
+const BEAT = 60 / 140; const DROP = Number(dropArg || 4);
+const T_ASK = Number(askArg || 15.8); const T_END = Number(endArg || 18);
 const hz = (m) => 440 * 2 ** ((m - 69) / 12);
 let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 * 2 - 1; };
 const add = (t0, len, fn, pan = 0) => {
@@ -27,11 +27,11 @@ const piano = (t0, m, vel, stop = Infinity) => {
     return env * (Math.sin(ph) + 0.45 * Math.sin(2 * ph) + 0.18 * Math.sin(3 * ph) + 0.08 * Math.sin(5 * ph));
   }, (m % 2 ? 0.15 : -0.15));
 };
-const STOP = 2.78;
-[[0.0, [57, 60, 64]], [0.95, [53, 57, 60]], [1.9, [55, 59, 62]]].forEach(([t, ch]) => {
+const STOP = DROP - 0.22;
+[[0.0, [57, 60, 64]], [0.95, [53, 57, 60]], [1.9, [55, 59, 62]], [2.85, [52, 56, 59]]].forEach(([t, ch]) => {
   ch.forEach((m, k) => piano(t + k * 0.03, m, 0.11, STOP)); piano(t, ch[0] - 12, 0.1, STOP);
 });
-[[0.0, 76], [0.48, 72], [0.95, 74], [1.43, 72], [1.9, 71], [2.38, 69]].forEach(([t, m]) => piano(t, m, 0.09, STOP));
+[[0.0, 76], [0.48, 72], [0.95, 74], [1.43, 72], [1.9, 71], [2.38, 69], [2.85, 68], [3.33, 71]].forEach(([t, m]) => piano(t, m, 0.09, STOP));
 
 // Plak cızırtısı: süpürülen bant geçiren gürültü.
 add(STOP, 0.24, (t) => { const k = t / 0.24; const s = Math.sin(2 * Math.PI * (300 + 2600 * Math.sin(k * Math.PI * 2.5) ** 2) * t); return rnd() * 0.35 * s * Math.sin(k * Math.PI); });
