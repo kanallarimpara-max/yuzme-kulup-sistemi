@@ -213,7 +213,7 @@ Veli uygulamayı açınca cevap bekleyenleri görür: yarışa katılım, dönem
 Kulübün için 2 hafta ücretsiz: DM'den DENEME yaz.
 #yüzme #yüzmevelisi #yüzmekulübü #veli #yüzmekursu #kulvar360
 
-## nokta (8.12)
+## nokta (paylaşıldı 8.12 18.28, profilde doğrulandı)
 
 Ön kaydı unuttun mu? Menü unutmaz 🔴
 İşlenmemiş ön kayıt ya da cevaplanmamış istek varsa Kulvar360 menüsünde nokta yanıp söner. İş bitince kendiliğinden söner.

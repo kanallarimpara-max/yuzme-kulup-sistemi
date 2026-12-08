@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Instagram: ELON'a DM; CEYAK, Amanos, Aslan, Bartın, CESKA'ya yorum+DM; ~18.40 degrade-nokta kartı; yarın Isparta görüşmesi; haftalık %50'de dur
+Instagram: Aslan, Bartın, CESKA, CEYAK'a yorum+DM; ~18.50 havuz-yarisgun Reels'i, sonra degrade-karne kartı; yarın Isparta görüşmesi; haftalık %50'de dur
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Instagram: ELON'a DM; CEYAK, Amanos, Aslan, Bartın, CESKA'ya yorum+DM; ~18.40 d
 
 ## Son kayıtlar
 
+- 2026-12-08: Instagram 8.12: nokta kartı paylaşıldı; ELON ve Amanos'a kişisel DM, Amanos'a yorum
 - 2026-12-08: Instagram 8.12: taksit Reels'i (hızlı) paylaşıldı, açıklama sadeleştirildi; Isparta olumlu dönüş (yarın görüşme), takip etti; Turhal'a yorum+DM, ELON'a yorum; takipçi 50
 - 2026-12-08: Instagram 8.12: yarış günü kartı yeniden paylaşıldı (profilde doğrulandı); Dragon (Kırşehir) ve Isparta Yüzücü Noktası'na yorum ve kişisel DM; aramadan yeni adaylar
 - 2026-12-08: Instagram 8.12: hızlı beceri karnesi Reels'i eskisinin yerine, veli kartı paylaşıldı; İlkiz Su ve Çarşamba Süre Yüzme'ye kişisel DM, Osmaniye Yedi Ocak'a yorum

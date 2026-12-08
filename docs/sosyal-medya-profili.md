@@ -189,7 +189,8 @@ Instagram kısıtlama göstermedi. Gordion otomatik yanıt verdi (iletişim bilg
 | 80 | Dragon Yüzme Spor Kulübü | @kirsehiryuzmedragonsporkulubu | Kırşehir, ayda 8 saat temel/teknik eğitim, alt yapı ve TYF paylaşımlarına göre metin; gönderiye yorum, takip (8.12 17.54) |
 | 81 | Isparta Yüzücü Noktası SK | @ispartayuzucunoktasi | Antrenör Ahmet Örgen; özel ders, grup, performans grubu, minikler/başarılar öne çıkanlarına göre metin; gönderiye yorum, takip (8.12 18.00). CEVAP (8.12 ~18.05): "bu konuyla alakalı sizinle yarın iletişime geçmek istiyorum"; yanıt verildi, saat bekleniyor, uygulama adresi paylaşıldı. Sonra "Çok teşekkür ederim hocam" yazdı, bizi takip etti, yorumumuza da teşekkürle yanıt verdi. Yarın arayacak. |
 | 82 | Turhal Akademi Yüzme SK | @turhalakademiyuzmesporkulubu | Antrenör Serpil Yalçın; Turhal'ın ilk kulübü, okul sporları il birincilikleri ve Amasya seçmelerine göre metin; gönderiye yorum, takip (8.12 18.08) |
-| 83 | ELON Spor Kulübü | @elonsporkulubu | Balıkesir; temelden dört stile seviye grupları, küçük grupta bireysel ilgi gönderisine yorum (18.15). DM henüz yok |
+| 83 | ELON Spor Kulübü | @elonsporkulubu | Balıkesir; temelden dört stile seviye grupları, küçük grupta bireysel ilgi gönderisine yorum (18.15); çocuk kış sezonu, yetişkin, kondisyon, grup/özel derse göre DM, takip (8.12 18.21) |
+| 84 | Amanos Spor Kulübü | @amanossporkulubuu | Ankara Batıkent; yüzme+cimnastik paketi gönderisine yorum (18.21); yeni açılış ve ücretsiz deneme dersine göre DM, takip (8.12 18.27) |
 
 Adana Yüzme İhtisas'a daha önce aynı tanıtım metni gitmiş; 4.12 tekrar yazılmadı.
 
@@ -201,4 +202,4 @@ Günlük paylaşımlar: masaüstü uygulamasında zamanlanmış görev `kulvar36
 
 Aynı kulübe ikinci kez yazılmaz. Yanıt veren kulüp için kulüp ve yönetici hesabı süper admin ekranından açılır.
 
-Sıradaki yeni adaylar (8.12, Instagram önerisinden, henüz yazılmadı): @triquayuzmekulubu (takip edildi), @baskentyuzmesporkulubu (takip edildi), @ankaraeltakademiyuzme (takip edildi), @osmaniyeyuzmeyediocakyuzmekulb, @goreleyuzmeklubu (gönderisi yok, aday değil), @kayserikorfezspor (hesap açılmıyor). Arama "yüzme spor kulübü" (8.12 18.00) yeni adaylar: CEYAK Yüzme Kulübü, ELON SK (Balıkesir), @amanossporkulubuu (Ankara), Aslan Yüzme SK, Bartın Yıldız Spor Yüzme, CESKA SK. @yuzmekapadokya her gönderiyi beğeniyor ama gönderisi yok, aday sayılmadı.
+Sıradaki yeni adaylar (8.12, Instagram önerisinden, henüz yazılmadı): @triquayuzmekulubu (takip edildi), @baskentyuzmesporkulubu (takip edildi), @ankaraeltakademiyuzme (takip edildi), @osmaniyeyuzmeyediocakyuzmekulb, @goreleyuzmeklubu (gönderisi yok, aday değil), @kayserikorfezspor (hesap açılmıyor). Arama "yüzme spor kulübü" (8.12 18.00) yeni adaylar: CEYAK Yüzme Kulübü, Aslan Yüzme SK, Bartın Yıldız Spor Yüzme, CESKA SK. @yuzmekapadokya her gönderiyi beğeniyor ama gönderisi yok, aday sayılmadı.
