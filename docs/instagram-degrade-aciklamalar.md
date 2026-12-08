@@ -240,3 +240,23 @@ Taksit günü yaklaştı. Veliye kim hatırlatacak? 💳
 Kulvar360 hatırlatmayı veliye uygulama içinden gönderir. Saatini ve vadeden kaç gün önce gideceğini yönetici seçer. Geciken taksit de hatırlatılır.
 Kulübün için 2 hafta ücretsiz: DM'den DENEME yaz.
 #yüzme #yüzmekulübü #aidat #kulüpyönetimi #sporkulübü #kulvar360
+
+## Reels: ozur (taslak, 8.12; hesap açılınca günün ilk içeriği)
+
+Konumlandırma değişikliği: aidat programı değil, yapay zekâ destekli antrenör aracı. Sahne sırası: "Sizden özür dileriz" kancası, aidat ekranının üstü çizilir, ardından 1'er saniye AI antrenman, baraja uzaklık, grup raporu, kronometre tam ekranı, saat verisi, performans grafiği; son kare "Aidat mı? O da var. 2 hafta ücretsiz dene." Yalnız kurgusal demo verisi.
+
+Not (kullanıcı, 8.12): Yapay zekâ grubu hem sporcu sporcu hem toplu değerlendirir, antrenör bunu rapor olarak okur (kodda: SessionAnalysis, kaydedilen `sessionAnalyses`).
+
+Sizden bir özür borçluyuz 🙏
+Günlerdir Kulvar360'ı aidat ve sporcu takip programı diye anlattık. Oysa asıl işi bambaşka:
+
+🤖 Yapay zekâ her sporcunun ve grubun performansını analiz eder, antrenmanı bu sonuçlara göre sizin için yazar.
+📊 Ders biter bitmez her sporcunun baraja ne kadar uzak olduğunu gösterir.
+👥 Grubu hem sporcu sporcu hem toplu değerlendirir, antrenör bunu rapor olarak okur.
+⏱️ Antrenörün yönettiği dijital kronometre havuz başındaki ekranda açılır, sporcular antrenmanı oradan takip eder.
+⌚ Velinin yüklediği akıllı saat verisini (nabız, oksijen, tur) analize katar.
+📈 Her sporcunun gelişimini grafikle izler.
+
+Aidat takibi mi? O da var, ama en küçük özelliğimiz.
+2 hafta ücretsiz dene, bağlantı profilde.
+#yüzme #yüzmeantrenörü #yapayzeka #yüzmekulübü #antrenman #kulvar360

@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Instagram: hesap sahibi selfie doğrulamasını yapsın; sonra düşük tempo (günde 2-3 içerik). Isparta Yüzücü Noktası 9.12 görüşmesi; havuz-yarisgun Reels ve degrade-karne kartı bekliyor
+Hesap acilinca ozur Reels'ini hazirla ve paylas
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Instagram: hesap sahibi selfie doğrulamasını yapsın; sonra düşük tempo (g
 
 ## Son kayıtlar
 
+- 2026-12-08: Instagram: ozur Reels taslak metni ve AI konumlandirma notu
 - 2026-12-08: Instagram 8.12: CEYAK'a yorum+DM; 18.40'ta hesap askıya alındı (doğrulama selfie'si), tüm işler durduruldu
 - 2026-12-08: Instagram 8.12: nokta kartı paylaşıldı; ELON ve Amanos'a kişisel DM, Amanos'a yorum
 - 2026-12-08: Instagram 8.12: taksit Reels'i (hızlı) paylaşıldı, açıklama sadeleştirildi; Isparta olumlu dönüş (yarın görüşme), takip etti; Turhal'a yorum+DM, ELON'a yorum; takipçi 50
