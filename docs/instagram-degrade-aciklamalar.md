@@ -206,7 +206,7 @@ Kulvar360 TYF Türkiye ilk 100 listelerini düzenli kontrol eder. Kulübünün h
 Kulübün için 2 hafta ücretsiz: DM'den DENEME yaz.
 #yüzme #yüzücü #türkiyesıralaması #yüzmeyarışı #yüzmekulübü #kulvar360
 
-## veli (8.12)
+## veli (paylaşıldı 8.12 17.48)
 
 WhatsApp grubunda kaybolan soru kalmasın 📱
 Veli uygulamayı açınca cevap bekleyenleri görür: yarışa katılım, dönem yenileme, taksit. Sıradaki ders, son antrenman ve duyurular da aynı ekranda. Veli yalnız kendi çocuğunu görür.
@@ -220,7 +220,7 @@ Kulübün için 2 hafta ücretsiz: DM'den DENEME yaz.
 Kulübün için 2 hafta ücretsiz: DM'den DENEME yaz.
 #yüzme #yüzmekulübü #sporkulübü #kulüpyönetimi #önkayıt #kulvar360
 
-## Reels: havuz-karne (8.12)
+## Reels: havuz-karne (8.12 17.27 yavaş sürüm silindi; hızlı 10,5 sn sürüm 17.38 paylaşıldı)
 
 Çocuğum yüzmede ne öğrendi? 🏊‍♀️
 Kulvar360'ta antrenör her beceriyi işaretler: çalışılıyor, destekle, bağımsız. Veli çocuğunun beceri karnesini telefonundan görür, sormasına gerek kalmaz.

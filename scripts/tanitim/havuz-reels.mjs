@@ -113,19 +113,19 @@ const REELS = {
     end: { title: `Yarışı<br>kaçırma.<br><span style="color:${INK}">Takvim<br>cebinde.</span>` },
   },
   karne: {
-    hook: ['Çocuğum', 'yüzmede', 'ne öğrendi?'], sub: 'Veliler için · örnek', pool: 25, seed: 2909, loop: true,
+    fast: true, hook: ['Çocuğum', 'yüzmede', 'ne öğrendi?'], sub: 'Veliler için · örnek', pool: 25, seed: 2909, loop: true,
     lanes: [{ label: '', speed: 1.6, offset: 0, kind: 'main', noTag: true }],
     gap: { big: 'Beceri karnesi', l1: 'Antrenör her beceriyi<br>işaretler: çalışılıyor,<br>destekle, bağımsız.', l2: 'Veli telefonundan görür.' },
     end: { title: `Her kulaç<br>bir adım.<br><span style="color:${INK}">Karnesi<br>cebinde.</span>` },
   },
   yarisgun: {
-    hook: ['Federasyon', '"1-31 Ekim" dedi.', 'Yarış hangi gün?'], sub: 'İl vizesi · örnek', pool: 25, seed: 3010, loop: true,
+    fast: true, hook: ['Federasyon', '"1-31 Ekim" dedi.', 'Yarış hangi gün?'], sub: 'İl vizesi · örnek', pool: 25, seed: 3010, loop: true,
     lanes: [{ label: '', speed: 1.7, offset: 0, kind: 'main', noTag: true }, { label: '', speed: 1.5, offset: 14, kind: 'main', noTag: true }],
     gap: { big: 'Günü seç', l1: 'Kulvar360\'ta yönetici<br>ya da antrenör<br>yarış günlerini<br>aralıktan seçer.', l2: 'Ayın geri kalanı antrenmana açık.' },
     end: { title: `Ay boyu<br>belirsizlik yok.<br><span style="color:${INK}">Yarış günü<br>net.</span>` },
   },
   taksit: {
-    hook: ['Taksit günü', 'yaklaştı.', 'Kim hatırlatacak?'], sub: 'Kulüp yöneticisine · örnek', pool: 25, seed: 3111, loop: true,
+    fast: true, hook: ['Taksit günü', 'yaklaştı.', 'Kim hatırlatacak?'], sub: 'Kulüp yöneticisine · örnek', pool: 25, seed: 3111, loop: true,
     lanes: [{ label: '', speed: 1.45, offset: 0, kind: 'main', noTag: true }, { label: '', speed: 1.3, offset: 15, kind: 'gold', noTag: true }, { label: '', speed: 1.55, offset: 28, kind: 'main', noTag: true }],
     gap: { big: '09:00', l1: 'Kulvar360 hatırlatmayı<br>senin seçtiğin saatte,<br>vadeden önce<br>veliye gönderir.', l2: 'Saat ve gün yöneticinin elinde.' },
     end: { title: `Telefon<br>açmana<br>gerek yok.<br><span style="color:${INK}">Uygulama<br>hatırlatır.</span>` },
@@ -228,7 +228,7 @@ ${cfg.custom ? customHtml[cfg.custom] : ''}
   <div class="cta" id="cta"><p style="font-size:52px;font-weight:600;line-height:1.1">Kulübün için 2 hafta ücretsiz</p><p style="font-size:38px;margin-top:14px">DM'den DENEME yaz · @kulvar.360</p></div></div>
 <script>
 const L=${JSON.stringify(cfg.lanes)},LX=${JSON.stringify(lx)},POOL=${cfg.pool},LOOP=${!!cfg.loop},FAR=${FAR},NEAR=${NEAR},END=${endRace};
-const R0=2.4,R1=9.8,RATE=LOOP?1:(END/(R1-R0));
+const R0=2.4,R1=${cfg.fast?3.0:9.8},RATE=LOOP?1:(END/(R1-R0));
 const clamp=(x)=>Math.max(0,Math.min(1,x));const ease=(x)=>1-Math.pow(1-clamp(x),3);const $=(id)=>document.getElementById(id);
 const fmt=(s)=>s.toFixed(2).replace('.',',').padStart(5,'0');
 const mmss=(s)=>{s=Math.floor(s%600);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
@@ -242,7 +242,7 @@ window.render=(t)=>{
   $('clock').textContent=fmt(Math.min(race,END));
   L.forEach((l,i)=>{
     let d,fin,moving;
-    if(LOOP){const r=t<R0?0:(t-R0);d=(l.offset*l.speed+r*l.speed*(t<12.3?1:0))%50*1;fin=false;moving=t>=R0&&t<12.3;d=(l.offset*l.speed+Math.min(Math.max(t-R0,0),12.3-R0)*l.speed*5.2)%50;}
+    if(LOOP){const r=t<R0?0:(t-R0);d=(l.offset*l.speed+r*l.speed*(t<${cfg.fast?7.4:12.3}?1:0))%50*1;fin=false;moving=t>=R0&&t<${cfg.fast?7.4:12.3};d=(l.offset*l.speed+Math.min(Math.max(t-R0,0),${cfg.fast?7.4:12.3}-R0)*l.speed*5.2)%50;}
     else{d=Math.min(distRace(race,l),50);fin=race>=l.total;moving=race>0&&!fin;}
     const p=place(d);const g=$('s'+i);g.setAttribute('transform','translate('+LX[i]+','+p.y+') rotate('+p.rot+')');
     const ph=(LOOP?(t*7+i):race*(7.6-i*.4))*(moving?1:0);
@@ -256,10 +256,10 @@ window.render=(t)=>{
   });
   $('causg').setAttribute('transform','translate('+(Math.sin(t*.6)*30)+','+(t*14%60)+')');
   const hk=1-clamp((t-R0+0.4)/.35);$('hook').style.opacity=hk;$('hook').style.transform='translateY('+(1-hk)*-40+'px)';
-  const gp=clamp((t-R1-0.4)/.35)*(1-clamp((t-12.3)/.3));const gap=$('gap');if(gap){gap.style.opacity=gp;gap.style.transform='scale('+(0.94+0.06*ease((t-R1-0.4)/.4))+')';}
+  const gp=clamp((t-R1-0.4)/.35)*(1-clamp((t-${cfg.fast?7.4:12.3})/.3));const gap=$('gap');if(gap){gap.style.opacity=gp;gap.style.transform='scale('+(0.94+0.06*ease((t-R1-0.4)/.4))+')';}
   $('shade').style.opacity=Math.max(hk,gap?gp:0);
   ${cfg.custom ? customJs[cfg.custom] : ''}
-  const e=clamp((t-12.3)/.35);$('end').style.opacity=e;$('cta').style.transform='translateY('+(1-ease((t-12.8)/.4))*60+'px)';$('cta').style.opacity=clamp((t-12.8)/.3);
+  const e=clamp((t-${cfg.fast?7.4:12.3})/.35);$('end').style.opacity=e;$('cta').style.transform='translateY('+(1-ease((t-${cfg.fast?7.9:12.8})/.4))*60+'px)';$('cta').style.opacity=clamp((t-${cfg.fast?7.9:12.8})/.3);
 };
 </script></body></html>`;
 };
@@ -281,14 +281,15 @@ for (const n of names) {
   const FILE = resolve(OUT, `havuz-${n}.mp4`); const silent = `${FILE}.video.mp4`;
   const ff = spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-r', String(FPS), silent], { stdio: ['pipe', 'inherit', 'inherit'] });
   const done = new Promise((ok, fail) => ff.on('close', (c) => (c === 0 ? ok() : fail(new Error(`ffmpeg ${c}`)))));
-  for (let f = 0; f < FPS * SECONDS; f += 1) {
+  const SEC = cfg.fast ? 10.5 : SECONDS;
+  for (let f = 0; f < FPS * SEC; f += 1) {
     await page.evaluate((t) => window.render(t), f / FPS);
     if (!ff.stdin.write(await page.screenshot({ type: 'jpeg', quality: 92 }))) await new Promise((r) => ff.stdin.once('drain', r));
   }
   ff.stdin.end(); await done; await page.close();
   const music = `${FILE}.wav`;
   compose(music, { bpm: 128, energies: [2, 3, 3, 3, 3, 2, 3, 3], seed: cfg.seed, transpose: (cfg.seed % 5) - 2, tail: 1.5 });
-  execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', silent, '-i', music, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', `afade=t=out:st=${SECONDS - 1}:d=1,loudnorm=I=-14:TP=-1.2:LRA=11`, '-c:a', 'aac', '-b:a', '160k', '-t', String(SECONDS), '-movflags', '+faststart', FILE]);
+  execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', silent, '-i', music, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', `afade=t=out:st=${SEC - 1}:d=1,loudnorm=I=-14:TP=-1.2:LRA=11`, '-c:a', 'aac', '-b:a', '160k', '-t', String(SEC), '-movflags', '+faststart', FILE]);
   rmSync(silent); rmSync(music);
   console.log(FILE);
 }

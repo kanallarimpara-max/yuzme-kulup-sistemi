@@ -182,6 +182,10 @@ Instagram kısıtlama göstermedi. Gordion otomatik yanıt verdi (iletişim bilg
 | 73 | Edirne Yüzme Performans Akademi | @edirneyuzmeperformans | Google Form kaydına göre ön kayıt odaklı metin, takip (8.12 16.54) |
 | 74 | Kayseri Kuzey Yüzme Kulübü | @kuzeyuzme | Kurs, özel ders ve yarış grubuna göre metin, takip (8.12 16.56) |
 | 75 | Rize Yüzme Akademi (Ardeşen) | @rizeyuzmeakademi | Sporcu, çocuk ve yetişkin derslerine göre metin, takip (8.12 17.07) |
+| 76 | Mersin Yüzme Spor Kulübü | @mersinyuzmekurslari | Aylık kurs dönemlerine göre metin, takip (8.12 17.17) |
+| 77 | Ordu52 Yüzme | @ordu52yuzme | Grup ve özel derslere göre metin, takip (8.12 17.27) |
+| 78 | İlkiz Su Akademi | @ilkizsuakademi | Üsküdar, özel ve grup dersi, cankurtarma takımına göre metin, takip (8.12 17.40) |
+| 79 | Süre Yüzme (Çarşamba yüzme okulu) | @carsambayuzmeokulu | Çarşamba, çocuk ve yetişkin eğitimi, "güvenli ve disiplinli" vurgusuna göre metin, takip (8.12 17.46) |
 
 Adana Yüzme İhtisas'a daha önce aynı tanıtım metni gitmiş; 4.12 tekrar yazılmadı.
 
@@ -193,4 +197,4 @@ Günlük paylaşımlar: masaüstü uygulamasında zamanlanmış görev `kulvar36
 
 Aynı kulübe ikinci kez yazılmaz. Yanıt veren kulüp için kulüp ve yönetici hesabı süper admin ekranından açılır.
 
-Sıradaki yeni adaylar (8.12, Instagram önerisinden, henüz yazılmadı): @triquayuzmekulubu (takip edildi), @baskentyuzmesporkulubu (takip edildi), @ankaraeltakademiyuzme (takip edildi), @ordu52yuzme, @ilkizsuakademi, @mersinyuzmekurslari, @osmaniyeyuzmeyediocakyuzmekulb, @carsambayuzmeokulu, @goreleyuzmeklubu, @kayserikorfezspor. @yuzmekapadokya her gönderiyi beğeniyor ama gönderisi yok, aday sayılmadı.
+Sıradaki yeni adaylar (8.12, Instagram önerisinden, henüz yazılmadı): @triquayuzmekulubu (takip edildi), @baskentyuzmesporkulubu (takip edildi), @ankaraeltakademiyuzme (takip edildi), @osmaniyeyuzmeyediocakyuzmekulb, @goreleyuzmeklubu (gönderisi yok, aday değil), @kayserikorfezspor (hesap açılmıyor). @yuzmekapadokya her gönderiyi beğeniyor ama gönderisi yok, aday sayılmadı.

@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Instagram: 17.25 havuz-karne Reels, sonra veli kartı, yarisgun kartı yeniden; adaylar sosyal-medya-profili.md sonunda
+Instagram: yarisgun kartını yeniden paylaş (profilde doğrula), sonra havuz-yarisgun Reels'i; yeni kulüp adayı bul, DM ve yorum; haftalık %50'de dur
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Instagram: 17.25 havuz-karne Reels, sonra veli kartı, yarisgun kartı yeniden; 
 
 ## Son kayıtlar
 
+- 2026-12-08: Instagram 8.12: hızlı beceri karnesi Reels'i eskisinin yerine, veli kartı paylaşıldı; İlkiz Su ve Çarşamba Süre Yüzme'ye kişisel DM, Osmaniye Yedi Ocak'a yorum
 - 2026-12-08: Instagram 8.12: sıralama kartı paylaşıldı, 4 yeni kart ve 3 yeni havuz Reels'i hazır, 9 kulübe kişisel mesaj, yorum ve takip kaydı
 - 2026-12-08: Menü noktası: bekleyen iş bitene kadar yanar. Kayıt noktası işlenmemiş ön kayıt kaldıkça (sayfa görülse de), Mesajlar noktası gelen bağlantı isteği cevaplanana kadar yanar; nokta daha büyük ve belirgin yanıp söner. 249 test. Web yayında.
 - 2026-12-08: Taksit hatırlatması: yönetici Kayıt ve ödeme ayarlarında saati (06:00-22:00) ve vadeden kaç gün önce (yok, 1-7, 10, 14) seçer. Worker saat başı çalışır, yalnız saati gelen kulübün kayıtlarını okur (reminderClubs). Kural: reminderHour 0-23, reminderDaysBefore 0-14, yalnız yönetici (557/557). 247 test, 62+38 worker. Web, kurallar, Worker yayında.
