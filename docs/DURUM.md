@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Instagram: Aslan, Bartın, CESKA, CEYAK'a yorum+DM; ~18.50 havuz-yarisgun Reels'i, sonra degrade-karne kartı; yarın Isparta görüşmesi; haftalık %50'de dur
+Instagram: hesap sahibi selfie doğrulamasını yapsın; sonra düşük tempo (günde 2-3 içerik). Isparta Yüzücü Noktası 9.12 görüşmesi; havuz-yarisgun Reels ve degrade-karne kartı bekliyor
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Instagram: Aslan, Bartın, CESKA, CEYAK'a yorum+DM; ~18.50 havuz-yarisgun Reels'
 
 ## Son kayıtlar
 
+- 2026-12-08: Instagram 8.12: CEYAK'a yorum+DM; 18.40'ta hesap askıya alındı (doğrulama selfie'si), tüm işler durduruldu
 - 2026-12-08: Instagram 8.12: nokta kartı paylaşıldı; ELON ve Amanos'a kişisel DM, Amanos'a yorum
 - 2026-12-08: Instagram 8.12: taksit Reels'i (hızlı) paylaşıldı, açıklama sadeleştirildi; Isparta olumlu dönüş (yarın görüşme), takip etti; Turhal'a yorum+DM, ELON'a yorum; takipçi 50
 - 2026-12-08: Instagram 8.12: yarış günü kartı yeniden paylaşıldı (profilde doğrulandı); Dragon (Kırşehir) ve Isparta Yüzücü Noktası'na yorum ve kişisel DM; aramadan yeni adaylar

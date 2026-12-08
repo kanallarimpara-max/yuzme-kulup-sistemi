@@ -191,6 +191,7 @@ Instagram kısıtlama göstermedi. Gordion otomatik yanıt verdi (iletişim bilg
 | 82 | Turhal Akademi Yüzme SK | @turhalakademiyuzmesporkulubu | Antrenör Serpil Yalçın; Turhal'ın ilk kulübü, okul sporları il birincilikleri ve Amasya seçmelerine göre metin; gönderiye yorum, takip (8.12 18.08) |
 | 83 | ELON Spor Kulübü | @elonsporkulubu | Balıkesir; temelden dört stile seviye grupları, küçük grupta bireysel ilgi gönderisine yorum (18.15); çocuk kış sezonu, yetişkin, kondisyon, grup/özel derse göre DM, takip (8.12 18.21) |
 | 84 | Amanos Spor Kulübü | @amanossporkulubuu | Ankara Batıkent; yüzme+cimnastik paketi gönderisine yorum (18.21); yeni açılış ve ücretsiz deneme dersine göre DM, takip (8.12 18.27) |
+| 85 | CEYAK Yüzme Kulübü | @ceyakyuzme | Özgür Kulaçlar havuzu; hafta sonu 3 seans, 8 derslik paket gönderisine yorum; velilerin fiyat ve hafta içi akşam isteğine göre ön kayıt odaklı DM, takip (8.12 18.34) |
 
 Adana Yüzme İhtisas'a daha önce aynı tanıtım metni gitmiş; 4.12 tekrar yazılmadı.
 
@@ -202,4 +203,6 @@ Günlük paylaşımlar: masaüstü uygulamasında zamanlanmış görev `kulvar36
 
 Aynı kulübe ikinci kez yazılmaz. Yanıt veren kulüp için kulüp ve yönetici hesabı süper admin ekranından açılır.
 
-Sıradaki yeni adaylar (8.12, Instagram önerisinden, henüz yazılmadı): @triquayuzmekulubu (takip edildi), @baskentyuzmesporkulubu (takip edildi), @ankaraeltakademiyuzme (takip edildi), @osmaniyeyuzmeyediocakyuzmekulb, @goreleyuzmeklubu (gönderisi yok, aday değil), @kayserikorfezspor (hesap açılmıyor). Arama "yüzme spor kulübü" (8.12 18.00) yeni adaylar: CEYAK Yüzme Kulübü, Aslan Yüzme SK, Bartın Yıldız Spor Yüzme, CESKA SK. @yuzmekapadokya her gönderiyi beğeniyor ama gönderisi yok, aday sayılmadı.
+Sıradaki yeni adaylar (8.12, Instagram önerisinden, henüz yazılmadı): @triquayuzmekulubu (takip edildi), @baskentyuzmesporkulubu (takip edildi), @ankaraeltakademiyuzme (takip edildi), @osmaniyeyuzmeyediocakyuzmekulb, @goreleyuzmeklubu (gönderisi yok, aday değil), @kayserikorfezspor (hesap açılmıyor). Arama "yüzme spor kulübü" (8.12 18.00) yeni adaylar: Aslan Yüzme SK, Bartın Yıldız Spor Yüzme, CESKA SK. @yuzmekapadokya her gönderiyi beğeniyor ama gönderisi yok, aday sayılmadı.
+
+**8.12 18.39: Hesap askıya alındı, "Doğrulama selfie'si yükle" ekranı.** Tüm Instagram işleri durdu. Selfie'yi yalnız hesap sahibi yükler. Askı kalkınca tempo düşürülecek: günde 2-3 içerik, az sayıda DM, seyrek yorum. Bekleyen içerik: Reels havuz-yarisgun, kart degrade-karne. Aday olarak kalan: Aslan Yüzme SK, Bartın Yıldız Spor Yüzme, CESKA SK. Isparta Yüzücü Noktası 9 Aralık'ta görüşme için yazacak.
