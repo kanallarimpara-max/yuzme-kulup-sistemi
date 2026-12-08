@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Sparkles } from 'lucide-react';
-import { useCollection } from '../../lib/store';
+import { db, useCollection } from '../../lib/store';
 import { athleteRecordScope } from '../../lib/access';
 import { formatSwimTime, lessonsAt } from '../../lib/rules';
-import { STROKE_LABEL } from '../../lib/format';
+import { dateTr, istanbulDate, STROKE_LABEL } from '../../lib/format';
 import { useStandards } from '../../lib/useStandards';
 import { aiGroupPayload, athleteProfile, groupSummary, STROKES, type EventBest } from '../../lib/sessionAnalysis';
 import { aiSession, workerEnabled } from '../../lib/worker';
 import type { SwimResult } from '../../lib/types';
+
+type SavedAnalysis = { id: string; clubId: string; lessonId: string; text: string; at: number; by: string };
 import { useCoachData } from './useCoachData';
 import { useWatchSummaries } from '../../lib/useWatchSummaries';
 
@@ -28,7 +30,8 @@ function Cell({ best, kind }: { best: EventBest | null; kind: string }) {
 }
 
 export default function SessionAnalysis() {
-  const { user, lessons, students, branchName } = useCoachData();
+  const { user, clubId, lessons, students, branchName, roleOf } = useCoachData();
+  const saved = useCollection<SavedAnalysis>('sessionAnalyses', clubId ? { clubId } : { skip: true });
   const results = useCollection<SwimResult>('results', athleteRecordScope(user));
   const { standards } = useStandards();
   const { summaryOf } = useWatchSummaries(user);
@@ -62,14 +65,19 @@ export default function SessionAnalysis() {
     setBusy(true);
     setError('');
     try {
-      setAnalysisText({ lessonId: lesson.id, text: await aiSession({ lessonId: lesson.id, task: 'analiz', group: aiGroupPayload(profiles, summaryOf) }) });
+      const text = await aiSession({ lessonId: lesson.id, task: 'analiz', group: aiGroupPayload(profiles, summaryOf) });
+      setAnalysisText({ lessonId: lesson.id, text });
+      // Metin "Sporcu N" biçiminde, adsız saklanır; yardımcı ve stajyer bu kaydı okur.
+      if (user.role === 'coach') await db.put('sessionAnalyses', lesson.id, { clubId, lessonId: lesson.id, text, at: Date.now(), by: user.id }).catch(() => setError('Analiz kaydedilemedi; yalnız bu ekranda görünür.'));
     } catch (err) {
       setError((err as Error).message);
     } finally {
       setBusy(false);
     }
   };
-  const shownAnalysis = analysisText.lessonId === lesson.id ? withNames(analysisText.text) : '';
+  const record = saved.find((a) => a.lessonId === lesson.id);
+  const shownAnalysis = analysisText.lessonId === lesson.id ? withNames(analysisText.text) : record ? withNames(record.text) : '';
+  const canRun = roleOf(lesson.id) === 'bas';
 
   return (
     <div className="page">
@@ -116,8 +124,11 @@ export default function SessionAnalysis() {
       {!workerEnabled ? <section className="card"><p className="muted">Yapay zekâ bu ortamda kapalı.</p></section> : <section className="card stack">
         <h2><Sparkles size={18} /> Yapay zekâ analizi</h2>
         <p className="muted">Bu dersin sporcularını stil stil değerlendirir. Ad ve kimlik gönderilmez.</p>
-        <div><button className="primary" disabled={!hasData || busy} onClick={ask}>{busy ? 'Analiz ediliyor…' : 'Dersi analiz et'}</button></div>
-        {!hasData && <p className="muted">Analiz için bu dersteki sporculara derece girilmeli.</p>}
+        {canRun ? <div><button className="primary" disabled={!hasData || busy} onClick={ask}>{busy ? 'Analiz ediliyor…' : 'Dersi analiz et'}</button></div>
+          : <p className="muted">Ders analizini yalnız baş antrenör başlatır. Yapılan son analiz aşağıda görünür.</p>}
+        {canRun && !hasData && <p className="muted">Analiz için bu dersteki sporculara derece girilmeli.</p>}
+        {!shownAnalysis && !canRun && <p className="muted">Bu ders için henüz analiz yapılmadı.</p>}
+        {record && analysisText.lessonId !== lesson.id && <small className="muted">Son analiz: {dateTr(istanbulDate(new Date(record.at)))}</small>}
         {shownAnalysis && <div><p className="ai-text">{shownAnalysis}</p><small className="muted">Yapay zekâ önerisidir, antrenör değerlendirmesinin yerini tutmaz.</small></div>}
         {user.role === 'coach' && <p className="muted">Antrenman önerisi artık <Link to="/antrenman">Antrenman</Link> sayfasında. Oradan forma aktarabilirsin.</p>}
       </section>}

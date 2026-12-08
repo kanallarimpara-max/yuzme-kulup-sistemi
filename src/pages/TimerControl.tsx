@@ -5,6 +5,7 @@ import { serverNow } from '../lib/clock';
 import { clockText, finishLane, jumpLane, laneStatus, pauseLane, startLane, type WorkoutSet } from '../lib/timer';
 import type { TimerLane } from '../lib/types';
 import { useTimerDoc } from './useTimerDoc';
+import { useCoachData } from './coach/useCoachData';
 
 const idleClock = { status: 'idle' as const, startedAt: null, offsetMs: 0 };
 
@@ -41,6 +42,7 @@ function LaneBoard({ lanes, setsOf }: { lanes: TimerLane[]; setsOf: (lane: Timer
 
 export default function TimerControl() {
   const { lanes, workouts, save, touchLocked, setTouchLocked } = useTimerDoc();
+  const { user, powers } = useCoachData();
   const setsOf = (lane: TimerLane) => workouts.find((w) => w.id === lane.workoutId)?.sets ?? [];
   const patch = (id: string, fn: (lane: TimerLane) => TimerLane) => save(lanes.map((l) => (l.id === id ? fn(l) : l)));
   const all = (fn: (lane: TimerLane) => TimerLane) => save(lanes.map((l) => (l.workoutId ? fn(l) : l)));
@@ -51,6 +53,12 @@ export default function TimerControl() {
     workoutId: workouts[0]?.id ?? null,
     clock: idleClock,
   }]);
+
+  // Stajyer kulvar sistemini kullanmaz; yardımcı ve baş antrenör kullanır.
+  if (user?.role === 'coach' && !powers.lane) {
+    return <div className="page"><header className="page-head"><div><h1>Kronometre kontrol</h1></div></header>
+      <section className="card"><p className="muted">Kulvar ve kronometre sistemini baş antrenör ve yardımcı antrenör kullanır.</p></section></div>;
+  }
 
   return (
     <div className="page">

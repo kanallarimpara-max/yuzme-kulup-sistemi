@@ -1,27 +1,22 @@
 import { useState } from 'react';
-import { useSession } from '../../lib/session';
 import { db, useCollection } from '../../lib/store';
-import { studentScope } from '../../lib/access';
+import { useCoachData } from './useCoachData';
 import { LEVELS, SKILL_GROUPS, skillProgress, type SkillCard, type SkillLevel } from '../../lib/skills';
-import type { Lesson, Student } from '../../lib/types';
 
 /** Antrenör her öğrencinin becerilerini işaretler; yönetici bir üst gruba geçişi bu gözlemlerle değerlendirir. */
 export default function SkillCards() {
-  const { user } = useSession();
-  const clubId = user?.clubId ?? '';
-  const all = useCollection<Student>('students', studentScope(user));
+  const { user, clubId, lessons, students: all, roleOf } = useCoachData();
   const cards = useCollection<SkillCard>('skillCards', clubId ? (user?.role === 'coach' ? { clubId, eq: ['coachId', user.id] } : { clubId }) : { skip: true });
-  const lessons = useCollection<Lesson>('lessons', { clubId });
   const [lessonId, setLessonId] = useState('');
   const [picked, setPicked] = useState('');
   const [error, setError] = useState('');
   if (!user) return null;
-  const students = all.filter((s) => (user.role === 'coach' ? s.coachId === user.id : true) && (!lessonId || s.lessonId === lessonId))
+  const students = all.filter((s) => (user.role === 'coach' ? s.coachId === user.id || roleOf(s.lessonId) === 'bas' : true) && (!lessonId || s.lessonId === lessonId))
     .sort((a, b) => `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`, 'tr'));
   const student = students.find((s) => s.id === picked) ?? students[0];
   const cardOf = (id: string) => cards.find((c) => c.studentId === id);
   const marks = (student && cardOf(student.id)?.marks) || {};
-  const myLessons = lessons.filter((l) => user.role !== 'coach' || l.coachIds.includes(user.id));
+  const myLessons = lessons.filter((l) => roleOf(l.id) === 'bas');
 
   const mark = async (skill: string, level: SkillLevel | null) => {
     if (!student) return;

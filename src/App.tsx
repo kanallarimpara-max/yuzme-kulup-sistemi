@@ -10,6 +10,8 @@ import { useSession } from './lib/session';
 import { useLiveImport } from './lib/useLiveImport';
 import { useRankRefresh } from './lib/rankRefresh';
 import { useCollection } from './lib/store';
+import { coachPowers } from './lib/lessonRoles';
+import type { Lesson } from './lib/types';
 import { AdSlot, useAppDesign } from './lib/design';
 import { ROLE_LABEL, type CallDoc, type Role } from './lib/types';
 import Landing from './pages/Landing';
@@ -104,6 +106,9 @@ const NAV: NavItem[] = [
   { to: '/ayarlar', label: 'Ayarlar', icon: Settings2, roles: ['super', 'admin', 'secretary', 'coach', 'parent'] },
 ];
 
+/** Yalnız baş antrenörün kullandığı sayfalar. */
+const HEAD_ONLY = ['/beceri', '/derece', '/antrenman-pazari'];
+
 const GROUP_ICON: Record<string, typeof Waves> = {
   dersler: Users, antrenman: Dumbbell, yaris: Flag, kulup: Settings, iletisim: MessagesSquare, platform: Building2, hesap: Settings2,
 };
@@ -162,9 +167,13 @@ type ShellProps = {
 function ShellBody({ user, club, pathname, design, menuOpen, setMenuOpen, toggled, setToggled }: ShellProps) {
   const items = NAV.filter((n) => n.roles.includes(user.role) && !(user.accountPlan === 'athlete' && n.to === '/sporcularim') && !(user.accountPlan && n.to === '/antrenman-degerleri'));
   // Menüde olmayan sayfa adres çubuğundan da açılamaz. Asıl veri yetkisi Firestore kurallarındadır.
-  const badges = useMenuBadges(user, items.map((n) => n.to), pathname);
+  // Yardımcı ve stajyere yalnız görevinin sayfaları gösterilir; sayfalar ayrıca kendi içinde de kısıtlıdır.
+  const coachLessons = useCollection<Lesson>('lessons', user.role === 'coach' && user.clubId ? { clubId: user.clubId } : { skip: true });
+  const powers = user.role === 'coach' ? coachPowers(coachLessons.filter((l) => l.coachIds.includes(user.id)), user.id, user.headCoach !== false) : null;
+  const shown = items.filter((n) => !powers || ((powers.head || !HEAD_ONLY.includes(n.to)) && (powers.lane || n.to !== '/kronometre/kontrol')));
+  const badges = useMenuBadges(user, shown.map((n) => n.to), pathname);
   if (!items.some((n) => n.to === pathname)) return <Navigate to="/panel" replace />;
-  const menu = buildMenu(items);
+  const menu = buildMenu(shown);
   const activeGroup = groupOf(menu, pathname);
   const openGroup = toggled?.at === pathname ? toggled.id : activeGroup;
   const link = ({ to, label, icon: Icon }: NavItem) => (
@@ -177,7 +186,7 @@ function ShellBody({ user, club, pathname, design, menuOpen, setMenuOpen, toggle
           <span className={club?.logoUrl || design.logoUrl ? 'brand-mark' : 'brand-mark logo'}><img src={club?.logoUrl || design.logoUrl || './icon.svg'} alt="" /></span>
           <span><strong>{club?.name ?? design.appName}</strong><small>{user.accountPlan ? planNames[user.accountPlan] : ROLE_LABEL[user.role]}</small></span>
         </div>
-        <nav className="quick" aria-label="Kısa yollar">{items.filter((n) => QUICK.includes(n.to)).map(link)}</nav>
+        <nav className="quick" aria-label="Kısa yollar">{shown.filter((n) => QUICK.includes(n.to)).map(link)}</nav>
         <nav className={menuOpen ? 'groups open' : 'groups'} aria-label="Menü">
           {menu.map((e) => {
             if (e.kind === 'link') return link(e.item);

@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Ekran kısıtları: ResultsEntry, SkillCards, WorkoutBuilder yazma, SessionAnalysis kayıt/görüntüleme, Kronometre (stajyer), menü gizleme; firestore.indexes students clubId+staffIds; tarayıcı testi; sonra hosting+firestore+Worker+APK/EXE yayını
+Testler (npm test, test:worker, test:rules, build), tarayıcı denemesi, MIMARI/HARITA, sonra firestore+hosting+Worker+APK/EXE yayını
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Ekran kısıtları: ResultsEntry, SkillCards, WorkoutBuilder yazma, SessionAnaly
 
 ## Son kayıtlar
 
+- 2026-12-08: Görev ekran kısıtları: derece, beceri, antrenman yazma/atama yalnız baş antrenör; ders analizi kaydı (sessionAnalyses) ve görüntüleme; stajyere kronometre yok; menü gizleme; students staffIds dizini. YAYINLANMADI.
 - 2026-12-08: Öğrencilerim: yorum girişi yalnız baş antrenöre (yardımcı/stajyer okur). YAYINLANMADI.
 - 2026-12-08: Ders görevleri altyapısı: lessonRoles (7 test), ders formunda görev+kişi başı maaş, terfi (headCoach), öğrenci staffIds, kurallar (staffRole, yoklama, workoutHead, sessionAnalyses, debts) 542/542, Worker /ai/session baş antrenör denetimi 62/62. YAYINLANMADI.
 - 2026-12-08: Yönetici menüsünden beceri/analiz/kronometre kalktı; ders açarken antrenör haftası tablosu (coachGrid); Borçlar sayfası (ders saati başına maaş, elle borç, ödeme penceresi) ve gelir gider süre süzgeci; kural testleri henüz çalışmadı

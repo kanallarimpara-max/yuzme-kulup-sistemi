@@ -15,7 +15,9 @@ import { AiWorkoutSuggest } from './AiWorkoutSuggest';
 const blank = (): SetDraft => ({ name: '', reps: 4, distance: 100, stroke: 'Serbest', min: 2, sec: 0, cs: 0, restMin: 0, restSec: 30 });
 
 export default function WorkoutBuilder() {
-  const { user, clubId, lessons, students, branchName } = useCoachData();
+  const { user, clubId, lessons: allLessons, students, branchName, roleOf } = useCoachData();
+  // Yeni antrenman, atama ve paylaşım yalnız baş antrenör olunan derslerde; yardımcı ve stajyer derslerinin antrenmanlarını okur.
+  const lessons = allLessons.filter((l) => roleOf(l.id) === 'bas');
   const workouts = useCollection<Workout>('workouts', { clubId });
   const watch = useCollection<WatchSession>('watchSessions', watchScope(user));
   const [watchOpen, setWatchOpen] = useState('');
@@ -84,12 +86,14 @@ export default function WorkoutBuilder() {
     setListStatus(isShared(w) ? `${w.title} velilerden gizlendi.` : `${w.title} velilerle paylaşıldı.`);
   };
 
-  const mine = workouts.filter((w) => w.coachId === user.id).sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
+  const inMyLesson = (w: Workout) => { const id = workoutLesson(w); return Boolean(id) && allLessons.some((l) => l.id === id); };
+  const mine = workouts.filter((w) => w.coachId === user.id || (user.role === 'coach' && inMyLesson(w))).sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
   return (
     <div className="page">
       <header className="page-head"><div><h1>Antrenman</h1></div></header>
-      {club && <AiWorkoutSuggest user={user} clubId={clubId} lessons={lessons} students={students} branchName={branchName} onTransfer={transfer} />}
-      <form ref={formRef} className="card stack" onSubmit={submit}>
+      {club && lessons.length > 0 && <AiWorkoutSuggest user={user} clubId={clubId} lessons={lessons} students={students} branchName={branchName} onTransfer={transfer} />}
+      {lessons.length === 0 && <p className="help-note">Yeni antrenmanı yalnız baş antrenör yazar. Derslerinin antrenmanlarını aşağıda görürsün; kulvar sisteminde hazır antrenmanı kullanabilirsin.</p>}
+      {lessons.length > 0 && <form ref={formRef} className="card stack" onSubmit={submit}>
         <h2>Antrenman oluştur</h2>
         <div className="form-grid">
           <label>Antrenman adı<input required value={title} onChange={(e) => setTitle(e.target.value)} /></label>
@@ -120,23 +124,24 @@ export default function WorkoutBuilder() {
           <span className="muted">Toplam {Math.round(totalMs(sets) / 60000)} dk · {sets.reduce((s, x) => s + x.reps * x.distance, 0)} m</span>
           {status && <span className="ok" role="status">{status}</span>}
         </div>
-      </form>
+      </form>}
       <section className="card stack"><h2>Antrenmanlarım</h2>
         {listStatus && <p className="ok" role="status">{listStatus}</p>}
         <ul className="simple-list">{mine.map((w) => {
           const own = workoutLesson(w);
           const open = assign?.id === w.id;
+          const head = w.coachId === user.id || roleOf(own) === 'bas';
           const readings = watch.filter((x) => x.workoutId === w.id);
           const athlete = (id: string) => { const s = students.find((x) => x.id === id); return s ? `${s.firstName} ${s.lastName}` : 'Sporcu'; };
           return (
             <li key={w.id} className="workout-row">
               <span>{w.title}{club && own && !isShared(w) && <span className="badge"> Velilerden gizli</span>}
-                <small>{w.sets.length} set · {w.sets.reduce((s, x) => s + x.reps * x.distance, 0)} m{w.date ? ` · ${dateTr(w.date)}` : ''}{own ? ` · ${lessonName(own)}` : ''}</small>
+                <small>{w.sets.length} set · {w.sets.reduce((s, x) => s + x.reps * x.distance, 0)} m{w.date ? ` · ${dateTr(w.date)}` : ''}{own ? ` · ${lessonName(own) || allLessons.find((l) => l.id === own)?.name || ''}` : ''}</small>
                 <WorkoutNote text={w.description} /></span>
               <span className="form-actions">
-                <button type="button" onClick={() => setAssign(open ? null : { id: w.id, date: toIso(new Date()), lessonId: own, shared: club && (isShared(w) || !own) })}><CalendarPlus size={16} />Yeni güne ata</button>
+                {head && lessons.length > 0 && <button type="button" onClick={() => setAssign(open ? null : { id: w.id, date: toIso(new Date()), lessonId: own, shared: club && (isShared(w) || !own) })}><CalendarPlus size={16} />Yeni güne ata</button>}
                 {readings.length > 0 && <button type="button" aria-expanded={watchOpen === w.id} onClick={() => setWatchOpen(watchOpen === w.id ? '' : w.id)}><Watch size={16} />{readings.length} saat verisi</button>}
-                {club && own && <button type="button" className="ghost" onClick={() => toggleShare(w)}>{isShared(w) ? <><EyeOff size={16} />Velilerden gizle</> : <><Eye size={16} />Velilerle paylaş</>}</button>}
+                {club && own && head && <button type="button" className="ghost" onClick={() => toggleShare(w)}>{isShared(w) ? <><EyeOff size={16} />Velilerden gizle</> : <><Eye size={16} />Velilerle paylaş</>}</button>}
               </span>
               {watchOpen === w.id && readings.length > 0 && <ul className="plain assign-form" aria-label="Saat verileri">{readings.map((x) => (
                 <li key={x.id}><strong>{athlete(x.studentId)}</strong><small className="muted"> · {[x.metrics.avgHr && `Ort. nabız ${x.metrics.avgHr}`, x.metrics.maxHr && `En yüksek ${x.metrics.maxHr}`, x.metrics.avgSpo2 && `Oksijen %${x.metrics.avgSpo2}`, x.metrics.calories && `${x.metrics.calories} kcal`].filter(Boolean).join(' · ')}</small></li>
