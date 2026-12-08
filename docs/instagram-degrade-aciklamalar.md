@@ -234,9 +234,9 @@ Kulvar360'ta yönetici ya da antrenör yarış günlerini federasyonun verdiği 
 Kulübün için 2 hafta ücretsiz: DM'den DENEME yaz.
 #yüzme #yüzmeyarışı #ilvizesi #yüzmeantrenörü #yüzmekulübü #kulvar360
 
-## Reels: havuz-taksit (8.12)
+## Reels: havuz-taksit (paylaşıldı 8.12 18.15, profilde doğrulandı)
 
 Taksit günü yaklaştı. Veliye kim hatırlatacak? 💳
-Kulvar360 hatırlatmayı yöneticinin seçtiği saatte ve vadeden kaç gün önce istenirse o gün veliye uygulama içinden gönderir. Geciken taksit de hatırlatılır.
+Kulvar360 hatırlatmayı veliye uygulama içinden gönderir. Saatini ve vadeden kaç gün önce gideceğini yönetici seçer. Geciken taksit de hatırlatılır.
 Kulübün için 2 hafta ücretsiz: DM'den DENEME yaz.
 #yüzme #yüzmekulübü #aidat #kulüpyönetimi #sporkulübü #kulvar360
