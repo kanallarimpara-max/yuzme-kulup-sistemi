@@ -23,6 +23,12 @@ export function useCoachData() {
     const l = lessons.find((x) => x.id === lessonId);
     return l ? lessonRole(l, user.id) : null;
   };
+  /** Öğrenci üzerinde yorum, derece, beceri yetkisi (firestore.rules athleteHead ile aynı). */
+  const headFor = (s: Student) => {
+    if (!isCoach) return true;
+    const l = allLessons.find((x) => x.id === s.lessonId);
+    return l?.staff ? l.staff[user.id] === 'bas' : s.coachId === user.id;
+  };
   const powers = isCoach ? coachPowers(lessons, user.id, user.headCoach !== false) : { any: true, head: true, lane: true };
-  return { user, clubId, lessons, students, branches, branchName, roleOf, powers };
+  return { user, clubId, lessons, students, branches, branchName, roleOf, headFor, powers };
 }

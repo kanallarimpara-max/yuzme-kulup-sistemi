@@ -8,7 +8,7 @@ import AttendanceReport from './AttendanceReport';
 import { useCoachData } from './useCoachData';
 
 export default function MyStudents() {
-  const { user, clubId, lessons, students, branches, branchName, roleOf } = useCoachData();
+  const { user, clubId, lessons, students, branches, branchName, headFor } = useCoachData();
   const comments = useCollection<CoachComment>('comments', athleteRecordScope(user));
   const [branchId, setBranchId] = useState('');
   const [lessonId, setLessonId] = useState('');
@@ -29,7 +29,7 @@ export default function MyStudents() {
   const selected = students.find((s) => s.id === commentFor);
   const notes = commentFor ? notesOf(commentFor) : [];
   // Yorumu yalnız baş antrenör girer; yardımcı ve stajyer yorumları okur.
-  const canComment = selected ? roleOf(selected.lessonId) === 'bas' || selected.coachId === user?.id : false;
+  const canComment = selected ? headFor(selected) : false;
   const save = async (e: FormEvent) => {
     e.preventDefault();
     if (!selected || !text.trim()) return;

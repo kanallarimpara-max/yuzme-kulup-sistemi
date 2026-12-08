@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Testler (npm test, test:worker, test:rules, build), tarayıcı denemesi, MIMARI/HARITA, sonra firestore+hosting+Worker+APK/EXE yayını
+Yayın: firestore+hosting, Worker (Terminal paneli), APK/EXE iş akışları ve indirme
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Testler (npm test, test:worker, test:rules, build), tarayıcı denemesi, MIMARI/
 
 ## Son kayıtlar
 
+- 2026-12-08: Görev yetkileri tamam: athleteHead kuralı (kayıtlı antrenör yardımcıysa yazamaz) 544/544, headFor ekranda; tarayıcıda Borçlar ödeme, gelir gider süzgeci, ders tablosu, yardımcı/stajyer kısıtları denendi; MIMARI/HARITA güncel
 - 2026-12-08: Görev ekran kısıtları: derece, beceri, antrenman yazma/atama yalnız baş antrenör; ders analizi kaydı (sessionAnalyses) ve görüntüleme; stajyere kronometre yok; menü gizleme; students staffIds dizini. YAYINLANMADI.
 - 2026-12-08: Öğrencilerim: yorum girişi yalnız baş antrenöre (yardımcı/stajyer okur). YAYINLANMADI.
 - 2026-12-08: Ders görevleri altyapısı: lessonRoles (7 test), ders formunda görev+kişi başı maaş, terfi (headCoach), öğrenci staffIds, kurallar (staffRole, yoklama, workoutHead, sessionAnalyses, debts) 542/542, Worker /ai/session baş antrenör denetimi 62/62. YAYINLANMADI.

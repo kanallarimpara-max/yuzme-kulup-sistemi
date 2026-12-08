@@ -28,6 +28,7 @@ const seed = {
   students: {
     s1: { clubId: 'c1', parentId: 'parentA', coachId: 'coach1', lessonId: 'l1' },
     sStaff: { clubId: 'c1', parentId: 'parentA', coachId: 'coach1', lessonId: 'lStaff', staffIds: ['coach1', 'coachY', 'coachS'] },
+    sYard: { clubId: 'c1', parentId: 'parentA', coachId: 'coachY', lessonId: 'lStaff', staffIds: ['coach1', 'coachY', 'coachS'] },
     s2: { clubId: 'c1', parentId: 'parentB', coachId: 'coach2', lessonId: 'l1' },
     // Antrenörü coach1'den coach2'ye geçmiş sporcu: eski antrenörle onaylı ve bekleyen telafisi duruyor.
     sGecen: { clubId: 'c1', parentId: 'parentA', coachId: 'coach2', lessonId: 'l1' },
@@ -129,6 +130,8 @@ const crossClub = [
   no('yardımcı öğrenciye yorum giremez', () => setDoc(doc(as('coachY'), 'comments', 'y-yard'), { clubId: 'c1', coachId: 'coachY', parentId: 'parentA', studentId: 'sStaff', text: 'x' })),
   no('stajyer beceri karnesi işaretleyemez', () => setDoc(doc(as('coachS'), 'skillCards', 'sStaff'), { clubId: 'c1', studentId: 'sStaff', parentId: 'parentA', coachId: 'coach1', marks: {}, updatedAt: 1, updatedBy: 'coachS' })),
   no('yardımcı antrenman derecesi giremez', () => setDoc(doc(as('coachY'), 'results', 'k-yard'), { clubId: 'c1', parentId: 'parentA', studentId: 'sStaff', source: 'manuel', kind: 'antrenman' })),
+  no('kayıtlı antrenörü olsa da yardımcı derece giremez', () => setDoc(doc(as('coachY'), 'results', 'k-yard2'), { clubId: 'c1', parentId: 'parentA', studentId: 'sYard', source: 'manuel', kind: 'antrenman' })),
+  ok('kayıtlı antrenörü yardımcı olan öğrenciye baş antrenör derece girer', () => setDoc(doc(C, 'results', 'k-bas2'), { clubId: 'c1', parentId: 'parentA', studentId: 'sYard', source: 'manuel', kind: 'antrenman' })),
   ok('baş antrenör görevli derste yorum girer', () => setDoc(doc(C, 'comments', 'y-bas'), { clubId: 'c1', coachId: 'coach1', parentId: 'parentA', studentId: 'sStaff', text: 'x' })),
   no('yardımcı derse antrenman yazamaz', () => setDoc(doc(as('coachY'), 'workouts', 'w-yard'), { clubId: 'c1', coachId: 'coachY', lessonId: 'lStaff', title: 'x', sets: [] })),
   no('terfisiz antrenör ders dışı antrenman yazamaz', () => setDoc(doc(as('coachS'), 'workouts', 'w-staj'), { clubId: 'c1', coachId: 'coachS', title: 'x', sets: [] })),

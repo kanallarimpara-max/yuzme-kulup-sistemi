@@ -5,13 +5,13 @@ import { LEVELS, SKILL_GROUPS, skillProgress, type SkillCard, type SkillLevel } 
 
 /** Antrenör her öğrencinin becerilerini işaretler; yönetici bir üst gruba geçişi bu gözlemlerle değerlendirir. */
 export default function SkillCards() {
-  const { user, clubId, lessons, students: all, roleOf } = useCoachData();
+  const { user, clubId, lessons, students: all, roleOf, headFor } = useCoachData();
   const cards = useCollection<SkillCard>('skillCards', clubId ? (user?.role === 'coach' ? { clubId, eq: ['coachId', user.id] } : { clubId }) : { skip: true });
   const [lessonId, setLessonId] = useState('');
   const [picked, setPicked] = useState('');
   const [error, setError] = useState('');
   if (!user) return null;
-  const students = all.filter((s) => (user.role === 'coach' ? s.coachId === user.id || roleOf(s.lessonId) === 'bas' : true) && (!lessonId || s.lessonId === lessonId))
+  const students = all.filter((s) => (user.role === 'coach' ? headFor(s) : true) && (!lessonId || s.lessonId === lessonId))
     .sort((a, b) => `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`, 'tr'));
   const student = students.find((s) => s.id === picked) ?? students[0];
   const cardOf = (id: string) => cards.find((c) => c.studentId === id);

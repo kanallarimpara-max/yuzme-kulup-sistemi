@@ -6,9 +6,9 @@ import { useCoachData } from './useCoachData';
 
 /** Antrenör antrenman derecesi girer. Yarış dereceleri elle girilmez: TYF sonuçlarından ve süper adminin yüklediği PDF'ten gelir. */
 export default function ResultsEntry() {
-  const { user, clubId, lessons: allLessons, students: allStudents, roleOf } = useCoachData();
+  const { user, clubId, lessons: allLessons, students: allStudents, roleOf, headFor } = useCoachData();
   const lessons = allLessons.filter((l) => roleOf(l.id) === 'bas');
-  const students = allStudents.filter((s) => s.coachId === user?.id || roleOf(s.lessonId) === 'bas');
+  const students = allStudents.filter(headFor);
   const [lessonId, setLessonId] = useState('');
   const [stroke, setStroke] = useState<Stroke>('serbest');
   const [distance, setDistance] = useState(50);

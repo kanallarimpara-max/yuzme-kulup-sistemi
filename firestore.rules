@@ -31,11 +31,16 @@ service cloud.firestore {
       let l = get(path('lessons', lessonId)).data;
       return 'staff' in l ? l.staff.get(request.auth.uid, '') : '';
     }
-    // Yorum, derece, beceri karnesi: öğrencinin sorumlu antrenörü ya da görevli dersin baş antrenörü.
+    // Öğrenci üzerinde baş antrenör yetkisi: görev haritalı derste yalnız 'bas'; eski veya dersi olmayan öğrencide sorumlu antrenör.
+    function athleteHead(s) {
+      let lp = path('lessons', s.get('lessonId', '-') == '' ? '-' : s.get('lessonId', '-'));
+      return exists(lp) && 'staff' in get(lp).data ? get(lp).data.staff.get(request.auth.uid, '') == 'bas' : s.coachId == request.auth.uid;
+    }
+    // Yorum, derece, beceri karnesi: yalnız baş antrenör (yardımcı ve stajyer, öğrencinin kayıtlı antrenörü olsa da yazamaz).
     function validAthleteRecord() {
       let s = get(path('students', request.resource.data.studentId)).data;
       return s.clubId == request.resource.data.clubId && s.parentId == request.resource.data.parentId
-        && (me().role in ['admin', 'super'] || s.coachId == request.auth.uid || staffRole(s.lessonId) == 'bas');
+        && (me().role in ['admin', 'super'] || athleteHead(s));
     }
     // Yoklama: dersin her görevlisi (baş, yardımcı, stajyer) alır.
     function validAttendanceRecord() {

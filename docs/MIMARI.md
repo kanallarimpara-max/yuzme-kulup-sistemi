@@ -92,12 +92,17 @@ useMerged(name, scopeA, scopeB)    // kuralların ayrı sorgu istediği iki list
 | Rol | Menü |
 | --- | --- |
 | super | Panel, Mesajlar, Sosyal, Türkiye sıralamaları, Platform, Sonuç yükle, Kredi yönetimi, Market, Ayarlar |
-| admin | Panel, Ders saatleri, Gelir gider, Dönem doluluğu, Personel, Kulüp ayarları, Öğrenciler, Yarış günü, Beceri karnesi, Yarış takvimi, Sezon planı🔒, Canlı sonuçlar, Performans, Ders analizi, Barajlar, Kronometre, Mesajlar, Sosyal, Duyurular, Türkiye sıralamaları, Market🔒, Ayarlar |
+| admin | Panel, Ders saatleri, Gelir gider, Borçlar, Dönem doluluğu, Personel, Kulüp ayarları, Öğrenciler, Yarış günü, Yarış takvimi, Sezon planı🔒, Canlı sonuçlar, Performans, Barajlar, Mesajlar, Sosyal, Duyurular, Türkiye sıralamaları, Market🔒, Ayarlar |
 | secretary | Panel, Dönem doluluğu, Kayıt, Öğrenciler, Ön kayıt, Canlı sonuçlar, Mesajlar, Sosyal, Duyurular, Market🔒, Ayarlar |
 | coach | Panel, Yoklama, Öğrencilerim, Antrenman derecesi, Yarış günü, Beceri karnesi, Yarış takvimi, Beslenme🔒, Sezon planı🔒, Canlı sonuçlar, Performans, Ders analizi, Barajlar, Antrenman, Dersler ve müsaitlik, Kronometre, Mesajlar, Sosyal, Duyurular, Türkiye sıralamaları, Kredilerim, Antrenman pazarı, Market🔒, Ayarlar |
 | parent | Panel, Sporcularım, Yarış takvimi, Beslenme🔒, Sezon planı🔒, Canlı sonuçlar, Performans, Barajlar, Mesajlar, Sosyal, Duyurular, Türkiye sıralamaları, Market🔒, Ayarlar |
 
 🔒 = `devLock` ile kilitli.
+
+**Ders görevleri** (`src/lib/lessonRoles.ts`, testli). `lessons.staff = { uid: 'bas' | 'yardimci' | 'stajyer' }`; `coachIds` bütün görevlileri tutar. `staff` yoksa `coachIds` herkes baş antrenördür (eski dersler). Baş antrenör görevi yalnız `users.headCoach` terfisi olan antrenöre verilir (Personel ekranı; alan yoksa terfili sayılır, yeni antrenör `false` başlar). Öğrenci `staffIds` (dersin `coachIds` kopyası) ile yardımcı/stajyere okunur.
+- **Baş antrenör:** her şey. **Yardımcı:** okur, yoklama alır, hazır antrenmanla kronometre/kulvar kullanır. **Stajyer:** okur ve yoklama alır.
+- Yardımcı ve stajyer: yorum, derece, beceri karnesi, yeni antrenman, ders analizi başlatma yok; kaydedilmiş analizi (`sessionAnalyses/{lessonId}`) okur.
+- Ekranda: `useCoachData` → `roleOf(lessonId)`, `headFor(student)`, `powers` ({ head, lane }); menüde `HEAD_ONLY` ve kronometre gizlenir (`src/App.tsx`). Kurallarda: `lessonRole`, `staffRole`, `athleteHead`, `workoutHead`. Worker `/ai/session` baş antrenör denetler.
 
 **Menü grupları** (`src/lib/navGroups.ts`, testi `navGroups.test.ts`). Yukarıdaki liste rol filtresidir. Ekranda maddeler aşağı açılır gruplar hâlinde gösterilir:
 
@@ -127,10 +132,10 @@ Tipler `src/lib/types.ts`, `src/lib/credits.ts` ve ilgili `src/lib/*` dosyaları
 | Grup | Koleksiyonlar |
 | --- | --- |
 | Kimlik | `users` (profil, rol, clubId), `tags` (benzersiz etiket), `parentAccess`, `pushTokens`, `socialPrefs`, `clockSync` |
-| Kulüp yapısı | `clubs`, `branches` (şube), `models` (eğitim modeli), `lessons` (ders saati), `lessonPay` (antrenör maaşı, ayrı tutulur), `availability`, `discounts`, `settings` |
+| Kulüp yapısı | `clubs`, `branches` (şube), `models` (eğitim modeli), `lessons` (ders saati, `staff` görev haritası), `lessonPay` (antrenör maaşı; yeni kayıt kişi başı `{lessonId}_{uid}`, eski `{lessonId}` okunur), `sessionAnalyses` (baş antrenörün kaydettiği adsız AI ders analizi), `availability`, `discounts`, `settings` |
 | Öğrenci ve kayıt | `students`, `prereg` (ön kayıt), `enrollments` (taksitler + `history` yalnız eklenir), `renewals` (gelecek dönem devam yanıtı) |
 | Ders içi | `attendance` (sınıf yoklaması), `attendanceMarks` (velinin okuduğu öğrenci kopyası), `results` (derece: `kind` antrenman/yarış, `source` manuel/tyf), `comments`, `skillCards`, `workouts` (veliden gizli antrenmanda ders `lessonId` yerine `privateLessonId` alanında; veli sorgusu ve kural `lessonId` ile çalıştığı için gizli kayıt veliye ulaşmaz), `timers` (kronometre) |
-| Para | `expenses`, `salaries`, `wallets` (bakiye), `ledger` (kredi defteri), `creditRequests` (yükleme/bozdurma), `packages`, `products`, `orders`, `listings` + `listingSets` + `purchases` + `sales` (antrenman pazarı; setler ayrı belgede, satın alınca açılır) |
+| Para | `expenses` (borç ödemesi `debtId` ile), `salaries` (maaş ödemesi, `lessonId` ile), `debts` (elle borç; Borçlar sayfası), `wallets` (bakiye), `ledger` (kredi defteri), `creditRequests` (yükleme/bozdurma), `packages`, `products`, `orders`, `listings` + `listingSets` + `purchases` + `sales` (antrenman pazarı; setler ayrı belgede, satın alınca açılır) |
 | İletişim | `chats`, `messages`, `contacts` (iki taraflı istek), `calls`, `groupPeers`, `groupSignals` (WebRTC sinyali), `notices` (duyuru), `posts` (sosyal) |
 | Yarış ve TYF | `tyfMeets`, `tyfCalendar`, `clubRaces`, `raceDays`, `raceEntries`, `standardSets` (barajlar), `rankCatalog`, `rankPages`, `rankStatus`, `studentRanks` |
 | Sezon/beslenme | `seasonPlans/{lesson}`, `seasonTargets`, `seasonLoads`, `seasonFamily`, `seasonLibrary`, `athleteNutrition`, `aiPrograms`; iç içe `diary/{day}`, `makeups/{day}`, `months/{month}`, `goals/{event}` |
@@ -229,6 +234,9 @@ npm run e2e                   # emülatör + kurgusal veri, 5175 portu
 | Bireysel paket kilitleri | `src/lib/individual.ts` |
 | Ders tarihleri, taksit, faiz, indirim | `src/lib/rules.ts` |
 | Kayıt formu ve tahsilat | `src/pages/secretary/Registrations.tsx`, `StudentsPayments.tsx` |
+| Borçlar, maaş satırları, gelir gider süzgeci | `src/lib/finance.ts` (`salaryRows`, `debtRows`, `periodRange`, `financeInRange`), `src/pages/admin/Debts.tsx`, `src/pages/admin/Finance.tsx` |
+| Ders görevleri ve yetkiler | `src/lib/lessonRoles.ts`, `src/pages/coach/useCoachData.ts`, `firestore.rules` (`lessonRole`, `athleteHead`) |
+| Ders açarken antrenör haftası tablosu | `src/lib/coachGrid.ts`, `src/pages/admin/CoachWeekTable.tsx`, `src/pages/admin/Lessons.tsx` |
 | Kronometre | `src/lib/timer.ts`, `src/pages/TimerDisplay.tsx`, `TimerControl.tsx`, `useTimerDoc.ts`, `src/lib/clock.ts` |
 | Kredi, market, pazar | `src/lib/credits.ts`, `src/pages/Market.tsx`, `coach/Wallet.tsx`, `coach/WorkoutStore.tsx`, `super/CreditAdmin.tsx` |
 | Sohbet, arama | `src/pages/Chat.tsx`, `src/lib/call.ts`, `src/lib/groupCall.ts` |
