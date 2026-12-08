@@ -546,6 +546,10 @@ input[type='color'] { cursor: pointer; min-height: 42px; padding: 4px; }
 .race-list { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
 .race-row { align-items: center; background: var(--panel-2); border-radius: var(--radius); display: grid; gap: 10px 14px; grid-template-columns: 150px minmax(0, 1fr) auto; padding: 12px; }
 .race-row.past { opacity: .6; }
+.race-pick { grid-column: 1 / -1; }
+.day-pick { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); }
+.day-pick button { display: grid; gap: 0; justify-items: center; min-height: 52px; padding: 6px 4px; }
+.day-pick button small { font-size: .72rem; opacity: .8; }
 .race-date { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
 .race-body { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
 .race-body small { align-items: center; color: var(--muted); display: flex; gap: 4px; flex-wrap: wrap; }

@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-APK/EXE indir
+APK/EXE derlemelerini indirip denetle
 
 ## Modüller
 
@@ -40,6 +40,7 @@ APK/EXE indir
 
 ## Son kayıtlar
 
+- 2026-12-08: Yarış takvimi: federasyon aralık verdiğinde (il vizesi, 1-31 Ekim gibi) yönetici/antrenör yarış günlerini seçer (5 günden uzun aralıkta gün seçici, Günleri değiştir); takvim ve sezon planı yalnız seçilen günleri kapatır. Kural: günler aralık dışına çıkamaz, aralık değişmez (552/552). 245 test, 62+38 worker. Web ve kurallar yayında.
 - 2026-12-08: Tam test turu (tüm roller): indirim kodu i/İ/I eşleşme hatası düzeltildi (discountKey, 2 test); Personel/Kayıt ayarları/Öğrenciler eski başarı mesajı temizleniyor; Duyurular gönderilen bildirimi belirtiyor; yoklama raporunda saat yalnız farklı saatli derste; antrenman ders günü değilse uyarı; Seans ekle sıradaki güne geçer, telefonda seans satırı düzeni. Web yayında. 240 test, 544 kural, 62+38 worker.
 - 2026-12-08: İndirim kodları, ön kayıt ödeme türleri ve taksit hatırlatması Personel ekranından yeni Kayıt ve ödeme ayarları sayfasına (/kayit-ayarlari, Kulüp menüsü) taşındı; Personel ekranı form + liste. Web yayında.
 - 2026-12-08: Ders seansları: bir derste gün gün farklı saat ve aynı gün birden çok seans (sabah+akşam), tablodan seans ekle/kaldır, yoklama seans başına, rapor seans sütunlu; Gelir giderde Kalan borç kartı. Web yayında, 237 test.

@@ -21,6 +21,7 @@
 | Kaydedilen ders analizi | `src/pages/coach/SessionAnalysis.tsx` → `sessionAnalyses/{lessonId}` |
 | Veli paneli | `src/pages/parent/ParentToday.tsx` (Dashboard içinde), sıradaki ders `src/lib/parentToday.ts` |
 | Sezon programı ve otomatik takvim eşitlemesi | `src/lib/seasonCycle.ts`, `src/pages/SeasonCycle.tsx`, `worker/seasonSync.js`, `scripts/sezon-esitle.mjs` |
+| Kulüp yarış takvimi; federasyon aralık verdiğinde (ör. il vizesi, 1-31 Ekim) yarış günlerini seçme (`days`, `windowStart/windowEnd`; 5 günden uzun aralıkta seçici açılır, "Günleri değiştir") | `src/lib/raceDays.ts`, `src/pages/RaceCalendar.tsx`, `firestore.rules` (`clubRaces`, `pickedInWindow`); test: `raceDays.test.ts`, `scripts/kural-testi.mjs` |
 | Onaylı menü: hazırlama, onay, veliye verme | `worker/seasonMenu.js`, `worker/seasonData.js`, `src/pages/SeasonMenuReview.tsx`, `src/lib/worker.ts`, test: `worker/season-menu-testi.mjs` |
 | Menü yiyecekleri, alerjenler ve belge uyarıları | `src/lib/seasonMeals.ts`, `src/lib/nutrition.ts` (menü kuralı değişirse `MENU_RULES` artırılır) |
 | Velinin sporcuya özel alerji girişi | `src/pages/ParentAllergens.tsx`, `src/pages/NutritionPage.tsx`; sahiplik ve alan sınırı: `firestore.rules` / `athleteNutrition`; test: `scripts/kural-testi.mjs` |

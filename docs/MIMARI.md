@@ -238,6 +238,7 @@ npm run e2e                   # emülatör + kurgusal veri, 5175 portu
 | Kayıt ve ödeme ayarları (indirim kodları, ön kayıt ödeme türleri, taksit hatırlatması; Kulüp menüsü) | `src/pages/admin/RegistrationSettings.tsx` (`/kayit-ayarlari`) |
 | Ders görevleri ve yetkiler | `src/lib/lessonRoles.ts`, `src/pages/coach/useCoachData.ts`, `firestore.rules` (`lessonRole`, `athleteHead`) |
 | Ders seansları (gün+saat listesi, sabah/akşam) | `src/lib/lessonSlots.ts`, `src/lib/rules.ts` (`lessonsAt`, `coachFit`, `lessonSessions`) |
+| Kulüp yarış takvimi; federasyon aralık verdiğinde (ör. il vizesi, 1-31 Ekim) yarış günlerini seçme (`days`, `windowStart/windowEnd`; 5 günden uzun aralıkta seçici açılır, "Günleri değiştir") | `src/lib/raceDays.ts`, `src/pages/RaceCalendar.tsx`, `firestore.rules` (`clubRaces`, `pickedInWindow`); test: `raceDays.test.ts`, `scripts/kural-testi.mjs` |
 | Ders açarken antrenör haftası tablosu (müsait hücreye tıklayınca seans eklenir/kaldırılır: `pickSlot`) | `src/lib/coachGrid.ts`, `src/pages/admin/CoachWeekTable.tsx`, `src/pages/admin/Lessons.tsx` |
 | Kronometre | `src/lib/timer.ts`, `src/pages/TimerDisplay.tsx`, `TimerControl.tsx`, `useTimerDoc.ts`, `src/lib/clock.ts` |
 | Kredi, market, pazar | `src/lib/credits.ts`, `src/pages/Market.tsx`, `coach/Wallet.tsx`, `coach/WorkoutStore.tsx`, `super/CreditAdmin.tsx` |
