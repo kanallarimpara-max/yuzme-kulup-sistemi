@@ -16,9 +16,9 @@ const BEAT = 60 / 140; const DROP = 3.0; const CUT = BEAT * 2;
 const font = (family, file, weight) => `@font-face{font-family:"${family}";font-weight:${weight};src:url(data:font/woff2;base64,${readFileSync(resolve('src/assets/fonts', file)).toString('base64')}) format("woff2")}`;
 const FONTS = [400, 500, 600].flatMap((w) => [font('Plex', `plex-sans-latin-ext-${w}.woff2`, w), font('Plex', `plex-sans-latin-${w}.woff2`, w)]).join('');
 const img = (f) => `data:image/png;base64,${readFileSync(resolve('tanitim-videolari/kaynak/ekran', f)).toString('base64')}`;
-const SRC = { aidat: img('reel-aidat-masaustu.png'), tablet: img('tablet-ders-analizi.png'), mAnaliz: img('reel-ders-analizi-tam.png'), mKrono: img('reel-krono-ekran.png'), mPerf: img('reel-veli-performans-tam.png') };
+const SRC = { aidat: img('reel-aidat-masaustu.png'), tablet: img('tablet-ders-analizi.png'), mAnaliz: img('reel-ders-analizi-tam.png'), tKrono: img('tablet-krono-ekran.png'), mPerf: img('reel-veli-performans-tam.png') };
 // PNG başlığından genişlik ve yükseklik
-const SIZE = Object.fromEntries(Object.entries({ tablet: 'tablet-ders-analizi.png', mAnaliz: 'reel-ders-analizi-tam.png', mKrono: 'reel-krono-ekran.png', mPerf: 'reel-veli-performans-tam.png' })
+const SIZE = Object.fromEntries(Object.entries({ tablet: 'tablet-ders-analizi.png', mAnaliz: 'reel-ders-analizi-tam.png', tKrono: 'tablet-krono-ekran.png', mPerf: 'reel-veli-performans-tam.png' })
   .map(([k, f]) => { const b = readFileSync(resolve('tanitim-videolari/kaynak/ekran', f)); return [k, [b.readUInt32BE(16), b.readUInt32BE(20)]]; }));
 const INK = '#2fd0e3';
 
@@ -29,7 +29,7 @@ const CUTS = [
   { card: 'tablet', box: [1081, 392, 652, 655], label: ['Yapay zekâ', 'antrenmanı yazar.'] },
   { phone: 'mAnaliz', from: 2050, to: 2450, label: ['Her sporcu', 'baraja yüzde kaç uzak?'] },
   { phone: 'mAnaliz', from: 3750, to: 3940, label: ['Grubun ve sporcunun', 'raporu hazır.'] },
-  { phone: 'mKrono', from: 0, to: 0, label: ['Her kulvara', 'ayrı kronometre.'] },
+  { card: 'tKrono', tablet: true, box: null, label: ['Her kulvara', 'ayrı kronometre.'] },
   { watch: true, label: ['Akıllı saat verisi', 'analize girer.'] },
   { phone: 'mPerf', from: 0, to: 420, label: ['Gelişim', 'gözünün önünde.'] },
 ];
@@ -114,11 +114,12 @@ window.render=(t)=>{
     const pop='scale('+(0.92+0.08*ease(k/0.2))+') rotate('+((i%2?1:-1)*1.5*(1-ease(k/0.3)))+'deg)';
     if(c.watch){wt.style.transform=pop;}
     if(c.card){
-      const [x,y,w,h]=c.box; const [iw,ih]=SIZE[c.card]; const sc=Math.min(1000/w,1150/h);
-      const fw=w*sc, fh=h*sc; fr.style.width=fw+'px'; fr.style.height=fh+'px';
+      const [iw,ih]=SIZE[c.card]; const [x,y,w,h]=c.box||[0,0,iw,ih]; const sc=Math.min((c.tablet?956:992)/w,1150/h);
+      const bd=c.tablet?44:8; const fw=w*sc+bd, fh=h*sc+bd; fr.style.width=fw+'px'; fr.style.height=fh+'px';
       fr.style.left=((1080-fw)/2)+'px'; fr.style.top=(600+(1150-fh)/2)+'px';
       fr.style.backgroundImage='url('+SRC[c.card]+')'; fr.style.backgroundSize=(iw*sc)+'px '+(ih*sc)+'px';
       fr.style.backgroundPosition=(-x*sc)+'px '+(-y*sc)+'px'; fr.style.transform=pop;
+      fr.style.border=c.tablet?'22px solid #02080d':''; fr.style.borderRadius=c.tablet?'46px':''; fr.style.backgroundOrigin='content-box';
     }
     if(c.phone){
       const [iw,ih]=SIZE[c.phone]; const sw=588, sh=1240; const sc=Math.max(sw/iw, sh/Math.min(ih,2056));
