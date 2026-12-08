@@ -175,6 +175,13 @@ Instagram kısıtlama göstermedi. Gordion otomatik yanıt verdi (iletişim bilg
 | 66 | Zafer Koleji Spor Kulübü (Ankara) | @zaferkolejisk | Tanıtım metni (7.12 16.31), takip |
 | 67 | Gebze Yüzme Sportik Spor Kulübü (Kocaeli) | @sportikyuzme | Daha önce (Cuma) reel paylaşımı gönderilmiş; 7.12 17.16 yorum, ikinci DM atılmadı |
 | 68 | Yeşilovaspor Yüzme | @yesilovasporyuzme | Takip isteği kabul edildi, geri takip; tanıtım metni (7.12 17.37) |
+| 69 | Kumsal Yüzme Akademisi SK (Ankara) | @kumsalyuzmeakademi | Tanıtım metni, kurs ve veli takibine göre (8.12 16.43) |
+| 70 | Ege Olimpik Su Sporları SK (İzmir) | @egeolimpiksporkulubu | 13 Aralık seçmelerine göre tanıtım metni, gönderiye yorum (8.12 16.48) |
+| 71 | SSwim Yüzme Kulübü (Samsun) | @samsunswim | Derece gelişimi paylaşımlarına göre tanıtım metni, yorum, takip (8.12 16.50) |
+| 72 | İstanbul Asya SK (İASK, Maltepe) | @iaskulubu | Çok gruplu kulübe göre tanıtım metni, yorum, takip (8.12 16.53) |
+| 73 | Edirne Yüzme Performans Akademi | @edirneyuzmeperformans | Google Form kaydına göre ön kayıt odaklı metin, takip (8.12 16.54) |
+| 74 | Kayseri Kuzey Yüzme Kulübü | @kuzeyuzme | Kurs, özel ders ve yarış grubuna göre metin, takip (8.12 16.56) |
+| 75 | Rize Yüzme Akademi (Ardeşen) | @rizeyuzmeakademi | Sporcu, çocuk ve yetişkin derslerine göre metin, takip (8.12 17.07) |
 
 Adana Yüzme İhtisas'a daha önce aynı tanıtım metni gitmiş; 4.12 tekrar yazılmadı.
 
@@ -185,3 +192,5 @@ Sıradaki aday kulüpler (hesabı bulunamadı ya da belirsiz): Istanbul Çevre S
 Günlük paylaşımlar: masaüstü uygulamasında zamanlanmış görev `kulvar360-instagram-gunluk` her gün 19:00'da paketteki gönderiyi paylaşır, gelen mesajları yalnız raporlar.
 
 Aynı kulübe ikinci kez yazılmaz. Yanıt veren kulüp için kulüp ve yönetici hesabı süper admin ekranından açılır.
+
+Sıradaki yeni adaylar (8.12, Instagram önerisinden, henüz yazılmadı): @triquayuzmekulubu (takip edildi), @baskentyuzmesporkulubu (takip edildi), @ankaraeltakademiyuzme (takip edildi), @ordu52yuzme, @ilkizsuakademi, @mersinyuzmekurslari, @osmaniyeyuzmeyediocakyuzmekulb, @carsambayuzmeokulu, @goreleyuzmeklubu, @kayserikorfezspor. @yuzmekapadokya her gönderiyi beğeniyor ama gönderisi yok, aday sayılmadı.

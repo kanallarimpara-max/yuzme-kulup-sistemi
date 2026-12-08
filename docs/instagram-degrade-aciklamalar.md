@@ -182,3 +182,61 @@ Kulübün için 2 hafta ücretsiz: DM'den DENEME yaz.
 ## kisauzun (paylaşıldı 7.12 16.55)
 
 Kısa kulvar mı, uzun kulvar mı? 25 m havuzda 100 m = 4 boy, 3 dönüş; 50 m havuzda 2 boy, 1 dönüş. Dönüşlerdeki itiş ve su altı hareketi kısa kulvar derecelerini genellikle hızlandırır. 25 m ve 50 m dereceleri ve barajları ayrı tutulur. #yüzme #yüzmeyarışı #kısakulvar #uzunkulvar #yüzmeantrenörü #yüzücü #kulvar360
+
+## hatirlatma (paylaşıldı 8.12 ~16.25)
+
+## yarisgun (8.12 16.45 "paylaşıldı" dendi ama profilde yok; yeniden paylaşılacak)
+
+Federasyon "1-31 Ekim" dedi. Peki yarış hangi gün? 📅
+Kulvar360'ta yönetici ya da antrenör federasyon aralığından yarışın yapılacağı günleri seçer. Kulüp takviminde yalnız o günler yarış görünür, ayın geri kalanı antrenmana açık kalır.
+Kulübün için 2 hafta ücretsiz: DM'den DENEME yaz.
+#yüzme #yüzmekulübü #yüzmeyarışı #ilvizesi #yüzmeantrenörü #kulvar360
+
+## karne (8.12)
+
+"Çocuğum yüzmede ne öğrendi?" 🏊‍♀️
+Kulvar360'ta antrenör her beceriyi işaretler: çalışılıyor, destekle, bağımsız. Veli çocuğunun karnesini telefonundan görür; suya yüzünü sokmaktan taklalı dönüşe kadar.
+Kulübün için 2 hafta ücretsiz: DM'den DENEME yaz.
+#yüzme #yüzmekursu #yüzmeöğreniyorum #çocukyüzme #yüzmekulübü #kulvar360
+
+## siralama (paylaşıldı 8.12 17.05)
+
+Sporcun Türkiye'de kaçıncı? 🏆
+Kulvar360 TYF Türkiye ilk 100 listelerini düzenli kontrol eder. Kulübünün hangi sporcusu hangi stilde listede, tek ekranda görürsün. (Görseldeki ad ve dereceler örnektir.)
+Kulübün için 2 hafta ücretsiz: DM'den DENEME yaz.
+#yüzme #yüzücü #türkiyesıralaması #yüzmeyarışı #yüzmekulübü #kulvar360
+
+## veli (8.12)
+
+WhatsApp grubunda kaybolan soru kalmasın 📱
+Veli uygulamayı açınca cevap bekleyenleri görür: yarışa katılım, dönem yenileme, taksit. Sıradaki ders, son antrenman ve duyurular da aynı ekranda. Veli yalnız kendi çocuğunu görür.
+Kulübün için 2 hafta ücretsiz: DM'den DENEME yaz.
+#yüzme #yüzmevelisi #yüzmekulübü #veli #yüzmekursu #kulvar360
+
+## nokta (8.12)
+
+Ön kaydı unuttun mu? Menü unutmaz 🔴
+İşlenmemiş ön kayıt ya da cevaplanmamış istek varsa Kulvar360 menüsünde nokta yanıp söner. İş bitince kendiliğinden söner.
+Kulübün için 2 hafta ücretsiz: DM'den DENEME yaz.
+#yüzme #yüzmekulübü #sporkulübü #kulüpyönetimi #önkayıt #kulvar360
+
+## Reels: havuz-karne (8.12)
+
+Çocuğum yüzmede ne öğrendi? 🏊‍♀️
+Kulvar360'ta antrenör her beceriyi işaretler: çalışılıyor, destekle, bağımsız. Veli çocuğunun beceri karnesini telefonundan görür, sormasına gerek kalmaz.
+Kulübün için 2 hafta ücretsiz: DM'den DENEME yaz.
+#yüzme #yüzmekursu #çocukyüzme #yüzmeöğreniyorum #yüzmekulübü #kulvar360
+
+## Reels: havuz-yarisgun (8.12)
+
+Federasyon "1-31 Ekim" dedi. Yarış hangi gün? 📅
+Kulvar360'ta yönetici ya da antrenör yarış günlerini federasyonun verdiği aralıktan seçer. Takvimde yalnız o günler yarış görünür, ayın geri kalanı antrenmana açık kalır.
+Kulübün için 2 hafta ücretsiz: DM'den DENEME yaz.
+#yüzme #yüzmeyarışı #ilvizesi #yüzmeantrenörü #yüzmekulübü #kulvar360
+
+## Reels: havuz-taksit (8.12)
+
+Taksit günü yaklaştı. Veliye kim hatırlatacak? 💳
+Kulvar360 hatırlatmayı yöneticinin seçtiği saatte ve vadeden kaç gün önce istenirse o gün veliye uygulama içinden gönderir. Geciken taksit de hatırlatılır.
+Kulübün için 2 hafta ücretsiz: DM'den DENEME yaz.
+#yüzme #yüzmekulübü #aidat #kulüpyönetimi #sporkulübü #kulvar360

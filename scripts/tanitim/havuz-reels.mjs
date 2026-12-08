@@ -112,6 +112,24 @@ const REELS = {
     gap: { big: 'Takvim', l1: 'Kulvar360 Yarış Takvimi:<br>kulübünün katılacağı<br>tüm yarışlar<br>tek yerde.', l2: '' },
     end: { title: `Yarışı<br>kaçırma.<br><span style="color:${INK}">Takvim<br>cebinde.</span>` },
   },
+  karne: {
+    hook: ['Çocuğum', 'yüzmede', 'ne öğrendi?'], sub: 'Veliler için · örnek', pool: 25, seed: 2909, loop: true,
+    lanes: [{ label: '', speed: 1.6, offset: 0, kind: 'main', noTag: true }],
+    gap: { big: 'Beceri karnesi', l1: 'Antrenör her beceriyi<br>işaretler: çalışılıyor,<br>destekle, bağımsız.', l2: 'Veli telefonundan görür.' },
+    end: { title: `Her kulaç<br>bir adım.<br><span style="color:${INK}">Karnesi<br>cebinde.</span>` },
+  },
+  yarisgun: {
+    hook: ['Federasyon', '"1-31 Ekim" dedi.', 'Yarış hangi gün?'], sub: 'İl vizesi · örnek', pool: 25, seed: 3010, loop: true,
+    lanes: [{ label: '', speed: 1.7, offset: 0, kind: 'main', noTag: true }, { label: '', speed: 1.5, offset: 14, kind: 'main', noTag: true }],
+    gap: { big: 'Günü seç', l1: 'Kulvar360\'ta yönetici<br>ya da antrenör<br>yarış günlerini<br>aralıktan seçer.', l2: 'Ayın geri kalanı antrenmana açık.' },
+    end: { title: `Ay boyu<br>belirsizlik yok.<br><span style="color:${INK}">Yarış günü<br>net.</span>` },
+  },
+  taksit: {
+    hook: ['Taksit günü', 'yaklaştı.', 'Kim hatırlatacak?'], sub: 'Kulüp yöneticisine · örnek', pool: 25, seed: 3111, loop: true,
+    lanes: [{ label: '', speed: 1.45, offset: 0, kind: 'main', noTag: true }, { label: '', speed: 1.3, offset: 15, kind: 'gold', noTag: true }, { label: '', speed: 1.55, offset: 28, kind: 'main', noTag: true }],
+    gap: { big: '09:00', l1: 'Kulvar360 hatırlatmayı<br>senin seçtiğin saatte,<br>vadeden önce<br>veliye gönderir.', l2: 'Saat ve gün yöneticinin elinde.' },
+    end: { title: `Telefon<br>açmana<br>gerek yok.<br><span style="color:${INK}">Uygulama<br>hatırlatır.</span>` },
+  },
 };
 
 const swimmer = (id, kind, skin) => {

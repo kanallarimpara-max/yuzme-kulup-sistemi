@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-APK/EXE derlemelerini indirip denetle
+Instagram: 17.25 havuz-karne Reels, sonra veli kartı, yarisgun kartı yeniden; adaylar sosyal-medya-profili.md sonunda
 
 ## Modüller
 
@@ -40,6 +40,7 @@ APK/EXE derlemelerini indirip denetle
 
 ## Son kayıtlar
 
+- 2026-12-08: Instagram 8.12: sıralama kartı paylaşıldı, 4 yeni kart ve 3 yeni havuz Reels'i hazır, 9 kulübe kişisel mesaj, yorum ve takip kaydı
 - 2026-12-08: Menü noktası: bekleyen iş bitene kadar yanar. Kayıt noktası işlenmemiş ön kayıt kaldıkça (sayfa görülse de), Mesajlar noktası gelen bağlantı isteği cevaplanana kadar yanar; nokta daha büyük ve belirgin yanıp söner. 249 test. Web yayında.
 - 2026-12-08: Taksit hatırlatması: yönetici Kayıt ve ödeme ayarlarında saati (06:00-22:00) ve vadeden kaç gün önce (yok, 1-7, 10, 14) seçer. Worker saat başı çalışır, yalnız saati gelen kulübün kayıtlarını okur (reminderClubs). Kural: reminderHour 0-23, reminderDaysBefore 0-14, yalnız yönetici (557/557). 247 test, 62+38 worker. Web, kurallar, Worker yayında.
 - 2026-12-08: Yarış takvimi: federasyon aralık verdiğinde (il vizesi, 1-31 Ekim gibi) yönetici/antrenör yarış günlerini seçer (5 günden uzun aralıkta gün seçici, Günleri değiştir); takvim ve sezon planı yalnız seçilen günleri kapatır. Kural: günler aralık dışına çıkamaz, aralık değişmez (552/552). 245 test, 62+38 worker. Web ve kurallar yayında.

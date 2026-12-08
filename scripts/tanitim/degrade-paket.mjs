@@ -175,6 +175,74 @@ SETS.kisauzun = [page(`${brand}<div style="margin-top:56px">${kick('Waves', 'Ayn
   <p class="sub" style="margin-top:34px">Her dönüşte duvardan itiş ve su altı hareketi hız kazandırır. Bu yüzden kısa kulvar dereceleri genellikle daha hızlıdır.</p>
   <p class="sub" style="margin-top:18px">Dereceyi kıyaslarken havuzu da yaz: <b style="color:#fff">25 m</b> ve <b style="color:#fff">50 m</b> dereceleri ayrı tutulur, barajlar da ayrı yayımlanır.</p>${single}`)];
 
+const deneme = `<div style="margin-top:22px"><span class="pill">${icon('Sparkles', 32, '#03101e', 2.4)}2 hafta ücretsiz · DM'den DENEME yaz</span></div>`;
+
+SETS.hatirlatma = [page(`${brand}<div style="margin-top:30px">${kick('Bell', 'Kulüp yöneticisine')}
+  <h1 style="margin-top:20px;font-size:80px">Aidat hatırlatmasını<br><span class="hl">sen atma.</span></h1></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px">
+  <div class="card"><div class="sub" style="font-size:26px">Saat</div><div class="hl" style="font-size:64px;font-weight:900">09:00</div><div class="sub" style="font-size:24px">06:00 ile 22:00 arası seç</div></div>
+  <div class="card"><div class="sub" style="font-size:26px">Vadeden önce</div><div class="hl" style="font-size:64px;font-weight:900">3 gün</div><div class="sub" style="font-size:24px">Yok, 1-7, 10 ya da 14 gün</div></div></div>
+  ${list([
+  item(ic('CalendarClock'), 'Vadeye kala', 'Seçtiğin gün sayısında bir kez'),
+  item(ic('CalendarCheck'), 'Vade günü', 'Ödeme günü hatırlatılır'),
+  item(ic('AlarmClock'), 'Gecikmede', 'Geciken taksit de hatırlatılır'),
+], 14, 10)}
+  <p class="sub" style="margin-top:16px;font-size:28px">Bildirim veliye uygulamanın içinde gider.</p>${deneme}${single}`, C)];
+
+SETS.yarisgun = [page(`${brand}<div style="margin-top:24px">${kick('CalendarDays', 'İl vizesi, kulüp yarışı')}
+  <h1 style="margin-top:20px;font-size:72px">Federasyon "1-31 Ekim" dedi.<br><span class="hl">Yarış hangi gün?</span></h1></div>
+  <div class="card" style="margin-top:34px;padding:24px 28px"><div style="font-size:30px;font-weight:850;margin-bottom:14px">Ekim · yarış günlerine dokun</div>
+  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px">${Array.from({ length: 31 }, (_, i) => i + 1).map((d) => { const on = [18, 19].includes(d); return `<div style="height:52px;border-radius:12px;display:grid;place-items:center;font-size:24px;font-weight:800;${on ? `color:#03101e;background:linear-gradient(135deg,${T[0]},${T[1]})` : 'background:rgba(255,255,255,.06);color:#9fc3d6'}">${d}</div>`; }).join('')}</div></div>
+  <p class="sub" style="margin-top:22px;font-size:30px">Federasyon aralık verdiğinde yönetici ya da antrenör yarışın yapılacağı günleri seçer.</p>
+  <p class="sub" style="margin-top:14px;font-size:32px">Kulüp takviminde <b style="color:#fff">yalnız o günler</b> yarış görünür. Ayın geri kalanı antrenmana açık kalır.</p>${deneme}${single}`)];
+
+SETS.analiz = [page(`${brand}<div style="margin-top:30px">${kick('Sparkles', 'Antrenöre yapay zekâ desteği')}
+  <h1 style="margin-top:20px;font-size:82px">Grubun hangi stilde <span class="hl">geride?</span></h1></div>
+  ${list([
+  item(ic('Gauge'), 'Barajla karşılaştırır', 'Her sporcunun derecesi yaşına uygun baraja uzaklıkla'),
+  item(ic('ChartColumn'), 'Grubun güçlü ve eksik stilleri', 'Ders ders, stil stil'),
+  item(ic('Lightbulb'), 'Sporcuya çalışma önerisi', 'Eksik stile odaklanan öneriler'),
+  item(ic('ClipboardList'), 'Antrenman önerisi', 'Antrenör forma aktarır, düzenler'),
+], 24, 10)}
+  <p class="sub" style="margin-top:22px;font-size:26px;color:#9fc3d6">Ad ve kimlik gönderilmez. Son karar antrenörün.</p>${deneme}${single}`, P)];
+
+const lvl = (t, c) => `<span style="padding:6px 14px;border-radius:999px;font-size:22px;font-weight:800;${c}">${t}</span>`;
+const sk = (name, l) => `<div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:20px 26px"><div style="font-size:32px;font-weight:800">${name}</div>${l}</div>`;
+const L1 = lvl('Çalışılıyor', 'background:rgba(255,255,255,.1);color:#9fc3d6');
+const L2 = lvl('Destekle', 'background:rgba(255,154,213,.2);color:#ffb3e0');
+const L3 = lvl('Bağımsız', 'color:#03101e;background:linear-gradient(135deg,#b8ff5c,#14c9a2)');
+SETS.karne = [page(`${brand}<div style="margin-top:34px">${kick('Award', 'Yüzmeye yeni başlayan velisine')}
+  <h1 style="margin-top:20px;font-size:78px">"Çocuğum ne öğrendi?"<br><span class="hl">Karnesi cevap verir.</span></h1></div>
+  <div style="display:grid;gap:12px;margin-top:30px">
+  ${sk('Suya yüzünü sokma', L3)}${sk('Su altında nefes verme', L3)}${sk('Yardımsız sırtüstü durma', L2)}${sk('Serbest bacak vuruşu', L2)}${sk('Yana nefes alma', L1)}${sk('Taklalı dönüş', L1)}</div>
+  <p class="sub" style="margin-top:22px;font-size:28px">Antrenör her beceriyi işaretler, veli telefonundan görür.</p>${deneme}${single}`, C)];
+
+const rk = (n, t, d, me) => `<div class="card" style="display:grid;grid-template-columns:90px 1fr auto;align-items:center;padding:18px 26px;${me ? 'outline:3px solid #3ff0ff' : ''}"><div class="hl" style="font-size:40px;font-weight:900">${n}.</div><div style="font-size:30px;font-weight:800">${t}</div><div style="font-size:30px;font-weight:800;color:#9fc3d6">${d}</div></div>`;
+SETS.siralama = [page(`${brand}<div style="margin-top:40px">${kick('Trophy', 'TYF Türkiye ilk 100')}
+  <h1 style="margin-top:20px;font-size:80px">Sporcun Türkiye'de<br><span class="hl">kaçıncı?</span></h1></div>
+  <div class="sub" style="margin-top:26px;font-size:28px">Örnek görünüm · 50 m serbest · 12 yaş</div>
+  <div style="display:grid;gap:12px;margin-top:14px">${rk(37, 'Sporcu A', '31.84')}${rk(38, 'Kulübünün sporcusu', '31.90', true)}${rk(39, 'Sporcu B', '31.97')}</div>
+  ${list([
+  item(ic('RefreshCw'), 'Kendiliğinden güncellenir', 'TYF listeleri düzenli kontrol edilir'),
+  item(ic('Users'), 'Kulübün sporcuları bir arada', 'Kim hangi stilde listede, tek ekranda'),
+], 26, 12)}${deneme}${single}`)];
+
+const ask = (i, t, b) => `<div class="card row">${ic(i)}<div style="flex:1"><div style="font-size:32px;font-weight:850">${t}</div></div><span class="pill" style="font-size:24px;padding:10px 18px">${b}</span></div>`;
+SETS.veli = [page(`${brand}<div style="margin-top:40px">${kick('Smartphone', 'Veli uygulamayı açınca')}
+  <h1 style="margin-top:20px;font-size:80px">WhatsApp'ta kaybolan<br><span class="hl">soru kalmaz.</span></h1></div>
+  <div class="sub" style="margin-top:28px;font-size:30px;font-weight:800">Cevap bekleyenler</div>
+  <div style="display:grid;gap:14px;margin-top:14px">
+  ${ask('Flag', 'Cumartesi yarışına katılacak mı?', 'Katılıyor')}
+  ${ask('CalendarCheck', 'Ocak dönemi yenilensin mi?', 'Yenile')}
+  ${ask('Wallet', '2. taksit vadesi 15 Aralık', 'Gör')}</div>
+  <p class="sub" style="margin-top:26px;font-size:30px">Sıradaki ders, son antrenman ve duyurular da aynı ekranda. Veli yalnız kendi çocuğunu görür.</p>${deneme}${single}`, P)];
+
+const nav = (i, t, dot) => `<div style="display:flex;align-items:center;gap:18px;padding:16px 22px;border-radius:16px;${dot ? 'background:rgba(63,240,255,.08)' : ''}">${icon(i, 34, '#9fc3d6', 2.2)}<span style="font-size:32px;font-weight:750;flex:1">${t}</span>${dot ? '<span style="width:18px;height:18px;border-radius:50%;background:#ff5c7a;box-shadow:0 0 0 8px rgba(255,92,122,.25)"></span>' : ''}</div>`;
+SETS.nokta = [page(`${brand}<div style="margin-top:40px">${kick('BellDot', 'Kulüp sekreterine')}
+  <h1 style="margin-top:20px;font-size:80px">Ön kaydı unuttun mu?<br><span class="hl">Menü unutmaz.</span></h1></div>
+  <div class="card" style="margin-top:30px;padding:16px">${nav('LayoutDashboard', 'Panel')}${nav('UserPlus', 'Kayıt', true)}${nav('Users', 'Öğrenciler')}${nav('MessageCircle', 'Mesajlar', true)}${nav('Megaphone', 'Duyurular')}</div>
+  <p class="sub" style="margin-top:28px;font-size:32px">İşlenmemiş ön kayıt ya da cevaplanmamış istek varsa menüde nokta <b style="color:#fff">yanıp söner</b>. İş bitince söner.</p>${deneme}${single}`)];
+
 const only = process.argv.slice(2);
 const browser = await chromium.launch({ channel: process.env.KANAL || 'msedge', headless: true });
 for (const [name, slides] of Object.entries(SETS)) {
