@@ -60,6 +60,8 @@ export type Lesson = Row & {
   clubId: string; branchId: string; coachIds: string[];
   /** Derste her antrenörün görevi; yoksa coachIds herkesi baş antrenördür. Bkz. src/lib/lessonRoles.ts */
   staff?: Partial<Record<string, import('./lessonRoles').StaffRole>>;
+  /** Seanslar (gün + saat). Yoksa her gün startTime-endTime. weekdays/startTime/endTime seanslardan türetilir. Bkz. src/lib/lessonSlots.ts */
+  slots?: import('./lessonSlots').LessonSlot[];
   name: string; weekdays: number[]; startTime: string;
   endTime: string; startDate: string; endDate: string; capacity: number; feeKurus: number;
   modelId?: string; sessionCount?: number; maxInstallments?: number; interestPercent?: number;
@@ -104,7 +106,8 @@ export type Expense = Row & { clubId: string; title: string; category: string; d
 export type Debt = Row & { clubId: string; title: string; creditor: string; amountKurus: number; dueDate: string };
 export type SalaryPayment = Row & { clubId: string; coachId: string; date: string; amountKurus: number; note?: string; lessonId?: string };
 export type AttendanceMark ='geldi' | 'gelmedi' | 'izinli';
-export type AttendanceDoc = Row & { clubId: string; lessonId: string; coachId: string; date: string; marks: Record<string, AttendanceMark> };
+/** startTime: aynı gün birden çok seansı olan derste seansın saati; eski kayıtlarda yok. */
+export type AttendanceDoc = Row & { clubId: string; lessonId: string; coachId: string; date: string; startTime?: string; marks: Record<string, AttendanceMark> };
 export type SwimResult = Row & {
   clubId: string; studentId: string; parentId?: string; stroke: Stroke; distance: number; timeMs: number; date: string;
   source: 'manuel' | 'tyf'; kind?: 'yaris' | 'antrenman'; meet?: string; lapsMs?: number[]; lapEvery?: number; pool?: '25m' | '50m';

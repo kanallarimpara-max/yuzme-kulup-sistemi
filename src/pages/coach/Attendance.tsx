@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Save } from 'lucide-react';
 import { db, useCollection } from '../../lib/store';
 import { lessonsAt } from '../../lib/rules';
+import { attendanceKey, isSessionDoc } from '../../lib/lessonSlots';
 import { dateTr } from '../../lib/format';
 import type { AttendanceDoc, AttendanceMark } from '../../lib/types';
 import { useCoachData } from './useCoachData';
@@ -14,7 +15,7 @@ export default function Attendance() {
   const [now, setNow] = useState(() => new Date());
   const [picked, setPicked] = useState('');
   // Kaydedilmemiş yoklama varken ders saati bitse de ekran kapanmaz.
-  const [held, setHeld] = useState<{ lessonId: string; date: string } | null>(null);
+  const [held, setHeld] = useState<{ lessonId: string; date: string; startTime: string; endTime: string } | null>(null);
   const [draft, setDraft] = useState<Record<string, AttendanceMark>>({});
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
@@ -31,14 +32,16 @@ export default function Attendance() {
   if (!user) return null;
 
   const { today, time, todays, actives } = lessonsAt(lessons, now);
-  const heldLesson = held ? lessons.find((l) => l.id === held.lessonId) : undefined;
+  // Bekleyen yoklamanın dersi, o seansın saatiyle (aynı gün iki seans olabilir).
+  const heldBase = held ? lessons.find((l) => l.id === held.lessonId) : undefined;
+  const heldLesson = heldBase && held ? { ...heldBase, startTime: held.startTime, endTime: held.endTime } : undefined;
   const lesson = heldLesson ?? actives.find((l) => l.id === picked) ?? actives[0] ?? null;
   const date = heldLesson ? held!.date : today;
-  const ended = Boolean(lesson) && !actives.some((l) => l.id === lesson!.id);
+  const ended = Boolean(lesson) && !actives.some((l) => l.id === lesson!.id && l.startTime === lesson!.startTime);
   const next = todays.find((l) => l.startTime > time);
   const roster = lesson ? students.filter((s) => s.lessonId === lesson.id) : [];
-  const docId = lesson ? `${lesson.id}_${date}_${user.id}` : '';
-  const saved = Object.assign({}, ...docs.filter((d) => d.lessonId === lesson?.id && d.date === date).map((d) => d.marks)) as Record<string, AttendanceMark>;
+  const docId = lesson ? `${attendanceKey(lesson, date, lesson.startTime)}_${user.id}` : '';
+  const saved = Object.assign({}, ...docs.filter((d) => lesson && isSessionDoc(d, lesson, date, lesson.startTime)).map((d) => d.marks)) as Record<string, AttendanceMark>;
   const marks = { ...saved, ...draft };
   const dirty = Object.keys(draft).length > 0;
   const complete = roster.length > 0 && roster.every((s) => saved[s.id]);
@@ -47,7 +50,7 @@ export default function Attendance() {
     if (!lesson) return;
     setStatus('');
     setError('');
-    setHeld({ lessonId: lesson.id, date });
+    setHeld({ lessonId: lesson.id, date, startTime: lesson.startTime, endTime: lesson.endTime });
     setDraft((d) => ({ ...d, [studentId]: value }));
   };
   const save = async () => {
@@ -60,8 +63,8 @@ export default function Attendance() {
     try {
       // Veli sınıfın tamamını değil, yalnız kendi çocuğunun kaydını okur.
       await db.batch([
-        { name: 'attendance', id: docId, data: { clubId, lessonId: lesson.id, coachId: user.id, date, marks: rosterMarks } },
-        ...roster.map((s) => ({ name: 'attendanceMarks', id: `${docId}_${s.id}`, data: { clubId, studentId: s.id, parentId: s.parentId, lessonId: lesson.id, date, mark: marks[s.id] } })),
+        { name: 'attendance', id: docId, data: { clubId, lessonId: lesson.id, coachId: user.id, date, startTime: lesson.startTime, marks: rosterMarks } },
+        ...roster.map((s) => ({ name: 'attendanceMarks', id: `${docId}_${s.id}`, data: { clubId, studentId: s.id, parentId: s.parentId, lessonId: lesson.id, date, startTime: lesson.startTime, mark: marks[s.id] } })),
       ]);
       setDraft({});
       setHeld(null);
@@ -87,7 +90,7 @@ export default function Attendance() {
       ) : (
         <section className="card stack">
           {actives.length > 1 && !heldLesson
-            ? <label>Aktif ders<select value={lesson.id} onChange={(e) => setPicked(e.target.value)}>{actives.map((l) => <option key={l.id} value={l.id}>{l.startTime}-{l.endTime} · {l.name} · {branchName(l.branchId)}</option>)}</select></label>
+            ? <label>Aktif ders<select value={lesson.id} onChange={(e) => setPicked(e.target.value)}>{actives.map((l) => <option key={`${l.id}_${l.startTime}`} value={l.id}>{l.startTime}-{l.endTime} · {l.name} · {branchName(l.branchId)}</option>)}</select></label>
             : <div><h2>{lesson.name}</h2><p className="muted">{branchName(lesson.branchId)}</p></div>}
           {ended && dirty && <p className="error" role="alert">Ders saati bitti. Girdiğin yoklamayı kaybetmemek için kaydet.</p>}
           {roster.length === 0 ? <p className="muted">Bu derste öğrenci yok.</p> : <>

@@ -2,8 +2,9 @@ import { Fragment, useState } from 'react';
 import { useSession } from '../../lib/session';
 import { db, useCollection } from '../../lib/store';
 import { toIso } from '../../lib/rules';
-import { dateTr, dayNames } from '../../lib/format';
+import { dateTr } from '../../lib/format';
 import type { Branch, Lesson, PreReg, Renewal, Student, TrainingModel } from '../../lib/types';
+import { scheduleLabel } from '../../lib/lessonSlots';
 
 const SOON_DAYS = 45;
 const addDays = (iso: string, days: number) => toIso(new Date(Date.parse(`${iso}T12:00:00`) + days * 86400000));
@@ -53,7 +54,7 @@ export default function Capacity() {
           <Fragment key={r.l.id}>
             <tr>
               <td><button className="link" onClick={() => setOpen(open === r.l.id ? '' : r.l.id)} aria-expanded={open === r.l.id}><strong>{r.l.name}</strong></button>
-                <small>{branches.find((b) => b.id === r.l.branchId)?.name} · {models.find((m) => m.id === r.l.modelId)?.name ?? '—'} · {dayNames(r.l.weekdays)} {r.l.startTime}</small></td>
+                <small>{branches.find((b) => b.id === r.l.branchId)?.name} · {models.find((m) => m.id === r.l.modelId)?.name ?? '—'} · {scheduleLabel(r.l)}</small></td>
               <td>{dateTr(r.l.endDate)}{r.ending && <em className="badge warn">Yaklaşıyor</em>}</td>
               <td>{r.l.capacity}</td>
               <td>{r.kids.length}</td>

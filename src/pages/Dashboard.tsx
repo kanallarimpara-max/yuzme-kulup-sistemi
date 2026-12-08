@@ -1,7 +1,7 @@
 import { useSession } from '../lib/session';
 import { useCollection } from '../lib/store';
 import { salaryScope, studentScope } from '../lib/access';
-import { toIso } from '../lib/rules';
+import { lessonsAt } from '../lib/rules';
 import { money } from '../lib/format';
 import { ROLE_LABEL, type Branch, type Lesson, type LessonPay, type SalaryPayment, type Student } from '../lib/types';
 import { AthleteRank } from './NationalRanks';
@@ -27,7 +27,6 @@ function ClubDashboard() {
   if (!user) return null;
 
   const now = new Date();
-  const today = toIso(now);
   const isParent = user.role === 'parent';
   const visibleStudents = isParent
     ? students.filter((s) => s.parentId === user.id)
@@ -36,9 +35,8 @@ function ClubDashboard() {
   const mine = user.role === 'coach'
     ? lessons.filter((l) => l.coachIds.includes(user.id))
     : isParent ? lessons.filter((l) => visibleStudents.some((s) => s.lessonId === l.id)) : lessons;
-  const todays = mine
-    .filter((l) => l.weekdays.includes(now.getDay()) && l.startDate <= today && l.endDate >= today)
-    .sort((a, b) => a.startTime.localeCompare(b.startTime));
+  // Aynı gün sabah ve akşam seansı olan ders iki satır olur.
+  const todays = lessonsAt(mine, now).todays;
   const myBranches = user.role === 'coach' || isParent ? new Set(mine.map((l) => l.branchId)).size : branches.length;
   const countFor = (id: string) => students.filter((s) => s.lessonId === id).length;
   const kidsIn = (id: string) => visibleStudents.filter((s) => s.lessonId === id).map((s) => s.firstName).join(', ');
@@ -73,7 +71,7 @@ function ClubDashboard() {
         {todays.length === 0 ? <p className="muted">Bugün planlı ders yok.</p> : (
           <ul className="rows">
             {todays.map((l) => (
-              <li key={l.id}>
+              <li key={`${l.id}_${l.startTime}`}>
                 <strong>{l.startTime}–{l.endTime}</strong>
                 <span>{l.name}<small>{branches.find((b) => b.id === l.branchId)?.name}</small></span>
                 <em>{isParent ? kidsIn(l.id) : `${countFor(l.id)}/${l.capacity} kişi`}</em>

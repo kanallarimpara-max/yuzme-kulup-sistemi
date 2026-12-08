@@ -9,10 +9,11 @@ import { useSession } from '../../lib/session';
 import { useCollection } from '../../lib/store';
 import { athleteRecordScope, enrollmentScope, studentScope } from '../../lib/access';
 import { paymentSummary, toIso } from '../../lib/rules';
-import { dateTr, istanbulDate, dayNames, money, setSummary, upcomingFirst } from '../../lib/format';
+import { dateTr, istanbulDate, money, setSummary, upcomingFirst } from '../../lib/format';
 import { useAttendance } from '../../lib/useAttendance';
 import { usePeople } from '../../lib/people';
 import type { AttendanceDoc, Branch, CoachComment, Enrollment, Lesson, Student, SwimResult, Workout } from '../../lib/types';
+import { scheduleLabel } from '../../lib/lessonSlots';
 
 const MARK = { geldi: ['Geldi', 'good'], gelmedi: ['Gelmedi', 'bad'], izinli: ['İzinli', 'warn'] } as const;
 
@@ -84,7 +85,7 @@ export default function ParentHome() {
         const assigned = upcomingFirst(workouts.filter((w) => w.lessonId === s.lessonId), today).slice(0, 5);
         return (
           <section className="card stack" key={s.id}>
-            <div className="page-head"><div><h2>{s.firstName} {s.lastName}</h2>{lesson && <p className="muted">{lesson.name} · {branches.find((b) => b.id === lesson.branchId)?.name} · {dayNames(lesson.weekdays)} {lesson.startTime} · {users.find((u) => u.id === s.coachId)?.name}</p>}</div></div>
+            <div className="page-head"><div><h2>{s.firstName} {s.lastName}</h2>{lesson && <p className="muted">{lesson.name} · {branches.find((b) => b.id === lesson.branchId)?.name} · {scheduleLabel(lesson)} · {users.find((u) => u.id === s.coachId)?.name}</p>}</div></div>
             <AttendanceHistory student={s} attendance={attendance} />
             <div className="stats three">
               <article><span>Toplam aidat</span><strong className="fit">{sum ? money(sum.totalKurus) : '—'}</strong></article>

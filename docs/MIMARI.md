@@ -132,7 +132,7 @@ Tipler `src/lib/types.ts`, `src/lib/credits.ts` ve ilgili `src/lib/*` dosyaları
 | Grup | Koleksiyonlar |
 | --- | --- |
 | Kimlik | `users` (profil, rol, clubId), `tags` (benzersiz etiket), `parentAccess`, `pushTokens`, `socialPrefs`, `clockSync` |
-| Kulüp yapısı | `clubs`, `branches` (şube), `models` (eğitim modeli), `lessons` (ders saati, `staff` görev haritası), `lessonPay` (antrenör maaşı; yeni kayıt kişi başı `{lessonId}_{uid}`, eski `{lessonId}` okunur), `sessionAnalyses` (baş antrenörün kaydettiği adsız AI ders analizi), `availability`, `discounts`, `settings` |
+| Kulüp yapısı | `clubs`, `branches` (şube), `models` (eğitim modeli), `lessons` (ders saati, `staff` görev haritası, `slots` seans listesi: gün+saat, aynı gün birden çok seans olabilir; `weekdays/startTime/endTime` seanslardan türetilir, `slots` yoksa eski düzen; bkz. `src/lib/lessonSlots.ts`. Yoklama aynı gün iki seansta `startTime` alanı ve saatli belge kimliği taşır), `lessonPay` (antrenör maaşı; yeni kayıt kişi başı `{lessonId}_{uid}`, eski `{lessonId}` okunur), `sessionAnalyses` (baş antrenörün kaydettiği adsız AI ders analizi), `availability`, `discounts`, `settings` |
 | Öğrenci ve kayıt | `students`, `prereg` (ön kayıt), `enrollments` (taksitler + `history` yalnız eklenir), `renewals` (gelecek dönem devam yanıtı) |
 | Ders içi | `attendance` (sınıf yoklaması), `attendanceMarks` (velinin okuduğu öğrenci kopyası), `results` (derece: `kind` antrenman/yarış, `source` manuel/tyf), `comments`, `skillCards`, `workouts` (veliden gizli antrenmanda ders `lessonId` yerine `privateLessonId` alanında; veli sorgusu ve kural `lessonId` ile çalıştığı için gizli kayıt veliye ulaşmaz), `timers` (kronometre) |
 | Para | `expenses` (borç ödemesi `debtId` ile), `salaries` (maaş ödemesi, `lessonId` ile), `debts` (elle borç; Borçlar sayfası), `wallets` (bakiye), `ledger` (kredi defteri), `creditRequests` (yükleme/bozdurma), `packages`, `products`, `orders`, `listings` + `listingSets` + `purchases` + `sales` (antrenman pazarı; setler ayrı belgede, satın alınca açılır) |
@@ -236,7 +236,8 @@ npm run e2e                   # emülatör + kurgusal veri, 5175 portu
 | Kayıt formu ve tahsilat | `src/pages/secretary/Registrations.tsx`, `StudentsPayments.tsx` |
 | Borçlar, maaş satırları, gelir gider süzgeci | `src/lib/finance.ts` (`salaryRows`, `debtRows`, `periodRange`, `financeInRange`), `src/pages/admin/Debts.tsx`, `src/pages/admin/Finance.tsx` |
 | Ders görevleri ve yetkiler | `src/lib/lessonRoles.ts`, `src/pages/coach/useCoachData.ts`, `firestore.rules` (`lessonRole`, `athleteHead`) |
-| Ders açarken antrenör haftası tablosu (müsait hücreye tıklayınca gün/saat forma yazılır: `pickSlot`) | `src/lib/coachGrid.ts`, `src/pages/admin/CoachWeekTable.tsx`, `src/pages/admin/Lessons.tsx` |
+| Ders seansları (gün+saat listesi, sabah/akşam) | `src/lib/lessonSlots.ts`, `src/lib/rules.ts` (`lessonsAt`, `coachFit`, `lessonSessions`) |
+| Ders açarken antrenör haftası tablosu (müsait hücreye tıklayınca seans eklenir/kaldırılır: `pickSlot`) | `src/lib/coachGrid.ts`, `src/pages/admin/CoachWeekTable.tsx`, `src/pages/admin/Lessons.tsx` |
 | Kronometre | `src/lib/timer.ts`, `src/pages/TimerDisplay.tsx`, `TimerControl.tsx`, `useTimerDoc.ts`, `src/lib/clock.ts` |
 | Kredi, market, pazar | `src/lib/credits.ts`, `src/pages/Market.tsx`, `coach/Wallet.tsx`, `coach/WorkoutStore.tsx`, `super/CreditAdmin.tsx` |
 | Sohbet, arama | `src/pages/Chat.tsx`, `src/lib/call.ts`, `src/lib/groupCall.ts` |

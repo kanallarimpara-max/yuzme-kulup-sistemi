@@ -19,3 +19,11 @@ describe('nextLessonDate', () => {
     expect(nextLessonDate({ ...lesson, weekdays: [] }, '2026-12-08', '09:00')).toBeNull();
   });
 });
+
+describe('nextLessonDate seanslar', () => {
+  const l = { weekdays: [1], startDate: '2026-12-01', endDate: '2027-01-31', startTime: '06:00', endTime: '09:00', slots: [{ weekday: 1, startTime: '06:00', endTime: '09:00' }, { weekday: 1, startTime: '17:00', endTime: '20:00' }] };
+  it('sabah seansı bitse de akşam seansı varsa bugün kalır', () => {
+    expect(nextLessonDate(l, '2026-12-07', '12:00')).toBe('2026-12-07');
+    expect(nextLessonDate(l, '2026-12-07', '20:30')).toBe('2026-12-14');
+  });
+});

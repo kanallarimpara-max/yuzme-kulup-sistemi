@@ -34,15 +34,27 @@ describe('coachGrid', () => {
 });
 
 describe('pickSlot', () => {
-  const cur = { weekdays: [1], startTime: '17:00', endTime: '18:30' };
-  it('tıklanan günü ekler, saati o saate kurar ve süreyi korur', () => {
-    expect(pickSlot(cur, 3, 9)).toEqual({ weekdays: [1, 3], startTime: '09:00', endTime: '10:30' });
+  const cur = [{ weekday: 1, startTime: '06:00', endTime: '09:00' }];
+  it('aynı güne ikinci seans ekler, süreyi son seanstan alır', () => {
+    expect(pickSlot(cur, 1, 17)).toEqual([...cur, { weekday: 1, startTime: '17:00', endTime: '20:00' }]);
   });
-  it('seçili ders hücresine yeniden tıklamak o günü kaldırır', () => {
-    expect(pickSlot(cur, 1, 17)).toEqual({ weekdays: [], startTime: '17:00', endTime: '18:30' });
+  it('başka güne farklı saatte seans ekler', () => {
+    expect(pickSlot(cur, 6, 14).at(-1)).toEqual({ weekday: 6, startTime: '14:00', endTime: '17:00' });
   });
-  it('geçersiz süre bir saat sayılır, bitiş gece yarısını aşmaz', () => {
-    expect(pickSlot({ weekdays: [], startTime: '18:00', endTime: '17:00' }, 0, 20)).toEqual({ weekdays: [0], startTime: '20:00', endTime: '21:00' });
-    expect(pickSlot({ weekdays: [], startTime: '10:00', endTime: '13:00' }, 2, 22)).toEqual({ weekdays: [2], startTime: '22:00', endTime: '23:59' });
+  it('seansın kapsadığı hücreye tıklamak o seansı kaldırır', () => {
+    expect(pickSlot(cur, 1, 8)).toEqual([]);
+  });
+  it('boş listede bir saatlik seans açar, bitiş gece yarısını aşmaz', () => {
+    expect(pickSlot([], 0, 20)).toEqual([{ weekday: 0, startTime: '20:00', endTime: '21:00' }]);
+    expect(pickSlot([{ weekday: 2, startTime: '10:00', endTime: '13:00' }], 2, 22).at(-1)).toEqual({ weekday: 2, startTime: '22:00', endTime: '23:59' });
+  });
+});
+describe('coachGrid seanslar', () => {
+  it('aynı gün iki seans ve dolu ders seansları ayrı işlenir', () => {
+    const d = { ...draft, weekdays: [1], slots: [{ weekday: 1, startTime: '06:00', endTime: '07:00' }, { weekday: 1, startTime: '17:00', endTime: '18:00' }] };
+    const other = { id: 'L9', name: 'Çift', coachIds: ['c1'], weekdays: [3], startTime: '08:00', endTime: '09:00', startDate: '2026-11-01', endDate: '2027-01-01', slots: [{ weekday: 3, startTime: '08:00', endTime: '09:00' }, { weekday: 5, startTime: '19:00', endTime: '20:00' }] };
+    const g2 = coachGrid('c1', 'b1', d, slots, [other]);
+    expect([g2['1-6'].draft, g2['1-17'].draft, g2['1-12'].draft]).toEqual([true, true, false]);
+    expect([g2['3-8'].state, g2['5-19'].state, g2['3-19'].state]).toEqual(['dolu', 'dolu', 'bos']);
   });
 });

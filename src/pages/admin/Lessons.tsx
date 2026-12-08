@@ -1,13 +1,14 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Info } from 'lucide-react';
+import { ArrowRight, Info, Plus, Trash2 } from 'lucide-react';
 import { useSession } from '../../lib/session';
 import { db, newId, useCollection } from '../../lib/store';
 import { coachFit, lessonEndDate, toIso, type CoachFit } from '../../lib/rules';
-import { dateTr, dayNames, money, toKurus, WEEKDAYS } from '../../lib/format';
+import { dateTr, money, toKurus, WEEKDAYS } from '../../lib/format';
 import type { Availability, Branch, Lesson, Notice, TrainingModel, User } from '../../lib/types';
 import { CoachWeekTable } from './CoachWeekTable';
 import { pickSlot } from '../../lib/coachGrid';
+import { normalizeSlots, scheduleLabel, slotOverlaps, type LessonSlot } from '../../lib/lessonSlots';
 import { canBeHead, lessonRole, STAFF_LABEL, type StaffRole } from '../../lib/lessonRoles';
 
 const FIT: Record<CoachFit, { label: string; cls: string }> = {
@@ -17,7 +18,7 @@ const FIT: Record<CoachFit, { label: string; cls: string }> = {
 };
 
 const empty = () => ({
-  name: '', branchId: '', modelId: '', coachIds: [] as string[], weekdays: [] as number[], startTime: '17:00', endTime: '18:00',
+  name: '', branchId: '', modelId: '', coachIds: [] as string[], slots: [] as LessonSlot[],
   startDate: toIso(new Date()), sessionCount: 12, capacity: 10, fee: '', roles: {} as Record<string, StaffRole>, pays: {} as Record<string, string>, maxInstallments: 1, interestPercent: 0,
 });
 
@@ -37,14 +38,22 @@ export default function Lessons() {
   const set = <K extends keyof ReturnType<typeof empty>>(key: K, value: ReturnType<typeof empty>[K]) => setForm((f) => ({ ...f, [key]: value }));
   const toggle = <T,>(list: T[], value: T) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
 
-  const endDate = lessonEndDate(form.startDate, form.weekdays, form.sessionCount);
+  // Seans başına bir gün: aynı gün sabah ve akşam seansı toplam seansta iki sayılır.
+  const endDate = lessonEndDate(form.startDate, form.slots.map((s) => s.weekday), form.sessionCount);
   const branchName = branches.find((b) => b.id === form.branchId)?.name ?? '';
-  const autoName = branchName ? `${form.startTime}-${form.endTime} ${branchName}` : '';
-  const draft = { coachIds: form.coachIds, weekdays: form.weekdays, startTime: form.startTime, endTime: form.endTime, startDate: form.startDate, endDate: endDate ?? form.startDate };
+  const norm = normalizeSlots(form.slots);
+  const autoName = branchName && norm.startTime ? `${norm.startTime}-${norm.endTime} ${branchName}` : '';
+  const draft = { coachIds: form.coachIds, ...norm, startDate: form.startDate, endDate: endDate ?? form.startDate };
+  const setSlot = (i: number, patch: Partial<LessonSlot>) => setForm((f) => ({ ...f, slots: f.slots.map((s, j) => (j === i ? { ...s, ...patch } : s)) }));
+  const addSlot = () => setForm((f) => {
+    const last = f.slots.at(-1);
+    return { ...f, slots: [...f.slots, last ? { ...last } : { weekday: 1, startTime: '17:00', endTime: '18:00' }] };
+  });
   const fits = useMemo(() => Object.fromEntries(coaches.map((c) => [c.id, coachFit(c.id, form.branchId, draft, slots, lessons)])), [coaches, form, slots, lessons, endDate]);
-  const timeValid = form.startTime < form.endTime;
+  const timeValid = form.slots.every((s) => s.startTime && s.endTime && s.startTime < s.endTime);
+  const overlap = slotOverlaps(form.slots);
   const hasHead = form.coachIds.some((id) => form.roles[id] === 'bas');
-  const canSave = form.branchId && form.modelId && form.coachIds.length > 0 && hasHead && form.weekdays.length > 0 && endDate && timeValid && form.capacity > 0;
+  const canSave = form.branchId && form.modelId && form.coachIds.length > 0 && hasHead && form.slots.length > 0 && !overlap && endDate && timeValid && form.capacity > 0;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -55,8 +64,7 @@ export default function Lessons() {
     const staff = Object.fromEntries(form.coachIds.map((id) => [id, form.roles[id] ?? 'yardimci']));
     await db.batch([
       { name: 'lessons', id: lessonId, data: {
-        clubId, branchId: form.branchId, modelId: form.modelId, coachIds: form.coachIds, staff, name, weekdays: form.weekdays,
-        startTime: form.startTime, endTime: form.endTime, startDate: form.startDate, endDate, sessionCount: form.sessionCount,
+        clubId, branchId: form.branchId, modelId: form.modelId, coachIds: form.coachIds, staff, name, ...norm, startDate: form.startDate, endDate, sessionCount: form.sessionCount,
         capacity: form.capacity, feeKurus: toKurus(form.fee),
         maxInstallments: form.maxInstallments, interestPercent: form.interestPercent, createdAt: Date.now(),
       } },
@@ -64,7 +72,7 @@ export default function Lessons() {
     ]);
     const notice: Omit<Notice, 'id'> = {
       clubId, senderId: user.id, kind: 'ders', title: 'Yeni ders atandı',
-      body: `${name} · ${dayNames(form.weekdays)} ${form.startTime}-${form.endTime} · ${branchName}`,
+      body: `${name} · ${scheduleLabel(norm)} · ${branchName}`,
       recipientIds: form.coachIds, readBy: [],
     };
     await db.add('notices', notice);
@@ -96,18 +104,24 @@ export default function Lessons() {
             setForm((f) => ({ ...f, modelId: e.target.value, capacity: model ? model.perCoach * Math.max(1, f.coachIds.length) : f.capacity }));
           }}><option value="">Seçin</option>{models.map((m) => <option key={m.id} value={m.id}>{m.name} ({m.perCoach} kişi)</option>)}</select></label>
           <label>Başlangıç tarihi<input type="date" required value={form.startDate} onChange={(e) => set('startDate', e.target.value)} /></label>
-          <label>Başlangıç saati<input type="time" required value={form.startTime} onChange={(e) => set('startTime', e.target.value)} /></label>
-          <label>Bitiş saati<input type="time" required value={form.endTime} onChange={(e) => set('endTime', e.target.value)} /></label>
           <label>Toplam seans<input type="number" min={1} required value={form.sessionCount} onChange={(e) => set('sessionCount', Number(e.target.value))} /></label>
           <label>Kontenjan<input type="number" min={1} required value={form.capacity} onChange={(e) => set('capacity', Number(e.target.value))} /></label>
           <label>Öğrenci aidatı (TL)<input inputMode="decimal" pattern="[0-9₺ ]+([.,][0-9]+)*" title="Örnek: 1.500 veya 1.500,50" required value={form.fee} onChange={(e) => set('fee', e.target.value)} /></label>
           <label>En fazla taksit<input type="number" min={1} max={12} value={form.maxInstallments} onChange={(e) => set('maxInstallments', Number(e.target.value))} /></label>
           <label>Taksit faizi (%)<input type="number" min={0} step="0.01" value={form.interestPercent} onChange={(e) => set('interestPercent', Number(e.target.value))} /></label>
         </div>
-        <fieldset><legend>Haftanın günleri *</legend>
-          <div className="chips">{WEEKDAYS.map((d) => (
-            <button type="button" key={d.value} aria-pressed={form.weekdays.includes(d.value)} className={form.weekdays.includes(d.value) ? 'chip on' : 'chip'} onClick={() => set('weekdays', toggle(form.weekdays, d.value))}>{d.short}</button>
-          ))}</div>
+        <fieldset className="stack"><legend>Seanslar (gün ve saat) *</legend>
+          <p className="muted">Her gün için ayrı saat girebilirsin. Aynı güne sabah ve akşam için iki seans ekle. Aşağıdaki tablodan müsait hücreye tıklayarak da seans eklenir.</p>
+          {form.slots.length > 0 && <div className="slot-rows">{form.slots.map((s, i) => (
+            <div className="slot-row" key={i}>
+              <label>Gün<select value={s.weekday} onChange={(e) => setSlot(i, { weekday: Number(e.target.value) })}>{WEEKDAYS.map((d) => <option key={d.value} value={d.value}>{d.long}</option>)}</select></label>
+              <label>Başlangıç<input type="time" required value={s.startTime} onChange={(e) => setSlot(i, { startTime: e.target.value })} /></label>
+              <label>Bitiş<input type="time" required value={s.endTime} onChange={(e) => setSlot(i, { endTime: e.target.value })} /></label>
+              <button type="button" className="ghost icon" aria-label={`${i + 1}. seansı sil`} onClick={() => setForm((f) => ({ ...f, slots: f.slots.filter((_, j) => j !== i) }))}><Trash2 size={16} /></button>
+            </div>
+          ))}</div>}
+          <div><button type="button" onClick={addSlot}><Plus size={16} /> Seans ekle</button></div>
+          {overlap && <p className="error" role="alert">Aynı gündeki iki seansın saatleri çakışıyor.</p>}
         </fieldset>
         <fieldset><legend>Antrenörler, görevleri ve maaşları *</legend>
           <p className="muted">İstediğin kadar antrenör ekle. Baş antrenör görevi yalnız Personel ekranında terfi verilen antrenöre atanır. Her antrenörün maaşı ayrı tutulur.</p>
@@ -120,7 +134,7 @@ export default function Lessons() {
                 <label className="check">
                   <input type="checkbox" checked={on} onChange={() => setForm((f) => ({ ...f, coachIds: toggle(f.coachIds, c.id), roles: { ...f.roles, [c.id]: f.roles[c.id] ?? (head ? 'bas' : 'yardimci') } }))} />
                   <span>{c.name}</span>
-                  {form.branchId && form.weekdays.length > 0 && <em className={`badge ${fit.cls}`}>{fit.label}</em>}
+                  {form.branchId && form.slots.length > 0 && <em className={`badge ${fit.cls}`}>{fit.label}</em>}
                 </label>
                 {on && <>
                   <label>Görev<select value={form.roles[c.id] ?? 'yardimci'} onChange={(e) => setForm((f) => ({ ...f, roles: { ...f.roles, [c.id]: e.target.value as StaffRole } }))}>
@@ -137,16 +151,16 @@ export default function Lessons() {
           <CoachWeekTable coaches={form.coachIds.length ? coaches.filter((c) => form.coachIds.includes(c.id)) : coaches} branchId={form.branchId} draft={draft} slots={slots} lessons={lessons} onPick={(coachId, weekday, hour) => {
             const coach = coaches.find((c) => c.id === coachId);
             setForm((f) => ({
-              ...f, ...pickSlot(f, weekday, hour),
+              ...f, slots: pickSlot(f.slots, weekday, hour),
               coachIds: f.coachIds.includes(coachId) ? f.coachIds : [...f.coachIds, coachId],
               roles: { ...f.roles, [coachId]: f.roles[coachId] ?? (coach && canBeHead(coach) ? 'bas' : 'yardimci') },
             }));
           }} />
         </fieldset>
-        {!timeValid && <p className="error" role="alert">Bitiş saati başlangıçtan sonra olmalı.</p>}
+        {!timeValid && <p className="error" role="alert">Her seansta bitiş saati başlangıçtan sonra olmalı.</p>}
         <div className="form-actions">
           <button className="primary" disabled={!canSave}>Ders saatini aç</button>
-          <span className="muted">Otomatik bitiş: {endDate ? dateTr(endDate) : 'gün seçin'}</span>
+          <span className="muted">Otomatik bitiş: {endDate ? dateTr(endDate) : 'seans ekleyin'}</span>
           {message && <span className="ok" role="status">{message}</span>}
         </div>
       </form>
@@ -156,7 +170,7 @@ export default function Lessons() {
           <thead><tr><th>Ders</th><th>Şube</th><th>Gün / saat</th><th>Tarih</th><th>Kontenjan</th><th>Aidat</th><th>Antrenör</th></tr></thead>
           <tbody>{lessons.map((l) => (
             <tr key={l.id}>
-              <td>{l.name}</td><td>{branches.find((b) => b.id === l.branchId)?.name}</td><td>{dayNames(l.weekdays)} {l.startTime}-{l.endTime}</td>
+              <td>{l.name}</td><td>{branches.find((b) => b.id === l.branchId)?.name}</td><td>{scheduleLabel(l)}</td>
               <td>{dateTr(l.startDate)} – {dateTr(l.endDate)}</td><td>{l.capacity}</td><td>{money(l.feeKurus)}</td>
               <td>{l.coachIds.map((id) => `${users.find((u) => u.id === id)?.name ?? '?'} (${STAFF_LABEL[lessonRole(l, id) ?? 'bas'].toLocaleLowerCase('tr')})`).join(', ')}</td>
             </tr>

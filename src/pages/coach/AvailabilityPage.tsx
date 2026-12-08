@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { db, useCollection } from '../../lib/store';
-import { dateTr, dayNames, WEEKDAYS } from '../../lib/format';
+import { dateTr, WEEKDAYS } from '../../lib/format';
 import type { Availability } from '../../lib/types';
 import { useCoachData } from './useCoachData';
+import { scheduleLabel } from '../../lib/lessonSlots';
 
 const HOURS = Array.from({ length: 17 }, (_, i) => i + 6);
 
@@ -27,8 +28,8 @@ export default function AvailabilityPage() {
       <section className="card">
         <h2>Aktif derslerim</h2>
         {lessons.length === 0 ? <p className="muted">Atanmış ders yok.</p> : <div className="table-wrap"><table>
-          <thead><tr><th>Şube</th><th>Ders</th><th>Kişi</th><th>Günler</th><th>Saat</th><th>Bitiş</th></tr></thead>
-          <tbody>{lessons.map((l) => <tr key={l.id}><td>{branchName(l.branchId)}</td><td>{l.name}</td><td>{students.filter((s) => s.lessonId === l.id).length}/{l.capacity}</td><td>{dayNames(l.weekdays)}</td><td>{l.startTime}–{l.endTime}</td><td>{dateTr(l.endDate)}</td></tr>)}</tbody>
+          <thead><tr><th>Şube</th><th>Ders</th><th>Kişi</th><th colSpan={2}>Gün ve saat</th><th>Bitiş</th></tr></thead>
+          <tbody>{lessons.map((l) => <tr key={l.id}><td>{branchName(l.branchId)}</td><td>{l.name}</td><td>{students.filter((s) => s.lessonId === l.id).length}/{l.capacity}</td><td colSpan={2}>{scheduleLabel(l)}</td><td>{dateTr(l.endDate)}</td></tr>)}</tbody>
         </table></div>}
       </section>
       <section className="card">

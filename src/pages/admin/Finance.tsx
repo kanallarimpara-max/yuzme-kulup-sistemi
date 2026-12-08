@@ -4,10 +4,10 @@ import { Trash2 } from 'lucide-react';
 import { useSession } from '../../lib/session';
 import { db, useCollection } from '../../lib/store';
 import { toIso } from '../../lib/rules';
-import { financeInRange, periodRange, type Period } from '../../lib/finance';
+import { debtRows, financeInRange, periodRange, salaryRows, type Period } from '../../lib/finance';
 import { Link } from 'react-router-dom';
 import { dateTr, money, toKurus } from '../../lib/format';
-import type { Enrollment, Expense, Lesson, SalaryPayment, Student } from '../../lib/types';
+import type { Debt, Enrollment, Expense, Lesson, LessonPay, SalaryPayment, Student } from '../../lib/types';
 
 const PERIODS: [Period, string][] = [['gun', 'Bugün'], ['hafta', 'Bu hafta'], ['ay', 'Bu ay'], ['3ay', 'Son 3 ay'], ['ozel', 'Tarih aralığı'], ['tumu', 'Tümü']];
 
@@ -20,6 +20,10 @@ export default function Finance() {
   const salaries = useCollection<SalaryPayment>('salaries', scope);
   const lessons = useCollection<Lesson>('lessons', scope);
   const students = useCollection<Student>('students', scope);
+  const pays = useCollection<LessonPay>('lessonPay', scope);
+  const debts = useCollection<Debt>('debts', scope);
+  // Borç kartı süre süzgecinden bağımsızdır: bugün kalan toplam borç (antrenör maaşları + elle girilen borçlar).
+  const debtLeft = [...salaryRows(pays, lessons, salaries), ...debtRows(debts, expenses)].reduce((t, r) => t + Math.max(0, r.remainingKurus), 0);
   const [expense, setExpense] = useState({ title: '', category: 'Havuz kirası', date: toIso(new Date()), amount: '' });
   const [period, setPeriod] = useState<Period>('ay');
   const [custom, setCustom] = useState({ from: toIso(new Date()), to: toIso(new Date()) });
@@ -53,6 +57,7 @@ export default function Finance() {
         <article><span>Ödenen maaş</span><strong className="fit">{money(f.salaryKurus)}</strong></article>
         <article><span>Net kâr</span><strong className="fit">{money(f.profitKurus)}</strong></article>
         <article><span>Öğrenci sayısına göre gelir</span><strong className="fit">{money(expected)}</strong></article>
+        <article><span>Kalan borç</span><strong className="fit">{money(debtLeft)}</strong></article>
       </section>
       <section className="card"><h2>Aylık tahsilat ve gider</h2>
         {chart.length === 0 ? <p className="muted">Henüz finans hareketi yok.</p> : <div className="chart"><ResponsiveContainer width="100%" height="100%">

@@ -5,6 +5,7 @@ import { enrollmentScope, noticeScope, studentScope } from '../../lib/access';
 import { paymentSummary } from '../../lib/rules';
 import { dateTr, istanbulDate, money, setSummary } from '../../lib/format';
 import { nextLessonDate } from '../../lib/parentToday';
+import { slotsOn } from '../../lib/lessonSlots';
 import { usePeople } from '../../lib/people';
 import type { Enrollment, Lesson, Notice, RaceEntry, Renewal, Student, User, Workout } from '../../lib/types';
 
@@ -66,7 +67,7 @@ export default function ParentToday({ user }: { user: User }) {
           const next = lesson ? nextLessonDate(lesson, today, nowTime) : null;
           return <li key={s.id}>
             <strong>{next ? dayLabel(next, today) : '—'}</strong>
-            <span>{s.firstName}<small>{lesson ? `${lesson.name} · ${lesson.startTime}–${lesson.endTime}` : 'Ders bilgisi yok'}{coaches.find((u) => u.id === s.coachId)?.name ? ` · ${coaches.find((u) => u.id === s.coachId)!.name}` : ''}</small></span>
+            <span>{s.firstName}<small>{lesson ? `${lesson.name} · ${(next ? slotsOn(lesson, new Date(`${next}T12:00:00Z`).getUTCDay()).filter((x) => next !== today || x.endTime > nowTime) : []).map((x) => `${x.startTime}–${x.endTime}`).join(' + ') || `${lesson.startTime}–${lesson.endTime}`}` : 'Ders bilgisi yok'}{coaches.find((u) => u.id === s.coachId)?.name ? ` · ${coaches.find((u) => u.id === s.coachId)!.name}` : ''}</small></span>
             <em>{next ? dateTr(next) : 'Dönem bitti'}</em>
           </li>;
         })}</ul>

@@ -4,7 +4,7 @@ import { WEEKDAYS } from '../../lib/format';
 import type { AvailabilitySlot } from '../../lib/rules';
 import type { Lesson, User } from '../../lib/types';
 
-type Draft = { weekdays: number[]; startTime: string; endTime: string; startDate: string; endDate: string };
+type Draft = { weekdays: number[]; startTime: string; endTime: string; startDate: string; endDate: string; slots?: import('../../lib/lessonSlots').LessonSlot[] };
 
 /** Ders açarken seçilen antrenörün haftası: müsait, dolu (başka ders) ve bu formdaki ders. Ders kayıtları canlı gelir. */
 export function CoachWeekTable({ coaches, branchId, draft, slots, lessons, onPick }: { coaches: User[]; branchId: string; draft: Draft; slots: AvailabilitySlot[]; lessons: Lesson[]; onPick?: (coachId: string, weekday: number, hour: number) => void }) {
@@ -34,13 +34,13 @@ export function CoachWeekTable({ coaches, branchId, draft, slots, lessons, onPic
               // Müsait hücre forma gün ve saati yazar; seçili ders hücresi o günü kaldırır.
               const pickable = onPick && cell.state !== 'dolu' && (cell.state === 'musait' || cell.draft);
               return <td key={d.value}>{pickable
-                ? <button type="button" className={`${cls} pick`} title={cell.draft ? `${title} · kaldırmak için tıkla` : `${title} · forma yazmak için tıkla`} aria-label={cell.draft ? `${d.long} ${hour}:00 dersini kaldır` : `${d.long} ${hour}:00 saatinde ders aç`} onClick={() => onPick(coach.id, d.value, hour)}>{text}</button>
+                ? <button type="button" className={`${cls} pick`} title={cell.draft ? `${title} · seansı kaldırmak için tıkla` : `${title} · seans eklemek için tıkla`} aria-label={cell.draft ? `${d.long} ${hour}:00 seansını kaldır` : `${d.long} ${hour}:00 saatine seans ekle`} onClick={() => onPick(coach.id, d.value, hour)}>{text}</button>
                 : <span className={cls} title={title}>{text}</span>}</td>;
             })}
           </tr>
         ))}</tbody>
       </table></div>
-      {onPick && <p className="muted">Yeşil müsait hücreye tıkla: gün ve saat yukarıdaki forma yazılır, antrenör derse eklenir.</p>}
+      {onPick && <p className="muted">Yeşil müsait hücreye tıkla: o gün o saatte seans eklenir, antrenör derse eklenir. "Bu ders" hücresine tıklamak o seansı kaldırır. Aynı güne sabah ve akşam seansı ekleyebilirsin.</p>}
       <p className="muted legend"><span className="slot cell musait">✓</span> müsait <span className="slot cell dolu">Ders</span> dolu <span className="slot cell bos draft">Bu ders</span> açtığın ders <span className="slot cell dolu draft clash">Çakışma</span> aynı saatte başka dersi var</p>
     </div>
   );

@@ -3,8 +3,9 @@ import { useSession } from '../../lib/session';
 import { db, newId, useCollection } from '../../lib/store';
 import { lessonRole } from '../../lib/lessonRoles';
 import { applyDiscount, buildInstallments, toIso } from '../../lib/rules';
-import { dateTr, dayNames, money } from '../../lib/format';
+import { dateTr, money } from '../../lib/format';
 import type { Branch, Chat, DiscountCode, Lesson, PreReg, Student, TrainingModel, User } from '../../lib/types';
+import { scheduleLabel } from '../../lib/lessonSlots';
 
 export default function Registrations() {
   const { club } = useSession();
@@ -108,7 +109,7 @@ export default function Registrations() {
               const heads = next ? next.coachIds.filter((id) => lessonRole(next, id) === 'bas') : [];
               setCoachId(heads.length === 1 ? heads[0] : '');
               setCount(1);
-            }}><option value="">Seçin</option>{options.map((l) => <option key={l.id} value={l.id}>{l.name} · {dayNames(l.weekdays)} {l.startTime}</option>)}</select></label>
+            }}><option value="">Seçin</option>{options.map((l) => <option key={l.id} value={l.id}>{l.name} · {scheduleLabel(l)}</option>)}</select></label>
             <label>Sorumlu baş antrenör<select required value={coachId} onChange={(e) => setCoachId(e.target.value)}><option value="">Seçin</option>{lesson?.coachIds.filter((id) => lessonRole(lesson, id) === 'bas').map((id) => <option key={id} value={id}>{users.find((u) => u.id === id)?.name}</option>)}</select></label>
             <label>İndirim kodu<input value={code} onChange={(e) => setCode(e.target.value)} /></label>
             <label>Taksit sayısı<input type="number" min={1} max={lesson?.maxInstallments ?? 1} value={count} onChange={(e) => setCount(Math.min(Math.max(1, Number(e.target.value)), lesson?.maxInstallments ?? 1))} /></label>

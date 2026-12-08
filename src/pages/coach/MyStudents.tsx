@@ -2,10 +2,11 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { db, useCollection } from '../../lib/store';
 import { athleteRecordScope } from '../../lib/access';
 import { toIso } from '../../lib/rules';
-import { dateTr, dayNames } from '../../lib/format';
+import { dateTr } from '../../lib/format';
 import type { CoachComment } from '../../lib/types';
 import AttendanceReport from './AttendanceReport';
 import { useCoachData } from './useCoachData';
+import { scheduleLabel } from '../../lib/lessonSlots';
 
 export default function MyStudents() {
   const { user, clubId, lessons, students, branches, branchName, headFor } = useCoachData();
@@ -71,7 +72,7 @@ export default function MyStudents() {
         <tbody>{rows.map((s) => {
           const l = lessonOf(s.lessonId);
           const list = notesOf(s.id);
-          return <tr key={s.id}><td>{s.firstName} {s.lastName}</td><td>{l && branchName(l.branchId)}</td><td>{l?.name}</td><td>{l && `${dayNames(l.weekdays)} ${l.startTime}`}</td><td>{l && dateTr(l.endDate)}</td><td className="last-comment">{list[0] ? <>{list[0].text}<small>{dateTr(list[0].date)}</small></> : <span className="muted">Yorum yok</span>}</td><td><button onClick={() => { setCommentFor(s.id); setText(''); setStatus(''); setError(''); }}>Yorumlar ({list.length})</button></td></tr>;
+          return <tr key={s.id}><td>{s.firstName} {s.lastName}</td><td>{l && branchName(l.branchId)}</td><td>{l?.name}</td><td>{l && scheduleLabel(l)}</td><td>{l && dateTr(l.endDate)}</td><td className="last-comment">{list[0] ? <>{list[0].text}<small>{dateTr(list[0].date)}</small></> : <span className="muted">Yorum yok</span>}</td><td><button onClick={() => { setCommentFor(s.id); setText(''); setStatus(''); setError(''); }}>Yorumlar ({list.length})</button></td></tr>;
         })}</tbody>
       </table></div></section>
       <AttendanceReport lessons={lessons.filter((l) => !branchId || l.branchId === branchId)} students={students} lessonId={lessonId || undefined} />

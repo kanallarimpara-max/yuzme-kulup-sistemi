@@ -1,4 +1,5 @@
 // Arayüzden bağımsız iş kuralları. Para kuruş, süre milisaniye olarak tutulur.
+import { lessonSlots, slotsOn, type LessonSlot } from './lessonSlots.ts';
 
 export type IsoDate = string; // YYYY-MM-DD, yerel takvim günü
 
@@ -9,14 +10,18 @@ const parse = (d: IsoDate) => {
 };
 export const toIso = (d: Date): IsoDate => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-/** Haftanın günleri JS düzenindedir: 0 pazar, 1 pazartesi ... 6 cumartesi. */
+/**
+ * Haftanın günleri JS düzenindedir: 0 pazar, 1 pazartesi ... 6 cumartesi.
+ * Gün listesinde bir gün iki kez varsa (sabah ve akşam seansı) o tarih iki seans sayılır.
+ */
 export function lessonDates(start: IsoDate, weekdays: number[], sessionCount: number): IsoDate[] {
   if (!weekdays.length || sessionCount <= 0) return [];
-  const days = new Set(weekdays);
+  const per = new Map<number, number>();
+  for (const d of weekdays) per.set(d, (per.get(d) ?? 0) + 1);
   const out: IsoDate[] = [];
   const cursor = parse(start);
   while (out.length < sessionCount) {
-    if (days.has(cursor.getDay())) out.push(toIso(cursor));
+    for (let i = 0; i < (per.get(cursor.getDay()) ?? 0) && out.length < sessionCount; i += 1) out.push(toIso(cursor));
     cursor.setDate(cursor.getDate() + 1);
   }
   return out;
@@ -188,29 +193,33 @@ export function hourSlots(start: string, end: string): number[] {
 
 export type AvailabilitySlot = { coachId: string; branchId: string; weekday: number; hour: number };
 export type LessonTime = {
-  id?: string; coachIds: string[]; weekdays: number[]; startTime: string; endTime: string; startDate: string; endDate: string;
+  id?: string; coachIds: string[]; weekdays: number[]; startTime: string; endTime: string; startDate: string; endDate: string; slots?: LessonSlot[];
 };
 export type CoachFit = 'uygun' | 'musait-degil' | 'cakisiyor';
 
 export function coachFit(coachId: string, branchId: string, lesson: LessonTime, slots: AvailabilitySlot[], others: LessonTime[]): CoachFit {
+  const mine = lessonSlots(lesson);
   const busy = others.some((o) =>
-    o.id !== lesson.id && o.coachIds.includes(coachId) && o.weekdays.some((d) => lesson.weekdays.includes(d)) &&
-    o.startDate <= lesson.endDate && lesson.startDate <= o.endDate && timesOverlap(o.startTime, o.endTime, lesson.startTime, lesson.endTime));
+    o.id !== lesson.id && o.coachIds.includes(coachId) && o.startDate <= lesson.endDate && lesson.startDate <= o.endDate &&
+    lessonSlots(o).some((a) => mine.some((b) => a.weekday === b.weekday && timesOverlap(a.startTime, a.endTime, b.startTime, b.endTime))));
   if (busy) return 'cakisiyor';
-  const hours = hourSlots(lesson.startTime, lesson.endTime);
-  const free = lesson.weekdays.every((weekday) => hours.every((hour) =>
-    slots.some((s) => s.coachId === coachId && s.branchId === branchId && s.weekday === weekday && s.hour === hour)));
+  const free = mine.every((m) => hourSlots(m.startTime, m.endTime).every((hour) =>
+    slots.some((s) => s.coachId === coachId && s.branchId === branchId && s.weekday === m.weekday && s.hour === hour)));
   return free ? 'uygun' : 'musait-degil';
 }
 
-type DatedLesson = { id: string; weekdays: number[]; startTime: string; endTime: string; startDate: string; endDate: string };
+type DatedLesson = { id: string; weekdays: number[]; startTime: string; endTime: string; startDate: string; endDate: string; slots?: LessonSlot[] };
 
-/** Sistem saatine göre bugünkü dersler; şu an süren ders varsa `active` olur. */
+/**
+ * Sistem saatine göre bugünkü seanslar; şu an süren varsa `active` olur.
+ * Aynı gün iki seansı olan ders iki kez döner; her kopyada startTime/endTime o seansın saatidir.
+ */
 export function lessonsAt<T extends DatedLesson>(lessons: T[], now: Date) {
   const today = toIso(now);
   const time = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
   const todays = lessons
-    .filter((l) => l.weekdays.includes(now.getDay()) && l.startDate <= today && l.endDate >= today)
+    .filter((l) => l.startDate <= today && l.endDate >= today)
+    .flatMap((l) => slotsOn(l, now.getDay()).map((s): T => ({ ...l, startTime: s.startTime, endTime: s.endTime })))
     .sort((a, b) => a.startTime.localeCompare(b.startTime));
   const actives = todays.filter((l) => l.startTime <= time && time < l.endTime);
   return { today, time, todays, actives, active: actives[0] ?? null };
@@ -226,6 +235,11 @@ export function sessionDates(l: Pick<DatedLesson, 'weekdays' | 'startDate' | 'en
     cursor.setDate(cursor.getDate() + 1);
   }
   return out;
+}
+
+/** Dersin bütün seansları tarih ve saatle (aynı gün iki seans iki satır). */
+export function lessonSessions(l: Pick<DatedLesson, 'weekdays' | 'startDate' | 'endDate' | 'startTime' | 'endTime' | 'slots'>) {
+  return sessionDates(l).flatMap((date) => slotsOn(l, parse(date).getDay()).map((s) => ({ date, startTime: s.startTime, endTime: s.endTime })));
 }
 
 export type SessionState = 'kayitli' | 'girilmedi' | 'bekliyor';
