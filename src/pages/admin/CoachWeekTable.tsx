@@ -7,7 +7,7 @@ import type { Lesson, User } from '../../lib/types';
 type Draft = { weekdays: number[]; startTime: string; endTime: string; startDate: string; endDate: string };
 
 /** Ders açarken seçilen antrenörün haftası: müsait, dolu (başka ders) ve bu formdaki ders. Ders kayıtları canlı gelir. */
-export function CoachWeekTable({ coaches, branchId, draft, slots, lessons }: { coaches: User[]; branchId: string; draft: Draft; slots: AvailabilitySlot[]; lessons: Lesson[] }) {
+export function CoachWeekTable({ coaches, branchId, draft, slots, lessons, onPick }: { coaches: User[]; branchId: string; draft: Draft; slots: AvailabilitySlot[]; lessons: Lesson[]; onPick?: (coachId: string, weekday: number, hour: number) => void }) {
   const [picked, setPicked] = useState('');
   const coach = coaches.find((c) => c.id === picked) ?? coaches[0];
   if (!coach || !branchId) return <p className="muted">Antrenörün haftalık tablosu için şube seçin.</p>;
@@ -28,13 +28,19 @@ export function CoachWeekTable({ coaches, branchId, draft, slots, lessons }: { c
               const cell = grid[`${d.value}-${hour}`];
               const clash = cell.draft && cell.state === 'dolu';
               const label = cell.state === 'dolu' ? `Dolu: ${cell.lesson}` : cell.state === 'musait' ? 'Müsait' : '';
-              return <td key={d.value}><span className={`slot cell ${cell.state}${cell.draft ? ' draft' : ''}${clash ? ' clash' : ''}`} title={`${d.long} ${hour}:00 ${label}${cell.draft ? ' · bu ders' : ''}`}>
-                {clash ? 'Çakışma' : cell.state === 'dolu' ? cell.lesson : cell.draft ? 'Bu ders' : cell.state === 'musait' ? '✓' : ''}
-              </span></td>;
+              const cls = `slot cell ${cell.state}${cell.draft ? ' draft' : ''}${clash ? ' clash' : ''}`;
+              const text = clash ? 'Çakışma' : cell.state === 'dolu' ? cell.lesson : cell.draft ? 'Bu ders' : cell.state === 'musait' ? '✓' : '';
+              const title = `${d.long} ${hour}:00 ${label}${cell.draft ? ' · bu ders' : ''}`;
+              // Müsait hücre forma gün ve saati yazar; seçili ders hücresi o günü kaldırır.
+              const pickable = onPick && cell.state !== 'dolu' && (cell.state === 'musait' || cell.draft);
+              return <td key={d.value}>{pickable
+                ? <button type="button" className={`${cls} pick`} title={cell.draft ? `${title} · kaldırmak için tıkla` : `${title} · forma yazmak için tıkla`} aria-label={cell.draft ? `${d.long} ${hour}:00 dersini kaldır` : `${d.long} ${hour}:00 saatinde ders aç`} onClick={() => onPick(coach.id, d.value, hour)}>{text}</button>
+                : <span className={cls} title={title}>{text}</span>}</td>;
             })}
           </tr>
         ))}</tbody>
       </table></div>
+      {onPick && <p className="muted">Yeşil müsait hücreye tıkla: gün ve saat yukarıdaki forma yazılır, antrenör derse eklenir.</p>}
       <p className="muted legend"><span className="slot cell musait">✓</span> müsait <span className="slot cell dolu">Ders</span> dolu <span className="slot cell bos draft">Bu ders</span> açtığın ders <span className="slot cell dolu draft clash">Çakışma</span> aynı saatte başka dersi var</p>
     </div>
   );

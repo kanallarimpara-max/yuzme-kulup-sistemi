@@ -32,3 +32,18 @@ export function coachGrid(coachId: string, branchId: string, draft: Dated, slots
   }
   return grid;
 }
+
+const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const toMin = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + (m || 0); };
+
+/**
+ * Tablodaki hücreye tıklanınca formun gün ve saati: günü ekler, başlangıcı o saate kurar, ders süresini korur.
+ * Zaten seçili ders hücresine tıklanırsa o gün kaldırılır.
+ */
+export function pickSlot(cur: { weekdays: number[]; startTime: string; endTime: string }, weekday: number, hour: number) {
+  const start = hhmm(hour * 60);
+  if (cur.weekdays.includes(weekday) && cur.startTime === start) return { weekdays: cur.weekdays.filter((d) => d !== weekday), startTime: cur.startTime, endTime: cur.endTime };
+  const dur = toMin(cur.endTime) - toMin(cur.startTime);
+  const end = Math.min(hour * 60 + (dur > 0 ? dur : 60), 23 * 60 + 59);
+  return { weekdays: [...new Set([...cur.weekdays, weekday])].sort((a, b) => a - b), startTime: start, endTime: hhmm(end) };
+}

@@ -7,6 +7,7 @@ import { coachFit, lessonEndDate, toIso, type CoachFit } from '../../lib/rules';
 import { dateTr, dayNames, money, toKurus, WEEKDAYS } from '../../lib/format';
 import type { Availability, Branch, Lesson, Notice, TrainingModel, User } from '../../lib/types';
 import { CoachWeekTable } from './CoachWeekTable';
+import { pickSlot } from '../../lib/coachGrid';
 import { canBeHead, lessonRole, STAFF_LABEL, type StaffRole } from '../../lib/lessonRoles';
 
 const FIT: Record<CoachFit, { label: string; cls: string }> = {
@@ -133,7 +134,14 @@ export default function Lessons() {
           {form.coachIds.length > 0 && !hasHead && <p className="error" role="alert">Derste en az bir baş antrenör olmalı.</p>}
         </fieldset>
         <fieldset><legend>Antrenörün haftası</legend>
-          <CoachWeekTable coaches={form.coachIds.length ? coaches.filter((c) => form.coachIds.includes(c.id)) : coaches} branchId={form.branchId} draft={draft} slots={slots} lessons={lessons} />
+          <CoachWeekTable coaches={form.coachIds.length ? coaches.filter((c) => form.coachIds.includes(c.id)) : coaches} branchId={form.branchId} draft={draft} slots={slots} lessons={lessons} onPick={(coachId, weekday, hour) => {
+            const coach = coaches.find((c) => c.id === coachId);
+            setForm((f) => ({
+              ...f, ...pickSlot(f, weekday, hour),
+              coachIds: f.coachIds.includes(coachId) ? f.coachIds : [...f.coachIds, coachId],
+              roles: { ...f.roles, [coachId]: f.roles[coachId] ?? (coach && canBeHead(coach) ? 'bas' : 'yardimci') },
+            }));
+          }} />
         </fieldset>
         {!timeValid && <p className="error" role="alert">Bitiş saati başlangıçtan sonra olmalı.</p>}
         <div className="form-actions">

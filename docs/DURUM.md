@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Yayın: firestore+hosting, Worker (Terminal paneli), APK/EXE iş akışları ve indirme
+APK/EXE derlemesini indir
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Yayın: firestore+hosting, Worker (Terminal paneli), APK/EXE iş akışları ve 
 
 ## Son kayıtlar
 
+- 2026-12-08: Ders formu: antrenör haftası tablosunda müsait hücreye tıklayınca gün/saat forma yazılır, antrenör eklenir (pickSlot, 3 test). Web yayında.
 - 2026-12-08: Görev yetkileri tamam: athleteHead kuralı (kayıtlı antrenör yardımcıysa yazamaz) 544/544, headFor ekranda; tarayıcıda Borçlar ödeme, gelir gider süzgeci, ders tablosu, yardımcı/stajyer kısıtları denendi; MIMARI/HARITA güncel
 - 2026-12-08: Görev ekran kısıtları: derece, beceri, antrenman yazma/atama yalnız baş antrenör; ders analizi kaydı (sessionAnalyses) ve görüntüleme; stajyere kronometre yok; menü gizleme; students staffIds dizini. YAYINLANMADI.
 - 2026-12-08: Öğrencilerim: yorum girişi yalnız baş antrenöre (yardımcı/stajyer okur). YAYINLANMADI.

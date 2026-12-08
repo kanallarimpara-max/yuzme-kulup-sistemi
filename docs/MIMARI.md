@@ -236,7 +236,7 @@ npm run e2e                   # emülatör + kurgusal veri, 5175 portu
 | Kayıt formu ve tahsilat | `src/pages/secretary/Registrations.tsx`, `StudentsPayments.tsx` |
 | Borçlar, maaş satırları, gelir gider süzgeci | `src/lib/finance.ts` (`salaryRows`, `debtRows`, `periodRange`, `financeInRange`), `src/pages/admin/Debts.tsx`, `src/pages/admin/Finance.tsx` |
 | Ders görevleri ve yetkiler | `src/lib/lessonRoles.ts`, `src/pages/coach/useCoachData.ts`, `firestore.rules` (`lessonRole`, `athleteHead`) |
-| Ders açarken antrenör haftası tablosu | `src/lib/coachGrid.ts`, `src/pages/admin/CoachWeekTable.tsx`, `src/pages/admin/Lessons.tsx` |
+| Ders açarken antrenör haftası tablosu (müsait hücreye tıklayınca gün/saat forma yazılır: `pickSlot`) | `src/lib/coachGrid.ts`, `src/pages/admin/CoachWeekTable.tsx`, `src/pages/admin/Lessons.tsx` |
 | Kronometre | `src/lib/timer.ts`, `src/pages/TimerDisplay.tsx`, `TimerControl.tsx`, `useTimerDoc.ts`, `src/lib/clock.ts` |
 | Kredi, market, pazar | `src/lib/credits.ts`, `src/pages/Market.tsx`, `coach/Wallet.tsx`, `coach/WorkoutStore.tsx`, `super/CreditAdmin.tsx` |
 | Sohbet, arama | `src/pages/Chat.tsx`, `src/lib/call.ts`, `src/lib/groupCall.ts` |
