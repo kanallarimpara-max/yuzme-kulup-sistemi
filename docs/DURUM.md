@@ -40,6 +40,7 @@ APK/EXE derlemelerini indirip denetle
 
 ## Son kayıtlar
 
+- 2026-12-08: Taksit hatırlatması: yönetici Kayıt ve ödeme ayarlarında saati (06:00-22:00) ve vadeden kaç gün önce (yok, 1-7, 10, 14) seçer. Worker saat başı çalışır, yalnız saati gelen kulübün kayıtlarını okur (reminderClubs). Kural: reminderHour 0-23, reminderDaysBefore 0-14, yalnız yönetici (557/557). 247 test, 62+38 worker. Web, kurallar, Worker yayında.
 - 2026-12-08: Yarış takvimi: federasyon aralık verdiğinde (il vizesi, 1-31 Ekim gibi) yönetici/antrenör yarış günlerini seçer (5 günden uzun aralıkta gün seçici, Günleri değiştir); takvim ve sezon planı yalnız seçilen günleri kapatır. Kural: günler aralık dışına çıkamaz, aralık değişmez (552/552). 245 test, 62+38 worker. Web ve kurallar yayında.
 - 2026-12-08: Tam test turu (tüm roller): indirim kodu i/İ/I eşleşme hatası düzeltildi (discountKey, 2 test); Personel/Kayıt ayarları/Öğrenciler eski başarı mesajı temizleniyor; Duyurular gönderilen bildirimi belirtiyor; yoklama raporunda saat yalnız farklı saatli derste; antrenman ders günü değilse uyarı; Seans ekle sıradaki güne geçer, telefonda seans satırı düzeni. Web yayında. 240 test, 544 kural, 62+38 worker.
 - 2026-12-08: İndirim kodları, ön kayıt ödeme türleri ve taksit hatırlatması Personel ekranından yeni Kayıt ve ödeme ayarları sayfasına (/kayit-ayarlari, Kulüp menüsü) taşındı; Personel ekranı form + liste. Web yayında.

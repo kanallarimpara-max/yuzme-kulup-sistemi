@@ -424,19 +424,23 @@ const checks = [
     assert.equal(trToday(at), '2026-11-26');
     const inst = (no, dueDate, paid) => ({ mapValue: { fields: { no: { integerValue: String(no) }, dueDate: str(dueDate), amountKurus: { integerValue: '150000' }, ...(paid ? { paidAt: str(paid) } : {}) } } });
     const enr = (id, clubId, parentId, items) => ({ document: { name: `x/enrollments/${id}`, fields: { clubId: str(clubId), studentId: str('s1'), parentId: str(parentId), installments: { arrayValue: { values: items } } } } });
-    const written = []; const pushed = []; const existing = new Set(['odeme-e2-1-bugun']);
+    const written = []; const pushed = []; const queried = []; const existing = new Set(['odeme-e2-1-bugun']);
     globalThis.fetch = async (url, init = {}) => {
       const u = String(url);
       if (u === 'https://oauth2.googleapis.com/token') return Response.json({ access_token: 't', expires_in: 3600 });
-      if (u.includes('/clubs?')) return Response.json({ documents: [{ name: 'x/clubs/c1', fields: {} }, { name: 'x/clubs/kapali', fields: { reminderOff: { booleanValue: true } } }] });
+      if (u.includes('/clubs?')) return Response.json({ documents: [{ name: 'x/clubs/c1', fields: {} }, { name: 'x/clubs/kapali', fields: { reminderOff: { booleanValue: true } } }, { name: 'x/clubs/c2', fields: { reminderHour: { integerValue: '14' }, reminderDaysBefore: { integerValue: '7' } } }] });
       if (u.endsWith(':runQuery')) {
         const q = JSON.parse(init.body).structuredQuery;
-        if (q.from[0].collectionId === 'enrollments') return Response.json([
+        if (q.from[0].collectionId === 'enrollments') {
+          queried.push(q.where.fieldFilter.value.arrayValue.values.map((v) => v.stringValue));
+          return Response.json([
           enr('e1', 'c1', 'p1', [inst(1, '2026-11-01', '2026-11-01'), inst(2, '2026-11-28'), inst(3, '2026-12-28')]),
           enr('e2', 'c1', 'p2', [inst(1, '2026-11-26')]),
           enr('e3', 'kapali', 'p3', [inst(1, '2026-11-26')]),
           enr('e4', 'c1', 'p4', [inst(1, '2026-08-01')]),
-        ]);
+          enr('e5', 'c2', 'p5', [inst(1, '2026-12-03')]),
+        ].filter((r) => q.where.fieldFilter.value.arrayValue.values.some((v) => v.document === undefined && v.stringValue === r.document.fields.clubId.stringValue)));
+        }
         return Response.json([{ document: { name: 'x/pushTokens/p1', fields: { uid: str('p1'), token: str('tok1'), platform: str('android') } } }]);
       }
       if (u.endsWith(':batchGet')) return Response.json([{ found: { name: 'x/students/s1', fields: { firstName: str('Ayşe'), lastName: str('Yılmaz') } } }]);
@@ -456,7 +460,15 @@ const checks = [
       assert.equal(out.written, 1);
       assert.equal(pushed.length, 1);
       assert.ok(!JSON.stringify(pushed[0]).includes('Ayşe'), 'kapalı uygulama bildiriminde ad olmamalı');
-      assert.equal(REMINDER_CRON, '0 6 * * *');
+      assert.deepEqual(queried, [['c1']], 'yalnız saati gelen kulübün kayıtları okunur');
+      assert.equal(REMINDER_CRON, '0 * * * *');
+      written.length = 0; queried.length = 0;
+      await sendPaymentReminders(env, Date.parse('2026-11-26T11:00:00Z'));
+      assert.deepEqual(queried, [['c2']]);
+      assert.deepEqual(written.map((w) => w.name.split('/').pop()), ['odeme-e5-1-yaklasan'], 'c2 vadeye 7 gün kala, 14:00 Türkiye saatinde');
+      written.length = 0; queried.length = 0;
+      await sendPaymentReminders(env, Date.parse('2026-11-26T03:00:00Z'));
+      assert.deepEqual(queried, [], 'saati gelen kulüp yoksa kayıt okunmaz');
     } finally { globalThis.fetch = real; }
   }],
   ['Aylık rapor bildirimi: her veliye geçen ay için bir kez, iki çocuklu veliye tek bildirim', async () => {

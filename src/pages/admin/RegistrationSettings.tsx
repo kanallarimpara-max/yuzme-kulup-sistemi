@@ -5,8 +5,12 @@ import { useSession } from '../../lib/session';
 import { db, useCollection } from '../../lib/store';
 import type { DiscountCode } from '../../lib/types';
 import { discountKey } from '../../lib/discountCode';
+import { reminderDaysBefore, reminderHour } from '../../lib/reminders';
 
 const METHODS = ['Kredi kartı', 'Nakit', 'EFT / Havale'];
+const HOURS = Array.from({ length: 17 }, (_, i) => i + 6);
+const DAYS_BEFORE = [0, 1, 2, 3, 4, 5, 6, 7, 10, 14];
+const hh = (h: number) => `${String(h).padStart(2, '0')}:00`;
 
 /** Yönetici: indirim kodları, ön kayıtta sunulan ödeme türleri ve otomatik taksit hatırlatması. */
 export default function RegistrationSettings() {
@@ -31,6 +35,14 @@ export default function RegistrationSettings() {
     setCode({ code: '', type: 'percent', value: 10 });
     setStatus('İndirim kodu oluşturuldu.');
   };
+  const hour = reminderHour(club);
+  const before = reminderDaysBefore(club);
+  const saveReminder = async (patch: { reminderHour?: number; reminderDaysBefore?: number }) => {
+    setError('');
+    setStatus('');
+    await db.update('clubs', club.id, patch);
+    setStatus('Hatırlatma ayarı kaydedildi.');
+  };
   const toggleMethod = (m: string) => db.update('clubs', club.id, { paymentMethods: methods.includes(m) ? methods.filter((x) => x !== m) : [...methods, m] });
 
   return (
@@ -54,8 +66,16 @@ export default function RegistrationSettings() {
             <div className="chips">{METHODS.map((m) => <button type="button" key={m} className={methods.includes(m) ? 'chip on' : 'chip'} aria-pressed={methods.includes(m)} onClick={() => toggleMethod(m)}>{m}</button>)}</div>
           </section>
           <section className="card stack"><h2>Taksit hatırlatması</h2>
-            <label className="check"><input type="checkbox" checked={!club.reminderOff} onChange={(e) => db.update('clubs', club.id, { reminderOff: !e.target.checked })} /><span>Veliye her sabah 09:00'da otomatik hatırlat</span></label>
-            <p className="muted">Vadeye 3 gün kala, vade günü ve gecikmede birer kez bildirim gider. 30 günden eski gecikmeler için Öğrenciler ekranındaki Hatırlat düğmesini kullanın.</p>
+            <label className="check"><input type="checkbox" checked={!club.reminderOff} onChange={(e) => db.update('clubs', club.id, { reminderOff: !e.target.checked })} /><span>Veliye otomatik hatırlat</span></label>
+            <div className="form-grid">
+              <label>Saat<select disabled={club.reminderOff} value={hour} onChange={(e) => saveReminder({ reminderHour: Number(e.target.value) })}>
+                {(HOURS.includes(hour) ? HOURS : [...HOURS, hour].sort((a, b) => a - b)).map((h) => <option key={h} value={h}>{hh(h)}</option>)}
+              </select></label>
+              <label>Vadeden önce<select disabled={club.reminderOff} value={before} onChange={(e) => saveReminder({ reminderDaysBefore: Number(e.target.value) })}>
+                {DAYS_BEFORE.map((d) => <option key={d} value={d}>{d === 0 ? 'Önceden hatırlatma yok' : `${d} gün önce`}</option>)}
+              </select></label>
+            </div>
+            <p className="muted">{club.reminderOff ? 'Otomatik hatırlatma kapalı.' : `Her gün saat ${hh(hour)} (Türkiye saati) kontrol edilir: ${before ? `vadeye ${before} gün kala, ` : ''}vade günü ve gecikmede birer kez bildirim gider.`} 30 günden eski gecikmeler için Öğrenciler ekranındaki Hatırlat düğmesini kullanın.</p>
           </section>
         </section>
       </div>

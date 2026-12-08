@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dueReminders, reminderStage, reminderText, tl } from './reminders';
+import { dueReminders, reminderClubs, reminderStage, reminderText, tl } from './reminders';
 
 describe('taksit hatırlatma', () => {
   it('vadeye göre doğru aşamayı seçer', () => {
@@ -34,5 +34,23 @@ describe('taksit hatırlatma', () => {
     expect(t.title).toBe('Taksit ödemesi gecikti');
     expect(t.body).toContain('Ali Kaya · 2/4. taksit · 2.500,50 TL · vade 20.11.2026');
     expect(t.body).toContain('6 gün geçti');
+  });
+  it('yöneticinin seçtiği gün sayısı kadar önce hatırlatır', () => {
+    expect(reminderStage('2026-12-03', '2026-11-26', 7)).toBe('yaklasan');
+    expect(reminderStage('2026-12-03', '2026-11-26')).toBeNull();
+    expect(reminderStage('2026-11-27', '2026-11-26', 0)).toBeNull();
+    expect(reminderStage('2026-11-26', '2026-11-26', 0)).toBe('bugun');
+    const base = { studentId: 's', parentId: 'p', installments: [{ no: 1, dueDate: '2026-12-03', amountKurus: 100 }] };
+    const list = dueReminders([{ id: 'a', clubId: 'erken', ...base }, { id: 'b', clubId: 'c', ...base }], '2026-11-26', [], { erken: 7 });
+    expect(list.map((r) => r.id)).toEqual(['odeme-a-1-yaklasan']);
+  });
+  it('yalnız saati gelen ve hatırlatması açık kulüpler seçilir', () => {
+    const clubs = [
+      { id: 'varsayilan' }, { id: 'oglen', reminderHour: 14, reminderDaysBefore: 5 },
+      { id: 'kapali', reminderOff: true }, { id: 'bozuk', reminderHour: 99, reminderDaysBefore: -2 },
+    ];
+    expect(reminderClubs(clubs, 9)).toEqual({ clubIds: ['varsayilan', 'bozuk'], daysBefore: { varsayilan: 3, bozuk: 3 } });
+    expect(reminderClubs(clubs, 14)).toEqual({ clubIds: ['oglen'], daysBefore: { oglen: 5 } });
+    expect(reminderClubs(clubs, 3)).toEqual({ clubIds: [], daysBefore: {} });
   });
 });

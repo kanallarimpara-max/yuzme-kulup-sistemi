@@ -1,6 +1,6 @@
-// Her sabah 09:00'da (Türkiye) vadesi yaklaşan ve geciken taksitler için veliye uygulama içi bildirim yazar
+// Saatte bir çalışır; yöneticinin seçtiği saatte (varsayılan 09:00, Türkiye) ve seçtiği gün kala vadesi yaklaşan ve geciken taksitler için veliye uygulama içi bildirim yazar
 // ve kapalı uygulamaya kısa bir uyarı gönderir. Bildirim kimliği sabit olduğu için aynı hatırlatma iki kez gitmez.
-import { dueReminders, monthName, reminderText } from '../src/lib/reminders.ts';
+import { dueReminders, monthName, reminderClubs, reminderText } from '../src/lib/reminders.ts';
 import { firestoreToken } from './push.js';
 
 // Ücretsiz Worker çağrı başına 50 alt istekle sınırlıdır: okuma ve yazma 5, cihaz sorgusu en çok 2, gönderim en çok 35.
@@ -23,6 +23,8 @@ const idOf = (name) => name.split('/').pop();
 
 /** Türkiye saatine göre bugünün tarihi (UTC+3, yaz saati yok). */
 export const trToday = (at) => new Date(at + 3 * 3600000).toISOString().slice(0, 10);
+/** Türkiye saatine göre şu anki saat (0-23). */
+export const trHour = (at) => new Date(at + 3 * 3600000).getUTCHours();
 
 export async function sendPaymentReminders(env, at = Date.now()) {
   if (!env.FIREBASE_SERVICE_ACCOUNT) return { written: 0, sent: 0 };
@@ -30,18 +32,25 @@ export async function sendPaymentReminders(env, at = Date.now()) {
   const base = `projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents`;
   const root = `https://firestore.googleapis.com/v1/${base}`;
 
-  // Hatırlatmayı kapatan kulüpler atlanır.
-  const clubsRes = await fetch(`${root}/clubs?pageSize=300&mask.fieldPaths=reminderOff`, { headers: auth });
+  // Yalnız hatırlatması açık ve saati şimdi olan kulüplerin kayıtları okunur; saati gelen kulüp yoksa hiç okunmaz.
+  const clubsRes = await fetch(`${root}/clubs?pageSize=300&mask.fieldPaths=reminderOff&mask.fieldPaths=reminderHour&mask.fieldPaths=reminderDaysBefore`, { headers: auth });
   if (!clubsRes.ok) return { written: 0, sent: 0 };
-  const skip = ((await clubsRes.json()).documents ?? []).filter((d) => docFields(d).reminderOff === true).map((d) => idOf(d.name));
+  const clubs = ((await clubsRes.json()).documents ?? []).map((d) => ({ id: idOf(d.name), ...docFields(d) }));
+  const { clubIds, daysBefore } = reminderClubs(clubs, trHour(at));
+  if (!clubIds.length) return { written: 0, sent: 0 };
 
-  const q = await fetch(`${root}:runQuery`, {
-    method: 'POST', headers: auth,
-    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'enrollments' }], select: { fields: ['clubId', 'studentId', 'parentId', 'installments'].map((fieldPath) => ({ fieldPath })) } } }),
-  });
-  if (!q.ok) return { written: 0, sent: 0 };
-  const enrollments = (await q.json()).filter((r) => r.document).map((r) => ({ id: idOf(r.document.name), ...docFields(r.document) }));
-  const reminders = dueReminders(enrollments, trToday(at), skip);
+  const enrollments = [];
+  for (let i = 0; i < clubIds.length; i += IN_LIMIT) {
+    const q = await fetch(`${root}:runQuery`, {
+      method: 'POST', headers: auth,
+      body: JSON.stringify({ structuredQuery: {
+        from: [{ collectionId: 'enrollments' }], select: { fields: ['clubId', 'studentId', 'parentId', 'installments'].map((fieldPath) => ({ fieldPath })) },
+        where: { fieldFilter: { field: { fieldPath: 'clubId' }, op: 'IN', value: { arrayValue: { values: clubIds.slice(i, i + IN_LIMIT).map((v) => ({ stringValue: v })) } } } },
+      } }),
+    });
+    if (q.ok) enrollments.push(...(await q.json()).filter((r) => r.document).map((r) => ({ id: idOf(r.document.name), ...docFields(r.document) })));
+  }
+  const reminders = dueReminders(enrollments, trToday(at), [], daysBefore);
   if (!reminders.length) return { written: 0, sent: 0 };
 
   const studentIds = [...new Set(reminders.map((r) => r.studentId).filter(Boolean))];

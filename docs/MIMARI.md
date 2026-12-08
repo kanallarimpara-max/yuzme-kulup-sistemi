@@ -147,7 +147,7 @@ Kurallardaki yardımcılar: `isSuper()`, `inClub(clubId)`, `hasRole(clubId, role
 
 ## 9. Cloudflare Worker (`worker/`)
 
-`worker/index.js` yönlendirici. `wrangler.toml`: Workers AI bağlaması, cron `* * * * *` (TYF canlı yarış), `0 6 * * *` (09:00 taksit hatırlatma), `0 6 1 * *` (aylık rapor bildirimi).
+`worker/index.js` yönlendirici. `wrangler.toml`: Workers AI bağlaması, cron `* * * * *` (TYF canlı yarış), `0 * * * *` (saat başı taksit hatırlatma; her kulüp `clubs.reminderHour` saatinde ve `reminderDaysBefore` gün kala işlenir, varsayılan 09:00 ve 3 gün; `reminderClubs` / `src/lib/reminders.ts`), `0 6 1 * *` (aylık rapor bildirimi).
 
 | Uç | Dosya | İş |
 | --- | --- | --- |
@@ -235,7 +235,7 @@ npm run e2e                   # emülatör + kurgusal veri, 5175 portu
 | Ders tarihleri, taksit, faiz, indirim | `src/lib/rules.ts` |
 | Kayıt formu ve tahsilat | `src/pages/secretary/Registrations.tsx`, `StudentsPayments.tsx` |
 | Borçlar, maaş satırları, gelir gider süzgeci | `src/lib/finance.ts` (`salaryRows`, `debtRows`, `periodRange`, `financeInRange`), `src/pages/admin/Debts.tsx`, `src/pages/admin/Finance.tsx` |
-| Kayıt ve ödeme ayarları (indirim kodları, ön kayıt ödeme türleri, taksit hatırlatması; Kulüp menüsü) | `src/pages/admin/RegistrationSettings.tsx` (`/kayit-ayarlari`) |
+| Kayıt ve ödeme ayarları (indirim kodları, ön kayıt ödeme türleri, taksit hatırlatması saati ve kaç gün önce; Kulüp menüsü) | `src/pages/admin/RegistrationSettings.tsx` (`/kayit-ayarlari`), `src/lib/reminders.ts`, `worker/reminders.js` |
 | Ders görevleri ve yetkiler | `src/lib/lessonRoles.ts`, `src/pages/coach/useCoachData.ts`, `firestore.rules` (`lessonRole`, `athleteHead`) |
 | Ders seansları (gün+saat listesi, sabah/akşam) | `src/lib/lessonSlots.ts`, `src/lib/rules.ts` (`lessonsAt`, `coachFit`, `lessonSessions`) |
 | Kulüp yarış takvimi; federasyon aralık verdiğinde (ör. il vizesi, 1-31 Ekim) yarış günlerini seçme (`days`, `windowStart/windowEnd`; 5 günden uzun aralıkta seçici açılır, "Günleri değiştir") | `src/lib/raceDays.ts`, `src/pages/RaceCalendar.tsx`, `firestore.rules` (`clubRaces`, `pickedInWindow`); test: `raceDays.test.ts`, `scripts/kural-testi.mjs` |

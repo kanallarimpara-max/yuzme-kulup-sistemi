@@ -30,8 +30,10 @@ export type Post = Row & {
 export type PreRegLook = { eyebrow: string; color: string; title: string; description: string; logoUrl: string; videoUrl: string };
 export type Club = Row & {
   name: string; logoUrl?: string; color: string; slug: string; paymentMethods?: string[]; preRegLook?: Partial<PreRegLook>;
-  /** true ise Worker her sabah veliye taksit hatırlatması göndermez. */
+  /** true ise Worker veliye taksit hatırlatması göndermez. */
   reminderOff?: boolean;
+  /** Hatırlatma saati (Türkiye, 0-23; yoksa 9) ve vadeden kaç gün önce (0-14; yoksa 3). */
+  reminderHour?: number; reminderDaysBefore?: number;
 };
 /** Antrenör maaşı herkese açık ders kaydından ayrı tutulur. */
 /** Kişi başı kayıt `lessonId_uid` (lessonId, coachId dolu); eski kayıt `lessonId` ve bütün görevliler. */

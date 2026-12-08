@@ -208,8 +208,8 @@ export function completeText(text, finishReason) {
   return clean.slice(0, clean.lastIndexOf('\n')).trim();
 }
 
-/** Her gün 06:00 UTC = 09:00 Türkiye. wrangler.toml ile aynı olmalı. */
-export const REMINDER_CRON = '0 6 * * *';
+/** Saat başı; her kulüp kendi seçtiği saatte işlenir (reminderClubs). wrangler.toml ile aynı olmalı. */
+export const REMINDER_CRON = '0 * * * *';
 /** Her ayın 1'i 06:00 UTC: velilere geçen ayın raporu hazır bildirimi. */
 export const REPORT_CRON = '0 6 1 * *';
 
