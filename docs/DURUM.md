@@ -40,6 +40,7 @@ Kullanici onayi sonrasi hesap acilinca ozur Reels'ini paylas
 
 ## Son kayıtlar
 
+- 2026-12-08: Instagram: ozur Reels kareleri tam sigacak sekilde (panel kart + telefon cercevesi)
 - 2026-12-08: Instagram: ozur Reels taslagi (ozur-reels.mjs, ozur-muzik.mjs), paylasilmadi
 - 2026-12-08: Instagram: ozur Reels taslak metni ve AI konumlandirma notu
 - 2026-12-08: Instagram 8.12: CEYAK'a yorum+DM; 18.40'ta hesap askıya alındı (doğrulama selfie'si), tüm işler durduruldu

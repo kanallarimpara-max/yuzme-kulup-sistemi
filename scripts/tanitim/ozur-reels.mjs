@@ -16,17 +16,22 @@ const BEAT = 60 / 140; const DROP = 3.0; const CUT = BEAT * 2;
 const font = (family, file, weight) => `@font-face{font-family:"${family}";font-weight:${weight};src:url(data:font/woff2;base64,${readFileSync(resolve('src/assets/fonts', file)).toString('base64')}) format("woff2")}`;
 const FONTS = [400, 500, 600].flatMap((w) => [font('Plex', `plex-sans-latin-ext-${w}.woff2`, w), font('Plex', `plex-sans-latin-${w}.woff2`, w)]).join('');
 const img = (f) => `data:image/png;base64,${readFileSync(resolve('tanitim-videolari/kaynak/ekran', f)).toString('base64')}`;
-const SRC = { aidat: img('reel-aidat-masaustu.png'), analiz: img('film-ders-analizi.png'), krono: img('film-krono-ekran.png'), perf: img('film-veli-performans.png') };
+const SRC = { aidat: img('reel-aidat-masaustu.png'), tablet: img('tablet-ders-analizi.png'), mAnaliz: img('reel-ders-analizi-tam.png'), mKrono: img('reel-krono-ekran.png'), mPerf: img('reel-veli-performans-tam.png') };
+// PNG başlığından genişlik ve yükseklik
+const SIZE = Object.fromEntries(Object.entries({ tablet: 'tablet-ders-analizi.png', mAnaliz: 'reel-ders-analizi-tam.png', mKrono: 'reel-krono-ekran.png', mPerf: 'reel-veli-performans-tam.png' })
+  .map(([k, f]) => { const b = readFileSync(resolve('tanitim-videolari/kaynak/ekran', f)); return [k, [b.readUInt32BE(16), b.readUInt32BE(20)]]; }));
 const INK = '#2fd0e3';
 
-// Vuruş sahneleri: kaynak görüntüden kırpılan bölge (x, y, w, h) ve büyük etiket.
+// Vuruş sahneleri. card: tek panel, kenarlarıyla birlikte tam sığar (x, y, w, h).
+// phone: telefon ekran görüntüsü, tam genişlikte telefon çerçevesinde, from -> to kaydırılır.
+// Telefon görüntülerinde 1845-2005 arası sabit alt menü var, o aralık gösterilmez.
 const CUTS = [
-  { src: 'analiz', box: [1140, 376, 742], label: ['Yapay zekâ', 'antrenmanı yazar.'] },
-  { src: 'analiz', box: [1150, -30, 420], label: ['Her sporcu', 'baraja yüzde kaç uzak?'] },
-  { src: 'analiz', box: [385, 590, 700], label: ['Grubun ve sporcunun', 'raporu hazır.'] },
-  { src: 'krono', box: [0, 0, 960], label: ['Her kulvara', 'ayrı kronometre.'] },
+  { card: 'tablet', box: [1081, 392, 652, 655], label: ['Yapay zekâ', 'antrenmanı yazar.'] },
+  { phone: 'mAnaliz', from: 2050, to: 2450, label: ['Her sporcu', 'baraja yüzde kaç uzak?'] },
+  { phone: 'mAnaliz', from: 3750, to: 3940, label: ['Grubun ve sporcunun', 'raporu hazır.'] },
+  { phone: 'mKrono', from: 0, to: 0, label: ['Her kulvara', 'ayrı kronometre.'] },
   { watch: true, label: ['Akıllı saat verisi', 'analize girer.'] },
-  { src: 'perf', box: [372, 380, 660], label: ['Gelişim', 'gözünün önünde.'] },
+  { phone: 'mPerf', from: 0, to: 420, label: ['Gelişim', 'gözünün önünde.'] },
 ];
 const T_ASK = DROP + 1 + CUTS.length * CUT; // sorunun başladığı an
 const T_END = T_ASK + 1.6;
@@ -41,11 +46,13 @@ const html = `<html lang="tr"><meta charset="utf-8"><style>${FONTS}
 #apology .bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(10px) brightness(.28) grayscale(1)}
 #apology .rec{position:absolute;left:90px;top:200px;font-size:38px;letter-spacing:5px;color:#ff3b30;font-weight:600}
 #slam{background:#e30a17}
-#slam .shot{position:absolute;left:-60px;top:760px;width:1200px;height:820px;background-size:cover;background-position:left top;border-radius:30px;transform:rotate(-6deg);filter:grayscale(.6) brightness(.8);box-shadow:0 40px 80px #0008}
-#slam .strike{position:absolute;left:-40px;top:1140px;width:1160px;height:44px;background:#fff;transform:rotate(-6deg);transform-origin:left center}
+#slam .shot{position:absolute;left:70px;top:800px;width:940px;height:643px;background-size:100% 100%;border-radius:30px;transform:rotate(-6deg);filter:grayscale(.6) brightness(.8);box-shadow:0 40px 80px #0008}
+#slam .strike{position:absolute;left:40px;top:1100px;width:1000px;height:44px;background:#fff;transform:rotate(-6deg);transform-origin:left center}
 #slam h1{position:absolute;left:70px;right:70px;top:200px;margin:0;font-size:132px;line-height:.95;letter-spacing:-5px;font-weight:600}
 #cut{background:#071824}
-#cut .frame{position:absolute;left:40px;width:1000px;top:640px;border-radius:34px;overflow:hidden;border:4px solid ${INK};box-shadow:0 0 0 14px #2fd0e322,0 50px 100px #000a;background-repeat:no-repeat}
+#cut .frame{position:absolute;border-radius:28px;overflow:hidden;border:4px solid ${INK};box-shadow:0 0 0 14px #2fd0e322,0 50px 100px #000a;background-repeat:no-repeat}
+#cut .phone{position:absolute;left:230px;top:560px;width:620px;height:1272px;border-radius:72px;border:16px solid #02080d;background-color:#0b1a26;background-repeat:no-repeat;box-shadow:0 0 0 4px #2fd0e366,0 60px 120px #000c;overflow:hidden}
+#cut .phone::before{content:"";position:absolute;left:50%;top:14px;width:130px;height:34px;margin-left:-65px;border-radius:20px;background:#02080d;z-index:2}
 #cut h2{position:absolute;left:70px;right:70px;top:230px;margin:0;font-size:104px;line-height:1;letter-spacing:-4px;font-weight:600}
 #cut h2 b{color:${INK};font-weight:600;display:block}
 #cut .n{position:absolute;left:70px;top:150px;font-size:34px;letter-spacing:6px;color:${INK};font-weight:600}
@@ -67,7 +74,7 @@ const html = `<html lang="tr"><meta charset="utf-8"><style>${FONTS}
 <div id="apology" class="layer"><div class="bg" style="background-image:url(${SRC.aidat})"></div><div class="rec">● KULVAR360 EKİBİNDEN AÇIKLAMA</div>
   <div class="q"><span>Sizden</span> <span>özür</span> <span>dileriz.</span></div><div class="s"></div></div>
 <div id="slam" class="layer"><div class="shot" style="background-image:url(${SRC.aidat})"></div><div class="strike"></div><h1>Sadece aidat<br>programı<br>değiliz.</h1></div>
-<div id="cut" class="layer"><div class="n"></div><h2></h2><div class="frame"></div><div class="watch" style="display:none">
+<div id="cut" class="layer"><div class="n"></div><h2></h2><div class="frame"></div><div class="phone"></div><div class="watch" style="display:none">
   <div><small>NABIZ</small><strong>168</strong></div><div><small>OKSİJEN</small><strong>%97</strong></div>
   <div><small>TUR</small><strong>24</strong></div><div><small>KALORİ</small><strong>412</strong></div></div></div>
 <div id="ask" class="layer"><h1></h1></div>
@@ -75,7 +82,7 @@ const html = `<html lang="tr"><meta charset="utf-8"><style>${FONTS}
   <h2>Yüzme antrenörünün<br>yapay zekâ asistanı.<br><span style="font-size:46px;color:#9fc3d0">Aidat takibi de içinde.</span></h2><div class="pill">2 hafta ücretsiz</div><div class="handle">@kulvar.360</div></div>
 <div id="flash"></div>
 <script>
-const SRC=${JSON.stringify(SRC)}, CUTS=${JSON.stringify(CUTS)};
+const SRC=${JSON.stringify(SRC)}, SIZE=${JSON.stringify(SIZE)}, CUTS=${JSON.stringify(CUTS)};
 const DROP=${DROP}, CUT=${CUT}, T_ASK=${T_ASK}, T_END=${T_END}, BEAT=${BEAT};
 const $=(s)=>document.querySelector(s);
 const show=(id)=>document.querySelectorAll('.layer').forEach(l=>l.style.display=l.id===id?'block':'none');
@@ -94,7 +101,7 @@ window.render=(t)=>{
     show('slam'); const k=t-DROP;
     flash=Math.max(0,1-k/0.18);
     $('#slam h1').style.transform='scale('+(1.35-0.35*ease(k/0.2))+')';
-    $('#slam .strike').style.width=(1160*ease((k-0.25)/0.25))+'px';
+    $('#slam .strike').style.width=(1000*ease((k-0.25)/0.25))+'px';
     $('#slam .shot').style.transform='rotate(-6deg) translateX('+(Math.sin(k*70)*Math.max(0,1-k/0.3)*18)+'px)';
   } else if(t<T_ASK){
     show('cut'); const i=Math.min(CUTS.length-1,Math.floor((t-DROP-1)/CUT)); const c=CUTS[i]; const k=(t-DROP-1-i*CUT)/CUT;
@@ -102,17 +109,22 @@ window.render=(t)=>{
     $('#cut .n').textContent=String(i+1).padStart(2,'0')+' / '+String(CUTS.length).padStart(2,'0');
     $('#cut h2').innerHTML=c.label[0]+'<b>'+c.label[1]+'</b>';
     $('#cut h2').style.transform='translateY('+((1-ease(k/0.18))*60)+'px)';
-    const fr=$('#cut .frame'), wt=$('#cut .watch');
-    if(c.watch){fr.style.display='none';wt.style.display='grid';wt.style.transform='scale('+(0.92+0.08*ease(k/0.25))+')';}
-    else{
-      fr.style.display='block';wt.style.display='none';
-      const [x,y,w]=c.box; const h=w*1.1; const fw=1000; const z=1+0.08*k; const sc=fw/w*z; const fh=1100;
-      fr.style.height=fh+'px';
-      fr.style.backgroundImage='url('+SRC[c.src]+')';
-      const img=c.src==='krono'||c.src==='perf'||c.src==='analiz'?[1920,1080]:[1580,1080];
-      fr.style.backgroundSize=(img[0]*sc)+'px '+(img[1]*sc)+'px';
-      fr.style.backgroundPosition=(-(x*sc)+(fw-w*sc)/2)+'px '+(-(y*sc)+(fh-h*sc)/2)+'px';
-      fr.style.transform='scale('+(0.9+0.1*ease(k/0.2))+') rotate('+((i%2?1:-1)*1.2*(1-ease(k/0.3)))+'deg)';
+    const fr=$('#cut .frame'), wt=$('#cut .watch'), ph=$('#cut .phone');
+    fr.style.display=c.card?'block':'none'; ph.style.display=c.phone?'block':'none'; wt.style.display=c.watch?'grid':'none';
+    const pop='scale('+(0.92+0.08*ease(k/0.2))+') rotate('+((i%2?1:-1)*1.5*(1-ease(k/0.3)))+'deg)';
+    if(c.watch){wt.style.transform=pop;}
+    if(c.card){
+      const [x,y,w,h]=c.box; const [iw,ih]=SIZE[c.card]; const sc=Math.min(1000/w,1150/h);
+      const fw=w*sc, fh=h*sc; fr.style.width=fw+'px'; fr.style.height=fh+'px';
+      fr.style.left=((1080-fw)/2)+'px'; fr.style.top=(600+(1150-fh)/2)+'px';
+      fr.style.backgroundImage='url('+SRC[c.card]+')'; fr.style.backgroundSize=(iw*sc)+'px '+(ih*sc)+'px';
+      fr.style.backgroundPosition=(-x*sc)+'px '+(-y*sc)+'px'; fr.style.transform=pop;
+    }
+    if(c.phone){
+      const [iw,ih]=SIZE[c.phone]; const sw=588, sh=1240; const sc=Math.max(sw/iw, sh/Math.min(ih,2056));
+      const y=c.from+(c.to-c.from)*(0.5-0.5*Math.cos(Math.PI*Math.min(1,k)));
+      ph.style.backgroundImage='url('+SRC[c.phone]+')'; ph.style.backgroundSize=(iw*sc)+'px '+(ih*sc)+'px';
+      ph.style.backgroundPosition=((sw-iw*sc)/2)+'px '+(-y*sc)+'px'; ph.style.transform=pop;
     }
   } else if(t<T_END){
     show('ask'); const k=t-T_ASK;
