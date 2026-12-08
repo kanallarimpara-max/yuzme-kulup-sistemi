@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { groupBadge, menuBadges, initialSeen, SEEN_KEY } from './menuBadges';
 
-const base = { uid: 'me', messages: [], notices: [], posts: [], myPosts: [], workouts: [], prereg: [], watch: [], results: [] };
+const base = { uid: 'me', messages: [], notices: [], posts: [], myPosts: [], workouts: [], prereg: [], watch: [], results: [], contacts: [] };
 const seen = Object.fromEntries(Object.values(SEEN_KEY).map((k) => [k, 100]));
 
 describe('menuBadges', () => {
@@ -45,5 +45,16 @@ describe('menuBadges', () => {
     const b = new Set(['/mesajlar']);
     expect(groupBadge([{ to: '/sosyal' }, { to: '/mesajlar' }], b)).toBe(true);
     expect(groupBadge([{ to: '/sosyal' }], b)).toBe(false);
+  });
+  it('bekleyen ön kayıt, sayfa görülmüş olsa da işlenene kadar Kayıt noktasını yakar', () => {
+    expect(menuBadges({ ...base, seen, prereg: [{ status: 'yeni', createdAt: 50 }] }).has('/kayit')).toBe(true);
+    expect(menuBadges({ ...base, seen, prereg: [{ status: 'kayitli', createdAt: 50 }] }).has('/kayit')).toBe(false);
+  });
+
+  it('bana gelen bekleyen bağlantı isteği Mesajlar noktasını yakar; gönderdiğim ya da kabul edilen yakmaz', () => {
+    const c = (fromId: string, toId: string, status: string) => ({ fromId, toId, status, createdAt: 50 });
+    expect(menuBadges({ ...base, seen, contacts: [c('o', 'me', 'bekliyor')] }).has('/mesajlar')).toBe(true);
+    expect(menuBadges({ ...base, seen, contacts: [c('me', 'o', 'bekliyor')] }).has('/mesajlar')).toBe(false);
+    expect(menuBadges({ ...base, seen, contacts: [c('o', 'me', 'kabul')] }).has('/mesajlar')).toBe(false);
   });
 });

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { db, useCollection, type Scope } from './store';
 import { initialSeen, menuBadges, SEEN_KEY, type Seen } from './menuBadges';
-import type { Message, Notice, Post, PreReg, Student, SwimResult, User, WatchSession, Workout } from './types';
+import type { Contact, Message, Notice, Post, PreReg, Student, SwimResult, User, WatchSession, Workout } from './types';
 
 const SKIP: Scope = { skip: true };
 
@@ -32,13 +32,14 @@ export function useMenuBadges(user: User, paths: string[], pathname: string): Se
   const kids = useCollection<Student>('students', on('/sporcularim') ? { ...club, eq: ['parentId', uid] } : SKIP);
   const lessonIds = [...new Set(kids.map((s) => s.lessonId))].sort();
   const workouts = useCollection<Workout>('workouts', on('/sporcularim') && lessonIds.length ? { ...club, within: ['lessonId', lessonIds], after: after('/sporcularim') } : SKIP);
+  const contacts = useCollection<Contact>('contacts', on('/mesajlar') ? { contains: ['memberIds', uid] } : SKIP);
   const prereg = useCollection<PreReg>('prereg', on('/kayit') ? { ...club, eq: ['status', 'yeni'] } : SKIP);
   const watch = useCollection<WatchSession>('watchSessions', on('/antrenman') && user.role === 'coach' ? { ...club, eq: ['coachId', uid], after: after('/antrenman') } : SKIP);
   const results = useCollection<SwimResult>('results', on('/performans') && user.role === 'parent' ? { ...club, eq: ['parentId', uid], after: after('/performans') } : SKIP);
 
   const badges = useMemo(
-    () => menuBadges({ uid, seen: value, messages, notices, posts, myPosts, workouts, prereg, watch, results }),
-    [uid, value, messages, notices, posts, myPosts, workouts, prereg, watch, results],
+    () => menuBadges({ uid, seen: value, messages, notices, posts, myPosts, workouts, prereg, watch, results, contacts }),
+    [uid, value, messages, notices, posts, myPosts, workouts, prereg, watch, results, contacts],
   );
 
   const current = pathname in SEEN_KEY ? SEEN_KEY[pathname as keyof typeof SEEN_KEY] : null;

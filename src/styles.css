@@ -122,11 +122,11 @@ input, select { background: var(--field); border: 1px solid var(--line-strong); 
 .sidebar .nav-group-items a { font-size: .875rem; min-height: 36px; }
 @media (prefers-reduced-motion: reduce) { .sidebar .nav-group-head .chev { transition: none; } }
 /* Yeni içerik noktası: sayfa satırında, grup başlığında ve telefonda Menü düğmesinde yanar; sayfa açılınca söner. */
-.nav-dot { background: var(--accent); border-radius: 50%; box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); flex: none; height: 8px; margin-left: auto; width: 8px; animation: nav-dot-glow 1.8s var(--ease) infinite; }
+.nav-dot { background: var(--accent); border-radius: 50%; box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); flex: none; height: 10px; margin-left: auto; width: 10px; animation: nav-dot-glow 1.4s var(--ease) infinite; }
 .sidebar .nav-group-head .nav-dot + .chev { margin-left: 8px; }
 .sidebar nav.quick a, .sidebar .menu-toggle { position: relative; }
 .sidebar nav.quick .nav-dot, .sidebar .menu-toggle .nav-dot { margin: 0; position: absolute; right: 14px; top: 4px; }
-@keyframes nav-dot-glow { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } 70% { box-shadow: 0 0 0 6px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+@keyframes nav-dot-glow { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent); opacity: 1; } 50% { opacity: .35; } 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .nav-dot { animation: none; } }
 .sidebar-foot { align-items: center; display: flex; justify-content: space-between; }
 .password-field { display: flex; position: relative; }

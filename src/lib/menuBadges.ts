@@ -1,6 +1,7 @@
 /**
  * Menüdeki "yeni bir şey var" noktası. Her sayfanın en son ne zaman açıldığı menuSeen/{uid} belgesinde tutulur
  * (telefon ve bilgisayar aynı kaydı görür). Sayfa açılınca o anın zamanı yazılır ve nokta söner.
+ * Bekleyen iş (işlenmemiş ön kayıt, cevaplanmamış bağlantı isteği) ise görülse de iş bitene kadar yanar.
  */
 export const SEEN_KEY = {
   '/mesajlar': 'mesajlar', '/duyurular': 'duyurular', '/sosyal': 'sosyal', '/sporcularim': 'sporcularim',
@@ -23,6 +24,8 @@ export type BadgeInput = {
   prereg: (At & { status: string })[];
   watch: At[];
   results: At[];
+  /** Bağlantı istekleri; bana gelen ve bekleyen istek cevaplanana kadar noktayı yakar. */
+  contacts?: (At & { fromId: string; toId: string; status: string })[];
 };
 
 /** Hiç kayıt yokken eski içerik yanmasın diye bütün sayfalar şimdi görülmüş sayılır. */
@@ -36,11 +39,12 @@ export function menuBadges(i: BadgeInput): Set<string> {
   const seen = i.seen;
   const newer = (key: SeenKey, rows: At[]) => rows.some((r) => (r.createdAt ?? 0) > (seen[key] ?? Infinity));
   if (newer('mesajlar', i.messages.filter((m) => m.senderId !== i.uid))) out.add('/mesajlar');
+  if ((i.contacts ?? []).some((c) => c.toId === i.uid && c.status === 'bekliyor')) out.add('/mesajlar');
   if (newer('duyurular', i.notices.filter((n) => n.senderId !== i.uid))) out.add('/duyurular');
   const comments = i.myPosts.flatMap((p) => (p.comments ?? []).filter((c) => c.userId !== i.uid).map((c) => ({ createdAt: c.at })));
   if (newer('sosyal', [...i.posts.filter((p) => p.authorId !== i.uid), ...comments])) out.add('/sosyal');
   if (newer('sporcularim', i.workouts)) out.add('/sporcularim');
-  if (newer('kayit', i.prereg.filter((p) => p.status === 'yeni'))) out.add('/kayit');
+  if (i.prereg.some((p) => p.status === 'yeni')) out.add('/kayit');
   if (newer('antrenman', i.watch)) out.add('/antrenman');
   if (newer('performans', i.results)) out.add('/performans');
   return out;
