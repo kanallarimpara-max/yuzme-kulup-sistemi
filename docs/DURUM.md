@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Instagram: yarisgun kartını yeniden paylaş (profilde doğrula), sonra havuz-yarisgun Reels'i; yeni kulüp adayı bul, DM ve yorum; haftalık %50'de dur
+Instagram: ~18.30 havuz-yarisgun Reels'i (fast, Orijinal); adaylar CEYAK, Turhal, ELON, Amanos, Aslan, Bartın, CESKA'ya yorum+DM; haftalık %50'de dur
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Instagram: yarisgun kartını yeniden paylaş (profilde doğrula), sonra havuz-y
 
 ## Son kayıtlar
 
+- 2026-12-08: Instagram 8.12: yarış günü kartı yeniden paylaşıldı (profilde doğrulandı); Dragon (Kırşehir) ve Isparta Yüzücü Noktası'na yorum ve kişisel DM; aramadan yeni adaylar
 - 2026-12-08: Instagram 8.12: hızlı beceri karnesi Reels'i eskisinin yerine, veli kartı paylaşıldı; İlkiz Su ve Çarşamba Süre Yüzme'ye kişisel DM, Osmaniye Yedi Ocak'a yorum
 - 2026-12-08: Instagram 8.12: sıralama kartı paylaşıldı, 4 yeni kart ve 3 yeni havuz Reels'i hazır, 9 kulübe kişisel mesaj, yorum ve takip kaydı
 - 2026-12-08: Menü noktası: bekleyen iş bitene kadar yanar. Kayıt noktası işlenmemiş ön kayıt kaldıkça (sayfa görülse de), Mesajlar noktası gelen bağlantı isteği cevaplanana kadar yanar; nokta daha büyük ve belirgin yanıp söner. 249 test. Web yayında.

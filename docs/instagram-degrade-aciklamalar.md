@@ -185,7 +185,7 @@ Kısa kulvar mı, uzun kulvar mı? 25 m havuzda 100 m = 4 boy, 3 dönüş; 50 m 
 
 ## hatirlatma (paylaşıldı 8.12 ~16.25)
 
-## yarisgun (8.12 16.45 "paylaşıldı" dendi ama profilde yok; yeniden paylaşılacak)
+## yarisgun (16.45 denemesi profilde çıkmadı; 8.12 18.01 yeniden paylaşıldı, profilde doğrulandı)
 
 Federasyon "1-31 Ekim" dedi. Peki yarış hangi gün? 📅
 Kulvar360'ta yönetici ya da antrenör federasyon aralığından yarışın yapılacağı günleri seçer. Kulüp takviminde yalnız o günler yarış görünür, ayın geri kalanı antrenmana açık kalır.

@@ -186,6 +186,8 @@ Instagram kısıtlama göstermedi. Gordion otomatik yanıt verdi (iletişim bilg
 | 77 | Ordu52 Yüzme | @ordu52yuzme | Grup ve özel derslere göre metin, takip (8.12 17.27) |
 | 78 | İlkiz Su Akademi | @ilkizsuakademi | Üsküdar, özel ve grup dersi, cankurtarma takımına göre metin, takip (8.12 17.40) |
 | 79 | Süre Yüzme (Çarşamba yüzme okulu) | @carsambayuzmeokulu | Çarşamba, çocuk ve yetişkin eğitimi, "güvenli ve disiplinli" vurgusuna göre metin, takip (8.12 17.46) |
+| 80 | Dragon Yüzme Spor Kulübü | @kirsehiryuzmedragonsporkulubu | Kırşehir, ayda 8 saat temel/teknik eğitim, alt yapı ve TYF paylaşımlarına göre metin; gönderiye yorum, takip (8.12 17.54) |
+| 81 | Isparta Yüzücü Noktası SK | @ispartayuzucunoktasi | Antrenör Ahmet Örgen; özel ders, grup, performans grubu, minikler/başarılar öne çıkanlarına göre metin; gönderiye yorum, takip (8.12 18.00) |
 
 Adana Yüzme İhtisas'a daha önce aynı tanıtım metni gitmiş; 4.12 tekrar yazılmadı.
 
@@ -197,4 +199,4 @@ Günlük paylaşımlar: masaüstü uygulamasında zamanlanmış görev `kulvar36
 
 Aynı kulübe ikinci kez yazılmaz. Yanıt veren kulüp için kulüp ve yönetici hesabı süper admin ekranından açılır.
 
-Sıradaki yeni adaylar (8.12, Instagram önerisinden, henüz yazılmadı): @triquayuzmekulubu (takip edildi), @baskentyuzmesporkulubu (takip edildi), @ankaraeltakademiyuzme (takip edildi), @osmaniyeyuzmeyediocakyuzmekulb, @goreleyuzmeklubu (gönderisi yok, aday değil), @kayserikorfezspor (hesap açılmıyor). @yuzmekapadokya her gönderiyi beğeniyor ama gönderisi yok, aday sayılmadı.
+Sıradaki yeni adaylar (8.12, Instagram önerisinden, henüz yazılmadı): @triquayuzmekulubu (takip edildi), @baskentyuzmesporkulubu (takip edildi), @ankaraeltakademiyuzme (takip edildi), @osmaniyeyuzmeyediocakyuzmekulb, @goreleyuzmeklubu (gönderisi yok, aday değil), @kayserikorfezspor (hesap açılmıyor). Arama "yüzme spor kulübü" (8.12 18.00) yeni adaylar: CEYAK Yüzme Kulübü, Turhal Akademi Yüzme SK, ELON SK (Balıkesir), @amanossporkulubuu (Ankara), Aslan Yüzme SK, Bartın Yıldız Spor Yüzme, CESKA SK. @yuzmekapadokya her gönderiyi beğeniyor ama gönderisi yok, aday sayılmadı.
