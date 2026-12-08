@@ -260,3 +260,26 @@ Günlerdir Kulvar360'ı aidat ve sporcu takip programı diye anlattık. Oysa as�
 Aidat takibi mi? O da var, ama en küçük özelliğimiz.
 2 hafta ücretsiz dene, bağlantı profilde.
 #yüzme #yüzmeantrenörü #yapayzeka #yüzmekulübü #antrenman #kulvar360
+
+### ozur: paylaşım metni (son, 8.12; videoyu kullanıcı paylaşır)
+
+Video: `tanitim-videolari/sosyal-medya/yukleme/ozur.mp4` (20,5 sn, `scripts/tanitim/ozur-reels.mjs`).
+
+Sizden bir özür borçluyuz 🙏
+Günlerdir Kulvar360'ı aidat ve sporcu takip programı diye anlattık. Oysa asıl işi bambaşka:
+
+🤖 Yapay zekâ her sporcunun ve grubun performansını analiz eder, antrenmanı bu sonuçlara göre sizin için yazar.
+📊 Ders biter bitmez her sporcunun barajdan ne kadar uzak olduğunu gösterir.
+👥 Grubu hem sporcu sporcu hem toplu değerlendirir, antrenör bunu rapor olarak okur.
+⏱️ Havuz başındaki tablette her kulvara ayrı kronometre çalışır, antrenör hepsini telefonundan yönetir.
+⌚ Velinin yüklediği akıllı saat verisini (nabız, oksijen, tur) analize katar.
+📈 Her sporcunun performans raporunu ve gelişim grafiğini tutar.
+
+Aidat takibi mi? O da var, ama en küçük özelliğimiz.
+
+Kullandığınız program antrenman yazıyor mu? Yorumlarda konuşalım 👇
+2 hafta ücretsiz dene, bağlantı profilde.
+
+#yüzme #yüzmeantrenörü #yüzmekulübü #yapayzeka #kulvar360
+
+Story: Size bir itirafımız var 🙏
