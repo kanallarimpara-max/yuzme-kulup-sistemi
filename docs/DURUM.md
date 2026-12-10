@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Kullanici ozur Reels'ini paylasinca 24 saat sonra sonucu olc
+Internetsiz modu yayina al (Hosting + APK + Windows) ve gercek cihazda dene
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Kullanici ozur Reels'ini paylasinca 24 saat sonra sonucu olc
 
 ## Son kayıtlar
 
+- 2026-12-10: Internetsiz antrenor modu: kalici onbellek, internetsiz derece, tek cihaz kronometre, serit; inceleme duzeltmeleri
 - 2026-12-08: Instagram: ozur Reels son aciklama, etiketler ve story metni
 - 2026-12-08: Instagram: ozur Reels 20,5 sn, her sahne tek tam uygulama ekrani, kronometre tablet + yonetici telefon
 - 2026-12-08: Instagram: ozur Reels kronometre tablet cercevesinde, tum kareler tam
