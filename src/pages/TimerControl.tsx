@@ -66,6 +66,7 @@ export default function TimerControl() {
         <div><h1>Kronometre kontrol</h1></div>
         <Link className="button primary" to="/kronometre/ekran"><Maximize2 size={16} />Ekranı aç</Link>
       </header>
+      <p className="help-note">İnternet yokken kronometre tek cihazda çalışır: kontrolü ve ekranı aynı cihazda açın. Antrenmanların cihazda olması için havuza gitmeden önce bu ekranı internetteyken bir kez açın.</p>
 
       <section className="card toolbar">
         <button className="primary" onClick={() => all((l) => ({ ...l, clock: startLane(l.clock, serverNow()) }))}><Play size={16} />Tümünü başlat</button>

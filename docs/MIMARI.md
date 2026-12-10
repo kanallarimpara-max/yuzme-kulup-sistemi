@@ -78,7 +78,13 @@ useMerged(name, scopeA, scopeB)    // kuralların ayrı sorgu istediği iki list
 - `Scope`: `{ clubId, id, eq: [alan, değer], within: [alan, dizi≤30], contains: [diziAlan, değer], skip }`.
 - **Kulüp filtresi zorunlu:** Firestore kuralın izin vermeyeceği belgeyi içerebilecek sorguyu tümden reddeder. Sorguyu kuraldaki koşulla aynı şekilde yaz (ör. veli için `eq: ['parentId', uid]`). Bkz. `src/lib/access.ts`.
 - `VITE_FIREBASE_PROJECT_ID` yoksa `LocalStore` (tarayıcı belleği + `src/lib/seed.ts` kurgusal veri) çalışır. Demo kipi budur.
-- `notices`, `messages`, `calls` eklenince Worker'a kapalı uygulama bildirimi isteği gider (`PUSH_COLLECTIONS`).
+- `notices`, `messages`, `calls` eklenince Worker'a kapalı uygulama bildirimi isteği gider (`PUSH_COLLECTIONS`). Kuyrukta kalan kayıt için bildirim gönderilmez.
+- **İnternetsiz çalışma (2026-12-10):** Firestore kalıcı önbellekle açılır (`persistentLocalCache` + `persistentMultipleTabManager`, IndexedDB). Açılamazsa bellek önbelleğine düşer. Daha önce görülen veri internetsiz okunur. Yazmalar cihazda kuyruğa girer ve bağlantı gelince Firestore tarafından gönderilir.
+  - `add`, `put`, `update`, `remove`, `batch` sunucu onayını en fazla ~1,2 sn bekler (`settleLocal`, `src/lib/offline.ts`). Onay gelmezse yazma "kuyrukta" sayılır ve çağıran devam eder. Bu sürede gelen hata çağırana fırlatılır. Sonradan gelen hata `pendingWrites` izleyicisine yazılır.
+  - `add` belge kimliğini istemcide üretir.
+  - `useOffline` (`src/lib/useOffline.ts`) internet durumunu ve bekleyen sayıyı verir. `OfflineBar` (`src/App.tsx`) içerik alanının üstünde gösterilir. Tam ekran kronometrede gösterilmez.
+  - Kronometre internetsiz yalnız tek cihazda çalışır. Kontrol ve ekran aynı cihazda olmalı. `syncClock` internetsizken eşitleme yapmaz, cihaz saati kullanılır.
+  - Tasarım: `docs/superpowers/specs/2026-12-10-cevrimdisi-antrenor-design.md`.
 
 ## 6. Oturum ve roller
 

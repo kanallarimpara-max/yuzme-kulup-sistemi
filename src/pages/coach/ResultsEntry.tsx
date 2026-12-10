@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { db } from '../../lib/store';
+import { pendingWrites, savedMessage } from '../../lib/offline';
 import { EVENTS, parseSwimTime, toIso, type Stroke } from '../../lib/rules';
 import { STROKE_LABEL } from '../../lib/format';
 import { useCoachData } from './useCoachData';
@@ -35,12 +36,13 @@ export default function ResultsEntry() {
     setError('');
     await Promise.all(parsed.map(({ s, timeMs }) => db.add('results', { clubId, studentId: s.id, parentId: s.parentId, stroke, distance, timeMs, date, pool, source: 'manuel', kind: 'antrenman' })));
     setTimes({});
-    setStatus(`${parsed.length} antrenman derecesi kaydedildi.`);
+    setStatus(savedMessage(parsed.length, navigator.onLine === false || pendingWrites.snapshot().pending > 0));
   };
 
   return (
     <div className="page">
       <header className="page-head"><div><h1>Antrenman derecesi</h1></div></header>
+      <p className="help-note">İnternet yokken de derece girebilirsiniz; internet gelince kendiliğinden gönderilir. Bunun için havuza gitmeden önce bu ekranı internetteyken bir kez açın.</p>
       <form className="card stack" onSubmit={submit}>
         <div className="form-grid">
           <label>Grup<select value={lessonId} onChange={(e) => setLessonId(e.target.value)}><option value="">Tüm öğrencilerim</option>{lessons.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>

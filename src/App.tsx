@@ -10,6 +10,7 @@ import { useSession } from './lib/session';
 import { useLiveImport } from './lib/useLiveImport';
 import { useRankRefresh } from './lib/rankRefresh';
 import { useCollection } from './lib/store';
+import { useOffline } from './lib/useOffline';
 import { coachPowers } from './lib/lessonRoles';
 import type { Lesson } from './lib/types';
 import { AdSlot, useAppDesign } from './lib/design';
@@ -126,6 +127,15 @@ function IncomingCall({ uid }: { uid: string }) {
   return <NavLink className="call-alert" to="/mesajlar"><Phone size={17} />Gelen arama var, açmak için dokun</NavLink>;
 }
 
+/** İnternet yokken kayıtlar cihazda bekler; antrenör bunu ve sonradan reddedilen kaydı görür. */
+function OfflineBar() {
+  const { online, pending, lastError, clearError } = useOffline();
+  if (lastError) return <p className="offline-bar error" role="alert">Bekleyen bir kayıt sunucuda reddedildi: {lastError}<button className="ghost" onClick={clearError}>Kapat</button></p>;
+  if (!online) return <p className="offline-bar" role="status">İnternet yok. Kayıtlar cihazda tutuluyor{pending > 0 ? ` · ${pending} kayıt gönderilmeyi bekliyor` : ''}.</p>;
+  if (pending > 0) return <p className="offline-bar" role="status">{pending} kayıt gönderiliyor…</p>;
+  return null;
+}
+
 /** Kaydedilemeyen işlem sessizce kaybolmasın. */
 function ErrorToast() {
   const [shown, setShown] = useState(false);
@@ -211,7 +221,7 @@ function ShellBody({ user, club, pathname, design, menuOpen, setMenuOpen, toggle
       <ErrorToast />
       {user.tempPassword && pathname !== '/ayarlar' && <TempPasswordNotice uid={user.id} />}
       {user.accountPlan !== 'athlete' && pathname !== '/mesajlar' && <IncomingCall uid={user.id} />}
-      <main className="content">{devLocked(user.role, pathname)
+      <main className="content"><OfflineBar />{devLocked(user.role, pathname)
         ? <section className="dev-lock" role="status"><h1>{items.find(n=>n.to===pathname)?.label}</h1><p>{DEV_LOCK_TEXT}</p></section>
         : <>{user.role !== 'super' && AD_SLOT[pathname] && <AdSlot slot={AD_SLOT[pathname]} />}{packageLocked(user.accountPlan,pathname) ? <section className="card"><h1>{items.find(n=>n.to===pathname)?.label}</h1><p>🔒 Bu özellik kulüp paketinde açılır.</p></section> : <Outlet />}</>}</main>
     </div>
