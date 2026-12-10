@@ -1,5 +1,6 @@
 const { app, BrowserWindow, session, shell } = require('electron');
 const path = require('node:path');
+const { attachFullscreen } = require('./fullscreen.cjs');
 
 const isHttps = (url) => {
   try {
@@ -33,6 +34,8 @@ function createWindow() {
       if (isHttps(url)) void shell.openExternal(url);
     }
   });
+
+  attachFullscreen(win);
 
   win.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
 }

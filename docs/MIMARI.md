@@ -41,6 +41,7 @@ Kulvar360, Türkiye'deki yüzme kulüpleri için yönetim uygulamasıdır. Kulü
 | `scripts/` | Yardımcı betikler: devam/yedek, TYF çekiciler, emülatör verisi, kural testi, demo kulüp |
 | `scripts/tanitim/`, `kulvar360-reels/`, `tanitim-videolari/` | Instagram/tanıtım içerik üretimi. **Uygulamayla ilgisi yok**, uygulama işinde açma |
 | `electron/main.cjs` | Windows kabuğu (dış bağlantıyı tarayıcıda açar, başka sayfaya gitmez) |
+| `electron/fullscreen.cjs` | Windows tam ekran: F12 aç/kapat, `#/kronometre/ekran` açılınca kendiliğinden tam ekran (görev çubuğu gizlenir), ekrandan çıkınca geri döner |
 | `capacitor.config.ts`, `android-res/` | Android ayarı ve simgeler. `android/` klasörü CI'da üretilir, repoda yok |
 | `.github/workflows/` | APK, EXE ve TYF zamanlı işleri |
 | `firestore.rules` | **Tüm yetki modeli** (676 satır) |
