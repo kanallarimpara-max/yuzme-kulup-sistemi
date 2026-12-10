@@ -16,3 +16,20 @@ describe('kronometre saat eşitleme', () => {
     expect(laneElapsed(lane, slowDevice)).toBe(30000);
   });
 });
+
+describe('syncClock internetsiz', () => {
+  it('çevrimdışıyken sunucu saatini istemez, internet gelince ister', async () => {
+    const { vi } = await import('vitest');
+    const { db } = await import('./store');
+    const { syncClock } = await import('./clock');
+    const spy = vi.spyOn(db, 'serverTime');
+    vi.stubGlobal('navigator', { onLine: false });
+    await syncClock('u-cevrimdisi');
+    expect(spy).not.toHaveBeenCalled();
+    vi.stubGlobal('navigator', { onLine: true });
+    await syncClock('u-cevrimdisi');
+    expect(spy).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
+    spy.mockRestore();
+  });
+});

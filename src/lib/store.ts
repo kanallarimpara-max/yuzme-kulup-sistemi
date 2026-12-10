@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { pendingWrites, settleLocal } from './offline';
 
 // Firebase ayarı varsa Firestore, yoksa tarayıcıda çalışan demo deposu kullanılır.
 // Ekranlar yalnızca bu dosyadaki API'yi bilir.
@@ -171,7 +172,14 @@ class FirestoreStore implements DataStore {
       appId: env.VITE_FIREBASE_APP_ID,
       messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID,
     });
-    const database = firestore.getFirestore(app);
+    // Veri cihazda kalıcı saklanır (IndexedDB): internetsiz açılışta görülür, internetsiz yazma bağlantı gelince gönderilir.
+    // Kalıcı önbellek açılamazsa (gizli pencere vb.) bellek önbelleğiyle devam edilir.
+    let database: ReturnType<typeof firestore.getFirestore>;
+    try {
+      database = firestore.initializeFirestore(app, { localCache: firestore.persistentLocalCache({ tabManager: firestore.persistentMultipleTabManager() }) });
+    } catch {
+      database = firestore.getFirestore(app);
+    }
     // Yalnız geliştirmede; yayın derlemesine girmez.
     if (import.meta.env.DEV && env.VITE_USE_EMULATOR === '1') firestore.connectFirestoreEmulator(database, '127.0.0.1', 8080);
     return { db: database, ...firestore };
@@ -223,25 +231,28 @@ class FirestoreStore implements DataStore {
 
   async add<T extends object>(name: string, data: T) {
     const f = await this.sdk;
-    const id = (await f.addDoc(f.collection(f.db, name), { ...data, createdAt: Date.now() })).id;
-    // Bildirim hatası asıl kaydı etkilemez.
-    if (PUSH_COLLECTIONS.has(name)) void import('./push').then((p) => p.notifyPush(name, id)).catch(() => undefined);
+    // Kimlik cihazda üretilir; internetsiz de hemen döner, kayıt bağlantı gelince gönderilir.
+    const ref = f.doc(f.collection(f.db, name));
+    const id = ref.id;
+    const { queued } = await settleLocal(f.setDoc(ref, { ...data, createdAt: Date.now() }), pendingWrites);
+    // Bildirim hatası asıl kaydı etkilemez. Kuyruktaki kayıt için bildirim gönderilmez.
+    if (!queued && PUSH_COLLECTIONS.has(name)) void import('./push').then((p) => p.notifyPush(name, id)).catch(() => undefined);
     return id;
   }
 
   async put<T extends object>(name: string, id: string, data: T) {
     const f = await this.sdk;
-    await f.setDoc(f.doc(f.db, name, id), data);
+    await settleLocal(f.setDoc(f.doc(f.db, name, id), data), pendingWrites);
   }
 
   async update(name: string, id: string, patch: object) {
     const f = await this.sdk;
-    await f.updateDoc(f.doc(f.db, name, id), patch as Record<string, unknown>);
+    await settleLocal(f.updateDoc(f.doc(f.db, name, id), patch as Record<string, unknown>), pendingWrites);
   }
 
   async remove(name: string, id: string) {
     const f = await this.sdk;
-    await f.deleteDoc(f.doc(f.db, name, id));
+    await settleLocal(f.deleteDoc(f.doc(f.db, name, id)), pendingWrites);
   }
 
   async get<T extends Row>(name: string, id: string) {
@@ -257,7 +268,7 @@ class FirestoreStore implements DataStore {
       const row = Object.fromEntries(Object.entries(data).map(([k, v]) => [k, isInc(v) ? f.increment(v.__inc) : v]));
       batch.set(f.doc(f.db, name, id), row, { merge: true });
     }
-    await batch.commit();
+    await settleLocal(batch.commit(), pendingWrites);
   }
 
   async serverTime(uid: string) {
