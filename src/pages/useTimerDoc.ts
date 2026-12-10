@@ -14,7 +14,13 @@ export function useTimerDoc() {
   const lanes = current?.lanes ?? [];
   const touchLocked = current?.touchLocked === true;
   useEffect(() => {
-    if (user?.id) void syncClock(user.id);
+    if (!user?.id) return;
+    const uid = user.id;
+    void syncClock(uid);
+    // İnternetsiz açıldıysa bağlantı gelince saat yeniden eşitlenir.
+    const retry = () => { void syncClock(uid); };
+    window.addEventListener('online', retry);
+    return () => window.removeEventListener('online', retry);
   }, [user?.id]);
   // Birleştirerek yazılır; kulvar kaydı başka cihazın koyduğu dokunma kilidini silmez.
   const save = useCallback((next: TimerLane[]) => db.batch([{ name: 'timers', id, data: { clubId, lanes: next } }]), [id, clubId]);

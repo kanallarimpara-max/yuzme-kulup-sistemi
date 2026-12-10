@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { pendingWrites, settleLocal } from './offline';
+import { pendingWrites, settleLocal, strictWrite } from './offline';
+
+/** strict: sunucu onayı beklenir, internetsizken işlem başlamaz (para, kredi, hesap açılışı). */
+export type WriteOptions = { strict?: boolean };
+const isOnline = () => typeof navigator === 'undefined' || navigator.onLine !== false;
+/** İnternetsizken yazma beklemeden kuyruğa alınır; varken onay kısa süre beklenir. */
+const waitMs = () => (isOnline() ? 1200 : 0);
 
 // Firebase ayarı varsa Firestore, yoksa tarayıcıda çalışan demo deposu kullanılır.
 // Ekranlar yalnızca bu dosyadaki API'yi bilir.
@@ -11,13 +17,13 @@ type Listener = (rows: Row[]) => void;
 
 export interface DataStore {
   watch(name: string, scope: Scope, listener: Listener): () => void;
-  add<T extends object>(name: string, data: T): Promise<string>;
-  put<T extends object>(name: string, id: string, data: T): Promise<void>;
+  add<T extends object>(name: string, data: T, options?: WriteOptions): Promise<string>;
+  put<T extends object>(name: string, id: string, data: T, options?: WriteOptions): Promise<void>;
   update(name: string, id: string, patch: object): Promise<void>;
   remove(name: string, id: string): Promise<void>;
   get<T extends Row>(name: string, id: string): Promise<T | null>;
   /** Tüm yazımlar birlikte olur veya hiçbiri olmaz. Alanlar mevcut belgeyle birleştirilir. */
-  batch(ops: BatchOp[]): Promise<void>;
+  batch(ops: BatchOp[], options?: WriteOptions): Promise<void>;
   serverTime(uid: string): Promise<number>;
 }
 
@@ -229,30 +235,40 @@ class FirestoreStore implements DataStore {
     };
   }
 
-  async add<T extends object>(name: string, data: T) {
+  async add<T extends object>(name: string, data: T, options?: WriteOptions) {
     const f = await this.sdk;
     // Kimlik cihazda üretilir; internetsiz de hemen döner, kayıt bağlantı gelince gönderilir.
     const ref = f.doc(f.collection(f.db, name));
     const id = ref.id;
-    const { queued } = await settleLocal(f.setDoc(ref, { ...data, createdAt: Date.now() }), pendingWrites);
-    // Bildirim hatası asıl kaydı etkilemez. Kuyruktaki kayıt için bildirim gönderilmez.
-    if (!queued && PUSH_COLLECTIONS.has(name)) void import('./push').then((p) => p.notifyPush(name, id)).catch(() => undefined);
+    const start = () => f.setDoc(ref, { ...data, createdAt: Date.now() });
+    if (options?.strict) await strictWrite(start, isOnline());
+    else {
+      const write = start();
+      // Bildirim kayıt sunucuya ulaşınca gider; kuyrukta bekleyen kayıt için de bağlantı gelince gider.
+      if (PUSH_COLLECTIONS.has(name)) void write.then(() => import('./push')).then((p) => p.notifyPush(name, id)).catch(() => undefined);
+      await settleLocal(write, pendingWrites, waitMs());
+      return id;
+    }
+    // Bildirim hatası asıl kaydı etkilemez.
+    if (PUSH_COLLECTIONS.has(name)) void import('./push').then((p) => p.notifyPush(name, id)).catch(() => undefined);
     return id;
   }
 
-  async put<T extends object>(name: string, id: string, data: T) {
+  async put<T extends object>(name: string, id: string, data: T, options?: WriteOptions) {
     const f = await this.sdk;
-    await settleLocal(f.setDoc(f.doc(f.db, name, id), data), pendingWrites);
+    const start = () => f.setDoc(f.doc(f.db, name, id), data);
+    if (options?.strict) await strictWrite(start, isOnline());
+    else await settleLocal(start(), pendingWrites, waitMs());
   }
 
   async update(name: string, id: string, patch: object) {
     const f = await this.sdk;
-    await settleLocal(f.updateDoc(f.doc(f.db, name, id), patch as Record<string, unknown>), pendingWrites);
+    await settleLocal(f.updateDoc(f.doc(f.db, name, id), patch as Record<string, unknown>), pendingWrites, waitMs());
   }
 
   async remove(name: string, id: string) {
     const f = await this.sdk;
-    await settleLocal(f.deleteDoc(f.doc(f.db, name, id)), pendingWrites);
+    await settleLocal(f.deleteDoc(f.doc(f.db, name, id)), pendingWrites, waitMs());
   }
 
   async get<T extends Row>(name: string, id: string) {
@@ -261,14 +277,15 @@ class FirestoreStore implements DataStore {
     return snap.exists() ? ({ ...snap.data(), id: snap.id } as T) : null;
   }
 
-  async batch(ops: BatchOp[]) {
+  async batch(ops: BatchOp[], options?: WriteOptions) {
     const f = await this.sdk;
     const batch = f.writeBatch(f.db);
     for (const { name, id, data } of ops) {
       const row = Object.fromEntries(Object.entries(data).map(([k, v]) => [k, isInc(v) ? f.increment(v.__inc) : v]));
       batch.set(f.doc(f.db, name, id), row, { merge: true });
     }
-    await settleLocal(batch.commit(), pendingWrites);
+    if (options?.strict) await strictWrite(() => batch.commit(), isOnline());
+    else await settleLocal(batch.commit(), pendingWrites, waitMs());
   }
 
   async serverTime(uid: string) {

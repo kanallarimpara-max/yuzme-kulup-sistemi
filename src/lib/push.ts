@@ -31,7 +31,7 @@ const remember = (id: string | null) => {
 async function saveToken(uid: string, token: string, platform: 'web' | 'android') {
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
   const id = [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
-  await db.put('pushTokens', id, { uid, token, platform, updatedAt: Date.now() });
+  await db.put('pushTokens', id, { uid, token, platform, updatedAt: Date.now() }, { strict: true });
   remember(id);
 }
 

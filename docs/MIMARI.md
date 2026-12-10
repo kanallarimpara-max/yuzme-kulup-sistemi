@@ -81,7 +81,10 @@ useMerged(name, scopeA, scopeB)    // kuralların ayrı sorgu istediği iki list
 - `notices`, `messages`, `calls` eklenince Worker'a kapalı uygulama bildirimi isteği gider (`PUSH_COLLECTIONS`). Kuyrukta kalan kayıt için bildirim gönderilmez.
 - **İnternetsiz çalışma (2026-12-10):** Firestore kalıcı önbellekle açılır (`persistentLocalCache` + `persistentMultipleTabManager`, IndexedDB). Açılamazsa bellek önbelleğine düşer. Daha önce görülen veri internetsiz okunur. Yazmalar cihazda kuyruğa girer ve bağlantı gelince Firestore tarafından gönderilir.
   - `add`, `put`, `update`, `remove`, `batch` sunucu onayını en fazla ~1,2 sn bekler (`settleLocal`, `src/lib/offline.ts`). Onay gelmezse yazma "kuyrukta" sayılır ve çağıran devam eder. Bu sürede gelen hata çağırana fırlatılır. Sonradan gelen hata `pendingWrites` izleyicisine yazılır.
-  - `add` belge kimliğini istemcide üretir.
+  - `add` belge kimliğini istemcide üretir. `PUSH_COLLECTIONS` bildirimi kayıt sunucuya ulaşınca gider (kuyruktaki kayıt için bağlantı gelince).
+  - İnternetsizken onay beklenmez, yazma hemen kuyruğa alınır. Bekleyen sayısı yalnız gerçekten kuyrukta kalan yazmaları sayar.
+  - **`{ strict: true }`** (`add`, `put`, `batch`): sunucu onayı beklenir, internetsizken işlem hiç başlamaz ve "Bu işlem için internet bağlantısı gerekli." hatası verilir. Kredi ve para işlemleri (`src/lib/credits.ts`), hesap açılışındaki profil ve etiket yazımı (`saveProfile`) ve bildirim jetonu bunu kullanır. Yeni para veya hesap akışı eklerken strict kullan.
+  - Bekleyen yazmalar izleyicisi bellektedir. Sayfa yenilenince IndexedDB'deki kuyruktaki yazmalar yine gönderilir, ama sayaçta görünmez ve sonradan reddedilirlerse bildirilmez.
   - `useOffline` (`src/lib/useOffline.ts`) internet durumunu ve bekleyen sayıyı verir. `OfflineBar` (`src/App.tsx`) içerik alanının üstünde gösterilir. Tam ekran kronometrede gösterilmez.
   - Kronometre internetsiz yalnız tek cihazda çalışır. Kontrol ve ekran aynı cihazda olmalı. `syncClock` internetsizken eşitleme yapmaz, cihaz saati kullanılır.
   - Tasarım: `docs/superpowers/specs/2026-12-10-cevrimdisi-antrenor-design.md`.

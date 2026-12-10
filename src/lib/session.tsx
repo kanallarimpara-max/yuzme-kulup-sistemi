@@ -56,7 +56,7 @@ async function saveProfile(uid: string, profile: { clubId: string; name: string;
       await db.batch([
         { name: 'users', id: uid, data: { ...profile, tag, createdAt: Date.now() } },
         { name: 'tags', id: tag.slice(1), data: { uid } },
-      ]);
+      ], { strict: true });
       return;
     } catch (error) {
       if (attempt >= 3) throw error;

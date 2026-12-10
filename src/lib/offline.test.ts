@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createPendingTracker, savedMessage, settleLocal } from './offline';
+import { createPendingTracker, savedMessage, settleLocal, strictWrite, writeErrorText } from './offline';
 
 afterEach(() => { vi.useRealTimers(); });
 
@@ -40,7 +40,7 @@ describe('settleLocal', () => {
     await p;
     fail(new Error('reddedildi'));
     await vi.runAllTimersAsync();
-    expect(t.snapshot()).toEqual({ pending: 0, lastError: 'reddedildi' });
+    expect(t.snapshot()).toEqual({ pending: 0, lastError: 'sunucu kabul etmedi.' });
   });
 
   it('abone bekleyen değişince haber alır, hata temizlenebilir', async () => {
@@ -55,6 +55,35 @@ describe('settleLocal', () => {
     t.begin();
     expect(seen).toEqual([1, 0, 0, 0]);
     expect(t.snapshot().lastError).toBeNull();
+  });
+});
+
+describe('bekleyen sayısı yalnız gerçekten kuyrukta kalanı sayar', () => {
+  it('süre içinde onaylanan ya da reddedilen yazma sayaca hiç girmez', async () => {
+    const t = createPendingTracker();
+    const seen: number[] = [];
+    t.subscribe(() => seen.push(t.snapshot().pending));
+    await settleLocal(Promise.resolve(1), t, 50);
+    await settleLocal(Promise.reject(new Error('x')), t, 50).catch(() => undefined);
+    expect(seen).toEqual([]);
+  });
+});
+
+describe('strictWrite', () => {
+  it('internet yokken sunucu onayı gereken işlemi Türkçe hatayla durdurur', async () => {
+    const start = vi.fn(() => Promise.resolve('yazildi'));
+    await expect(strictWrite(start, false)).rejects.toThrow('Bu işlem için internet bağlantısı gerekli.');
+    expect(start).not.toHaveBeenCalled();
+  });
+  it('internet varken sunucu sonucunu bekler', async () => {
+    await expect(strictWrite(() => Promise.resolve('ok'), true)).resolves.toBe('ok');
+  });
+});
+
+describe('writeErrorText', () => {
+  it('Firebase hata kodunu Türkçe metne çevirir', () => {
+    expect(writeErrorText({ code: 'permission-denied', message: 'Missing or insufficient permissions.' })).toBe('yetkiniz olmadığı için sunucu kabul etmedi.');
+    expect(writeErrorText(new Error('boom'))).toBe('sunucu kabul etmedi.');
   });
 });
 

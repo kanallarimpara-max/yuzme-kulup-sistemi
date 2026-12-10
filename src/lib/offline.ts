@@ -38,23 +38,36 @@ export function createPendingTracker(): PendingTracker {
 /** Uygulama genelindeki tek izleyici. */
 export const pendingWrites = createPendingTracker();
 
-/** Onay `waitMs` içinde gelirse sonucu döner, hata gelirse fırlatır; gelmezse yazma kuyrukta sayılır. */
+/** Sunucunun reddettiği kuyruktaki yazmanın Türkçe açıklaması. */
+export function writeErrorText(error: unknown): string {
+  const code = typeof error === 'object' && error !== null && 'code' in error ? String((error as { code: unknown }).code) : '';
+  return code === 'permission-denied' ? 'yetkiniz olmadığı için sunucu kabul etmedi.' : 'sunucu kabul etmedi.';
+}
+
+/**
+ * Onay `waitMs` içinde gelirse sonucu döner, hata gelirse fırlatır.
+ * Gelmezse yazma kuyrukta sayılır (yalnız o zaman bekleyen sayısına girer) ve çağıran devam eder.
+ */
 export function settleLocal<T>(server: Promise<T>, tracker: PendingTracker, waitMs = 1200): Promise<{ value?: T; queued: boolean }> {
-  const done = tracker.begin();
   return new Promise((resolve, reject) => {
-    let queued = false;
-    const timer = setTimeout(() => { queued = true; resolve({ queued: true }); }, waitMs);
+    let done: (() => void) | null = null;
+    const timer = setTimeout(() => { done = tracker.begin(); resolve({ queued: true }); }, waitMs);
     server.then((value) => {
       clearTimeout(timer);
-      done();
-      if (!queued) resolve({ value, queued: false });
+      if (done) done();
+      else resolve({ value, queued: false });
     }, (error: unknown) => {
       clearTimeout(timer);
-      done();
-      if (queued) tracker.fail(error instanceof Error ? error.message : String(error));
-      else reject(error);
+      if (done) { done(); tracker.fail(writeErrorText(error)); } else reject(error);
     });
   });
+}
+
+/** Para, kredi ve hesap açılışı gibi işlemler sunucu onayını bekler; internetsizken hiç başlamaz. */
+export function strictWrite<T>(start: () => Promise<T>, online: boolean): Promise<T> {
+  // İnternetsizken yazma hiç başlatılmaz; başlasaydı kuyruğa girip sonradan gönderilirdi.
+  if (!online) return Promise.reject(new Error('Bu işlem için internet bağlantısı gerekli.'));
+  return start();
 }
 
 export function savedMessage(count: number, queued: boolean): string {

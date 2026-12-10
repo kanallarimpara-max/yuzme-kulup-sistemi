@@ -38,7 +38,7 @@ const ledgerOp = (userId: string, delta: number, reason: string): BatchOp => ({
 export const adjustCredit = (userId: string, delta: number, reason: string) => db.batch([
   ledgerOp(userId, delta, reason),
   { name: 'wallets', id: userId, data: { balance: inc(delta), held: inc(0) } },
-]);
+], { strict: true });
 
 /** Süper admin: yükleme veya bozdurma talebini tek işlemde sonuçlandırır. */
 export function settleRequest(r: CreditRequest, approve: boolean) {
@@ -46,13 +46,13 @@ export function settleRequest(r: CreditRequest, approve: boolean) {
   if (r.type === 'yukleme') {
     return db.batch(approve
       ? [status, ledgerOp(r.userId, r.credits, 'Kredi yükleme'), { name: 'wallets', id: r.userId, data: { balance: inc(r.credits), held: inc(0) } }]
-      : [status]);
+      : [status], { strict: true });
   }
   return db.batch([
     status,
     ...(approve ? [ledgerOp(r.userId, -r.credits, 'Kredi bozdurma')] : []),
     { name: 'wallets', id: r.userId, data: { balance: inc(approve ? -r.credits : 0), held: inc(-r.credits) } },
-  ]);
+  ], { strict: true });
 }
 
 /** Antrenör: bozdurma talebi açar ve tutarı aynı işlemde bloke eder. */
@@ -61,7 +61,7 @@ export function requestRedeem(userId: string, credits: number, kurus: number, pa
   return db.batch([
     { name: 'creditRequests', id, data: { userId, type: 'bozdurma', credits, kurus, payout, status: 'bekliyor', createdAt: Date.now() } },
     { name: 'wallets', id: userId, data: { held: inc(credits), op: id } },
-  ]);
+  ], { strict: true });
 }
 
 export function buyProductWithCredits(userId: string, product: Product) {
@@ -69,7 +69,7 @@ export function buyProductWithCredits(userId: string, product: Product) {
   return db.batch([
     { name: 'orders', id, data: { userId, productId: product.id, productName: product.name, pay: 'kredi', credits: product.priceCredits, kurus: 0, status: 'Ödendi', createdAt: Date.now() } },
     { name: 'wallets', id: userId, data: { balance: inc(-product.priceCredits), op: id } },
-  ]);
+  ], { strict: true });
 }
 
 /** Alıcıdan düşme, satıcıya ekleme ve satın alma kaydı birlikte yazılır. */
@@ -79,7 +79,7 @@ export function buyListing(buyerId: string, listing: { id: string; sellerId: str
     { name: 'purchases', id, data: { buyerId, listingId: listing.id, sellerId: listing.sellerId, createdAt: Date.now() } },
     { name: 'wallets', id: buyerId, data: { balance: inc(-listing.priceCredits), op: id } },
     { name: 'wallets', id: listing.sellerId, data: { balance: inc(listing.priceCredits), held: inc(0), op: id } },
-  ]).then(() => id);
+  ], { strict: true }).then(() => id);
 }
 
 const MAX_INLINE = 1_500_000;

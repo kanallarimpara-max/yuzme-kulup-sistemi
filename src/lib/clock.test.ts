@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { clockOffset, laneElapsed } from './timer';
 
 describe('kronometre saat eşitleme', () => {
@@ -19,7 +19,6 @@ describe('kronometre saat eşitleme', () => {
 
 describe('syncClock internetsiz', () => {
   it('çevrimdışıyken sunucu saatini istemez, internet gelince ister', async () => {
-    const { vi } = await import('vitest');
     const { db } = await import('./store');
     const { syncClock } = await import('./clock');
     const spy = vi.spyOn(db, 'serverTime');
