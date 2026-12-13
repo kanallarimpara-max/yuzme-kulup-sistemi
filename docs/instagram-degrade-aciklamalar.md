@@ -392,7 +392,9 @@ Senin hocan hangisi? Yorumda etiketle 👇
 
 #yüzme #yüzmeantrenörü #yüzmecamiası #antrenör #kulvar360
 
-### secme (kaydırmalı, `degrade-secme-1.png`, `degrade-secme-2.png`)
+### secme (KULLANMA: 13.12.2026 paylaşıldı, açık yaş satırı yanlış olduğu için kullanıcı sildi)
+Açık yaş, reglamanda 19+ değil "2014 ve öncesi" doğanlar için tek baraj. Tablo düzeltilmeden yeniden paylaşılmaz.
+
 Kaynak: TYF 17-20 Aralık 2026 Milli Takım Seçmesi reglamanı, 50M (uzun kulvar) katılım barajları sayfa 5, harcırah barajları sayfa 7. 13.12.2026'da PDF'ten doğrulandı.
 
 Milli Takım Seçmesi 17-20 Aralık'ta 🏊
