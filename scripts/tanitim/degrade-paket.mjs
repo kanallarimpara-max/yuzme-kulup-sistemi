@@ -243,6 +243,27 @@ SETS.nokta = [page(`${brand}<div style="margin-top:40px">${kick('BellDot', 'Kul�
   <div class="card" style="margin-top:30px;padding:16px">${nav('LayoutDashboard', 'Panel')}${nav('UserPlus', 'Kayıt', true)}${nav('Users', 'Öğrenciler')}${nav('MessageCircle', 'Mesajlar', true)}${nav('Megaphone', 'Duyurular')}</div>
   <p class="sub" style="margin-top:28px;font-size:32px">İşlenmemiş ön kayıt ya da cevaplanmamış istek varsa menüde nokta <b style="color:#fff">yanıp söner</b>. İş bitince söner.</p>${deneme}${single}`)];
 
+SETS.internetsiz = [page(`${brand}<div style="margin-top:44px">${kick('WifiOff', 'Antrenöre')}
+  <h1 style="margin-top:20px;font-size:70px">Havuzda internet yok mu?<br><span class="hl">Derece yine kaydedilir.</span></h1></div>${list([
+  item(num('1'), 'Önce internetteyken bir kez aç', 'Derece ve kronometre ekranları cihaza iner'),
+  item(num('2'), 'Havuzda dereceyi gir', 'Cihaza kaydedilir, üstte bekleyen sayısı görünür'),
+  item(num('3'), 'İnternet gelince kendisi gönderir', 'Normal antrenman derecesi olarak'),
+], 34, 16)}<p class="sub" style="margin-top:26px;font-size:30px">Kronometre de internetsiz çalışır: kontrolü ve ekranı aynı cihazda aç.</p>${deneme}${single}`, C)];
+
+const stat = (t, v) => `<div class="card" style="padding:22px 26px"><div class="sub" style="font-size:26px">${t}</div><div style="font-size:54px;font-weight:900;margin-top:4px">${v}</div></div>`;
+SETS.analiz = [page(`${brand}<div style="margin-top:40px">${kick('Sparkles', 'Antrenöre ders analizi')}
+  <h1 style="margin-top:20px;font-size:76px">Grubunun eksiğini<br><span class="hl">tahmin etme, gör.</span></h1></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:34px">${stat('En güçlü stil', 'Serbest')}${stat('En eksik stil', 'Kurbağa')}${stat('Derecesi olmayan', '3 sporcu')}${stat('Antrenman / yarış', '%4 yavaş')}</div>
+  <p class="sub" style="margin-top:26px;font-size:30px">Her sporcu için katılım barajına uzaklık, akıllı saatten nabız ortalaması ve yapay zekânın ders yorumu tek ekranda.</p>
+  <p class="sub" style="margin-top:10px;font-size:24px;color:#86a9bc">Örnek görünüm, kurgusal veri.</p>${deneme}${single}`)];
+
+SETS.kronometre = [page(`${brand}<div style="margin-top:44px">${kick('Timer', 'Havuz kenarına')}
+  <h1 style="margin-top:20px;font-size:80px">Antrenman tahtası<br><span class="hl">kendi kendine akar.</span></h1></div>${list([
+  item(ic('Tablet'), 'Tablette kronometre ekranı', 'Set, tekrar ve kalan süre büyük yazıyla'),
+  item(ic('Smartphone'), 'Telefondan kulvar yönetimi', 'Her kulvara ayrı antrenman'),
+  item(ic('Monitor'), 'Bilgisayarda tam ekran', 'Windows uygulamasında F12'),
+], 34, 16)}<p class="sub" style="margin-top:26px;font-size:30px">Sporcu setini tahtaya bakarak takip eder, antrenör sudakilere bakar.</p>${deneme}${single}`, P)];
+
 const only = process.argv.slice(2);
 const browser = await chromium.launch({ channel: process.env.KANAL || 'msedge', headless: true });
 for (const [name, slides] of Object.entries(SETS)) {

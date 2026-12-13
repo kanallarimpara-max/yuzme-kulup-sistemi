@@ -283,3 +283,38 @@ Kullandığınız program antrenman yazıyor mu? Yorumlarda konuşalım 👇
 #yüzme #yüzmeantrenörü #yüzmekulübü #yapayzeka #kulvar360
 
 Story: Size bir itirafımız var 🙏
+
+## 13 Aralık 2026 paketi (yayındaki özellikler)
+
+### internetsiz (`degrade-internetsiz-1.png`)
+Havuzda internet çekmiyor diye dereceyi kâğıda yazıp akşam yeniden girmeye son.
+
+Kulvar360'ta antrenör internet yokken de antrenman derecesini girer. Dereceler cihazda bekler, internet gelince kendiliğinden gönderilir. Kronometre de internetsiz çalışır, yeter ki kontrol ve ekran aynı cihazda açılsın.
+
+Tek şart: havuza gitmeden önce derece ve kronometre ekranlarını internetteyken bir kez açın.
+
+2 hafta ücretsiz denemek için DM'den DENEME yazın.
+
+#yüzme #yüzmeantrenörü #yüzmekulübü #antrenman #kulvar360
+
+### analiz (`degrade-analiz-1.png`)
+Grubun hangi stilde eksik? Tahmin etmeyin, görün.
+
+Kulvar360 ders analizi bir grubun en güçlü ve en eksik stilini, derecesi hiç ölçülmemiş sporcuları ve antrenman derecelerinin yarış derecelerinden ne kadar yavaş olduğunu gösterir. Her sporcu için katılım barajına uzaklık, akıllı saatten 30 günlük nabız ortalaması ve yapay zekânın ders yorumu aynı ekranda.
+
+Görseldeki sayılar örnektir, kurgusal veridir.
+
+2 hafta ücretsiz denemek için DM'den DENEME yazın.
+
+#yüzme #yüzmeantrenörü #performansanalizi #yapayzeka #kulvar360
+
+### kronometre (`degrade-kronometre-1.png`)
+Havuz kenarındaki tahta kendi kendine aksın.
+
+Tablette kronometre ekranı: set, tekrar ve kalan süre büyük yazıyla. Telefondan her kulvara ayrı antrenman. Windows uygulamasında F12 ile tam ekran.
+
+Sporcu setini tahtadan takip eder, antrenör suyun içindekilere bakar.
+
+2 hafta ücretsiz denemek için DM'den DENEME yazın.
+
+#yüzme #yüzmeantrenörü #kronometre #antrenman #kulvar360
