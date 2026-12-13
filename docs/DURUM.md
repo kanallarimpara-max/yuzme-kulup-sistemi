@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Internetsiz modu gercek telefonda/tablette dene (once internetle ac, sonra ucak modu)
+Yarin: seri-baraj ve seri-kulvar Reels, sonra seri-kagit ve seri-tipler (aralikli)
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Internetsiz modu gercek telefonda/tablette dene (once internetle ac, sonra ucak 
 
 ## Son kayıtlar
 
+- 2026-12-13: Instagram: Sonuclar Reels paylasildi; secme baraj gonderisi hatali, kullanici sildi
 - 2026-12-10: Internetsiz antrenor modu yayinda: web (index-d81nmrnw), Android APK run 48518378963, Windows run 48518384419
 - 2026-12-10: Internetsiz antrenor modu: kalici onbellek, internetsiz derece, tek cihaz kronometre, serit; inceleme duzeltmeleri
 - 2026-12-08: Instagram: ozur Reels son aciklama, etiketler ve story metni
