@@ -11,7 +11,7 @@ import { logoSvg } from './motor.mjs';
 
 const OUT = resolve('tanitim-videolari', 'sosyal-medya', 'yukleme');
 mkdirSync(OUT, { recursive: true });
-const W = 1080; const H = 1920; const FPS = 30; const SEC = 20.5;
+const W = 1080; const H = 1920; const FPS = 30; const SEC = 18.8;
 const BEAT = 60 / 140; const DROP = 4.0; const SLAM = 1.5; const CUT = BEAT * 4;
 const font = (family, file, weight) => `@font-face{font-family:"${family}";font-weight:${weight};src:url(data:font/woff2;base64,${readFileSync(resolve('src/assets/fonts', file)).toString('base64')}) format("woff2")}`;
 const FONTS = [400, 500, 600].flatMap((w) => [font('Plex', `plex-sans-latin-ext-${w}.woff2`, w), font('Plex', `plex-sans-latin-${w}.woff2`, w)]).join('');
@@ -26,7 +26,6 @@ const INK = '#2fd0e3';
 // Sahneler. phone: telefon çerçevesinde ekranın ilk 2000 satırı (gerçek telefon ekranı, alt menüsüyle).
 // tablet: tablet çerçevesinde görüntünün tamamı. Yazı, ekranda görünenle birebir aynı şeyi söyler.
 const CUTS = [
-  { phone: 'program', label: ['Yapay zekâ', 'antrenmanı yazar.'] },
   { phone: 'baraj', label: ['Grup barajdan', 'yüzde kaç uzak?'] },
   { phone: 'rapor', label: ['Grubun ve her sporcunun', 'raporu hazır.'] },
   { tablet: 'tKrono', label: ['Havuz başındaki tablette', 'her kulvara ayrı kronometre.'] },
@@ -125,7 +124,7 @@ window.render=(t)=>{
     }
   } else if(t<T_END){
     show('ask'); const k=t-T_ASK;
-    $('#ask h1').innerHTML='Kullandığınız program<br><b>antrenman</b><br><b>yazıyor mu?</b>';
+    $('#ask h1').innerHTML='Kullandığınız program<br><b>dersi</b><br><b>analiz ediyor mu?</b>';
     $('#ask h1').style.opacity=ease(k/0.2);
   } else {
     show('end'); const k=t-T_END; flash=Math.max(0,0.6-k*3);

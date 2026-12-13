@@ -284,6 +284,26 @@ Kullandığınız program antrenman yazıyor mu? Yorumlarda konuşalım 👇
 
 Story: Size bir itirafımız var 🙏
 
+### ozur: düzeltilmiş sürüm (13.12, paylaşılan)
+
+AI antrenman önerisi 7.12'den beri kilitli (SUGGEST_LOCKED). "Yapay zekâ antrenmanı yazar" sahnesi çıkarıldı, son soru "dersi analiz ediyor mu?" oldu. Video 18,8 sn.
+
+Sizden bir özür borçluyuz 🙏
+Günlerdir Kulvar360'ı aidat ve sporcu takip programı diye anlattık. Oysa asıl işi bambaşka:
+
+📊 Ders biter bitmez grubun barajdan yüzde kaç uzak olduğunu gösterir.
+👥 Yapay zekâ grubu hem sporcu sporcu hem toplu değerlendirir, antrenör bunu rapor olarak okur.
+⏱️ Havuz başındaki tablette her kulvara ayrı kronometre çalışır, antrenör hepsini telefonundan yönetir.
+⌚ Akıllı saatten gelen nabız ortalamasını analize katar.
+📈 Her sporcunun performans raporunu tutar.
+
+Aidat takibi mi? O da var, ama en küçük özelliğimiz.
+
+Kullandığınız program dersi analiz ediyor mu? Yorumlarda konuşalım 👇
+2 hafta ücretsiz dene, bağlantı profilde.
+
+#yüzme #yüzmeantrenörü #yüzmekulübü #yapayzeka #kulvar360
+
 ## 13 Aralık 2026 paketi (yayındaki özellikler)
 
 ### internetsiz (`degrade-internetsiz-1.png`)
