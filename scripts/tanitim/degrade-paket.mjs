@@ -264,6 +264,31 @@ SETS.kronometre = [page(`${brand}<div style="margin-top:44px">${kick('Timer', 'H
   item(ic('Monitor'), 'Bilgisayarda tam ekran', 'Windows uygulamasında F12'),
 ], 34, 16)}<p class="sub" style="margin-top:26px;font-size:30px">Sporcu setini tahtaya bakarak takip eder, antrenör sudakilere bakar.</p>${deneme}${single}`, P)];
 
+// Kaynak: TYF 17-20 Aralık 2026 Milli Takım Seçmesi reglamanı, 50M (uzun kulvar) katılım ve harcırah barajları (sayfa 5 ve 7). 13.12.2026'da PDF'ten doğrulandı.
+const SECME = [
+  ['13', '2014', '28,63', '27,55', '29,72', '28,49'],
+  ['14', '2013', '27,55', '26,46', '29,23', '28,00'],
+  ['15', '2012', '26,24', '25,16', '28,74', '27,51'],
+  ['16-18', '2009-2011', '25,38', '24,29', '28,24', '27,02'],
+  ['19+', '2008 ve önce', '24,51', '23,43', '28,00', '26,77'],
+];
+const th = (t, c = '#9fc3d6') => `<th style="font-size:24px;font-weight:800;color:${c};text-align:right;padding:0 0 14px">${t}</th>`;
+const td = (t, b) => `<td class="mono" style="font-size:40px;font-weight:${b ? 900 : 700};text-align:right;padding:9px 0;${b ? 'color:#fff' : 'color:#cfe3ee'}">${t}</td>`;
+SETS.secme = [page(`${brand}<div style="margin-top:38px">${kick('Trophy', 'Milli Takım Seçmesi · 17-20 Aralık')}
+  <h1 style="margin-top:16px;font-size:72px">50 m serbest<br><span class="hl">barajın kaç?</span></h1></div>
+  <div class="card" style="margin-top:30px;padding:26px 30px"><table style="width:100%;border-collapse:collapse">
+  <tr><th style="font-size:24px;font-weight:800;color:#9fc3d6;text-align:left;padding:0 0 14px">Yaş</th>${th('Erkek<br>katılım')}${th('Erkek<br>harcırah')}${th('Kadın<br>katılım', '#ff9ad5')}${th('Kadın<br>harcırah', '#ff9ad5')}</tr>
+  ${SECME.map(([a, y, ek, eh, kk, kh]) => `<tr style="border-top:1px solid rgba(160,230,255,.15)"><td style="padding:9px 0"><div style="font-size:38px;font-weight:900">${a}</div><div style="font-size:22px;color:#9fc3d6">${y}</div></td>${td(ek, 1)}${td(eh)}${td(kk, 1)}${td(kh)}</tr>`).join('')}
+  </table></div>
+  <p class="sub" style="margin-top:22px;font-size:26px;line-height:1.35">50 m havuz (uzun kulvar). Reglamana göre baraj geçerlilik tarihi: <b style="color:#fff">1 Ekim 2025 – 15 Aralık 2026</b>.<br>Kaynak: TYF yarışma reglamanı.</p>${foot(1, 2)}`),
+  page(`${brand}<div style="margin-top:60px">${kick('Target', 'Antrenöre')}
+  <h1 style="margin-top:22px;font-size:84px">Kim baraja<br><span class="hl">kaç saniye uzak?</span></h1></div>${list([
+  item(ic('Download'), 'Barajlar uygulamaya kendisi gelir', 'TYF reglamanlarından, yaşa ve havuza göre'),
+  item(ic('Users'), 'Grubun baraja uzaklığı', 'Ders analizinde sporcu sporcu, yüzde olarak'),
+  item(ic('Smartphone'), 'Veli de kendi çocuğununkini görür', 'Tek tek sorulmaz'),
+], 40, 18)}${deneme}${foot(2, 2, true)}`),
+];
+
 const only = process.argv.slice(2);
 const browser = await chromium.launch({ channel: process.env.KANAL || 'msedge', headless: true });
 for (const [name, slides] of Object.entries(SETS)) {

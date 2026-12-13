@@ -338,3 +338,70 @@ Sporcu setini tahtadan takip eder, antrenör suyun içindekilere bakar.
 2 hafta ücretsiz denemek için DM'den DENEME yazın.
 
 #yüzme #yüzmeantrenörü #kronometre #antrenman #kulvar360
+
+## "Kendini gör, paylaş" serisi (13.12.2026)
+
+Kullanıcı özellik kartlarını sıkıcı buldu, ilgi çekici konular istedi. En çok paylaşım ve takibi grup mizahı getirdiği için seri bu kalıpta: önce camianın bildiği an, sonra uygulamadaki gerçek ekran. Videolar `scripts/tanitim/seri-reels.mjs <ad>`, çıktı `tanitim-videolari/sosyal-medya/yukleme/seri-<ad>.mp4`. Sohbetler kurgu, ekranlar kurgusal demo verisi. Yalnız yayındaki özellikler gösterilir (AI antrenman önerisi kilitli, kullanılmadı).
+
+### seri-sonuc
+Sonuçlar açıklandı, veli grubu 214 mesaj 😅
+Federasyon sitesi açılmıyor, PDF 46 sayfa, "bizimki hangi seride?"
+
+Kulvar360'ta TYF canlı sonuçları uygulamaya kendiliğinden gelir. "Yalnız kulübüm" ile yalnız kendi kulübünün sporcuları listelenir. Gelişim de performans ekranında.
+
+PDF'te kaybolan veliyi etiketle 👇
+Kulübün için 2 hafta ücretsiz deneme: DM'den DENEME yaz.
+
+#yüzme #yüzmevelisi #yüzmekulübü #tyf #kulvar360
+
+### seri-baraj
+Yarıştan bir hafta önce antrenörün telefonu: 41 soru, hepsi aynı 🧮
+
+Kulvar360 ders analizi grubun ve her sporcunun katılım barajına uzaklığını yüzde olarak gösterir. Barajlar TYF reglamanlarından uygulamaya kendiliğinden gelir, veli de kendi çocuğununkini görür.
+
+Aynı soruyu 41 kez cevaplayan hocana gönder 😄
+Kulübün için 2 hafta ücretsiz deneme: DM'den DENEME yaz.
+
+#yüzme #yüzmeantrenörü #baraj #yüzmekulübü #kulvar360
+
+### seri-kulvar
+1 antrenör, 4 kulvar, 0 tahta. Sonuç: ses gitti 🗣️
+
+Kulvar360'ta havuz kenarındaki tablette her kulvarın seti, tekrarı ve kalan süresi büyük yazıyla akar. Antrenör hepsini telefonundan yönetir.
+
+Sesi kısılan antrenörü etiketle 👇
+Kulübün için 2 hafta ücretsiz deneme: DM'den DENEME yaz.
+
+#yüzme #yüzmeantrenörü #antrenman #kronometre #kulvar360
+
+### seri-kagit
+Dereceler kâğıtta, kâğıt havuzda 🫠 31 mi 37 mi?
+
+Kulvar360'ta internet yokken de antrenman derecesi girilir. Dereceler cihazda bekler, internet gelince kendiliğinden gönderilir. Tek şart: havuza gitmeden önce derece ekranını internetteyken bir kez açmak.
+
+Dereceyi kâğıda yazan hocayı etiketle 👇
+Kulübün için 2 hafta ücretsiz deneme: DM'den DENEME yaz.
+
+#yüzme #yüzmeantrenörü #antrenman #yüzmekulübü #kulvar360
+
+### seri-tipler
+Sen hangi antrenörsün? 📣😇⏱️🔁🧘
+Düdükçü, son setçi, kronometre bağımlısı, dönüş takıntılı, sakin usta.
+
+Senin hocan hangisi? Yorumda etiketle 👇
+
+#yüzme #yüzmeantrenörü #yüzmecamiası #antrenör #kulvar360
+
+### secme (kaydırmalı, `degrade-secme-1.png`, `degrade-secme-2.png`)
+Kaynak: TYF 17-20 Aralık 2026 Milli Takım Seçmesi reglamanı, 50M (uzun kulvar) katılım barajları sayfa 5, harcırah barajları sayfa 7. 13.12.2026'da PDF'ten doğrulandı.
+
+Milli Takım Seçmesi 17-20 Aralık'ta 🏊
+50 m serbest katılım ve harcırah barajları yaşa göre tabloda (50 m havuz).
+
+Reglamana göre baraj geçerlilik tarihi: 1 Ekim 2025 – 15 Aralık 2026.
+Kaynak: TYF yarışma reglamanı.
+
+Kaydet, sporcuna ve veli grubuna gönder 📌
+Sporcunun baraja kaç saniye uzak olduğunu Kulvar360 gösterir: 2 hafta ücretsiz deneme için DM'den DENEME yaz.
+
+#yüzme #milliTakım #baraj #yüzmeantrenörü #kulvar360
