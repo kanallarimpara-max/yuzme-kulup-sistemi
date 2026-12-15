@@ -191,6 +191,73 @@ window.render=(t)=>{
   return { seconds, bars, seed: 9, transpose: 3, energies: [2, 3, 3, 3, 3, 3, 3, 2, 2], html };
 };
 
+// "Geçer mi?" serisi: baraj çizgisine karşı yarış, sonuç son ana kadar belli değil (kurgusal yarış, örnek baraj).
+//   gecti: 31.18, baraj 31.20 → 0,02 farkla geçti   kacti: 31.23 → 0,03 farkla kaçtı
+const yarisReel = ({ final, seed, transpose }) => () => {
+  const bars = 6; const seconds = bars * BAR; const BARAJ = 31.2; const T0 = 0.5; const K = 4.87;
+  const TF = T0 + final / K; const pass = final < BARAJ;
+  const [a, b] = String(final.toFixed(2)).split('.')[1].split('').map(Number);
+  const fark = Math.abs(final - BARAJ).toFixed(2).replace('.', ',');
+  const LANES = [[30.62, '#cfe3ee'], [31.47, '#cfe3ee'], [final, '#ffd84d'], [32.35, '#cfe3ee']];
+  const conf = Array.from({ length: 70 }, (_, i) => { const r = (n) => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1; return [r(1) * W, r(2) * 600 + 200, r(3) * 6 - 3, ['#ffd84d', '#14c9a2', '#ff6b4a', '#7cc7ff'][i % 4]]; });
+  const html = base('#062a3f', '#fff', `
+.lane{position:absolute;left:60px;width:960px;height:150px;border-top:4px dashed rgba(255,255,255,.25)}
+.cap{position:absolute;width:62px;height:62px;border-radius:50%;margin:-31px 0 0 -31px;box-shadow:0 0 0 8px rgba(255,255,255,.12)}
+.wake{position:absolute;height:18px;margin-top:-9px;border-radius:9px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.35))}
+.dig{display:inline-block;width:.62em;text-align:center}
+.cf{position:absolute;width:22px;height:34px;border-radius:5px;opacity:0}`, `
+<div id="shake" class="abs" style="inset:0">
+<div class="brand">${logoSvg(50)}Kulvar360</div>
+<div class="abs" style="left:84px;top:235px;display:flex;align-items:center;gap:22px"><span style="background:#ff6b4a;color:#fff;border-radius:999px;padding:10px 26px;font-size:40px;font-weight:600">Baraj ${String(BARAJ.toFixed(2))}</span><span style="font-size:40px;opacity:.75">50 m serbest</span></div>
+<h1 class="abs" id="q" style="left:84px;top:320px;font-size:118px">Geçer mi?</h1>
+<div class="abs mono" id="clock" style="left:84px;top:480px;font-size:200px;font-weight:500;line-height:1">0.00</div>
+<div class="abs" id="diff" style="left:90px;top:700px;font-size:46px;font-weight:600"></div>
+<div class="abs" style="left:60px;top:800px;width:960px;height:600px;background:#0b4a6b;border-radius:24px;overflow:hidden">
+${LANES.map((l, i) => `<div class="lane" style="top:${i * 150}px;${i === 0 ? 'border-top:none' : ''}${i === 2 ? ';background:rgba(255,216,77,.10)' : ''}"></div>`).join('')}
+<div id="ghost" class="abs" style="top:0;width:6px;height:600px;margin-left:-3px;background:#ff6b4a;box-shadow:0 0 24px #ff6b4a"></div>
+<div id="glab" class="abs" style="top:8px;font-size:28px;font-weight:600;color:#ff6b4a;white-space:nowrap">baraj</div>
+${LANES.map((l, i) => `<div class="wake" id="w${i}" style="top:${i * 150 + 75}px"></div><div class="cap" id="s${i}" style="top:${i * 150 + 75}px;background:${l[1]}"></div>`).join('')}
+<div class="abs" style="right:24px;top:${2 * 150 + 52}px;font-size:30px;font-weight:600;color:#ffd84d" id="biz">Bizimki</div>
+</div>
+<div class="abs" id="son" style="left:84px;top:1430px;font-size:60px;font-weight:600;color:#ffd84d;opacity:0">Son 5 metre…</div>
+</div>
+${conf.map((c, i) => `<div class="cf" id="c${i}" style="left:${c[0]}px;background:${c[3]}"></div>`).join('')}
+<div class="full" id="stamp" style="display:flex;align-items:center;justify-content:center;flex-direction:column;background:transparent">
+  <div style="background:${pass ? '#14c9a2' : '#ff3b3b'};color:#062a3f;border-radius:40px;padding:30px 70px 44px;transform:rotate(-4deg);text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.45)"><h1 style="font-size:190px">${pass ? 'GEÇTİ' : 'KAÇTI'}</h1><div style="font-size:64px;font-weight:600">${fark} saniye farkla</div></div></div>
+<div class="full" id="cta" style="background:#ffd84d;color:#062a3f;top:auto;height:1920px"><div class="brand">${logoSvg(50)}Kulvar360</div>
+  <div class="abs" style="left:84px;width:880px;top:300px"><h1 style="font-size:116px">Seninki baraja<br>kaç saniye uzak?</h1>
+  <p style="font-size:56px;line-height:1.3;margin-top:50px;font-weight:500">Kulvar360 her derecede<br>yaşa göre TYF barajına<br>uzaklığı gösterir.</p>
+  <div style="display:inline-block;background:#062a3f;color:#ffd84d;border-radius:28px;padding:26px 40px 34px;margin-top:60px"><h1 style="font-size:64px">2 hafta ücretsiz<br>DM'den DENEME yaz</h1></div></div>
+  <p class="abs" style="left:84px;top:1470px;font-size:28px">Kurgusal yarış, örnek baraj.</p></div>`, `
+const T0=${T0},K=${K},TF=${TF},BARAJ=${BARAJ},FINAL=${final},A=${a},B=${b},L=${JSON.stringify(LANES.map((l) => l[0]))},PASS=${pass};
+const CONF=${JSON.stringify(conf.map((c) => [c[1], c[2]]))};
+const xOf=(d)=>d<=25?40+d/25*880:40+(50-d)/25*880;
+const prof=(u,i)=>i===2?u-0.011*Math.sin(Math.PI*Math.pow(u,0.8)):u;
+const spin=(t,s)=>Math.floor(t*37+s*5)%10;
+window.render=(t)=>{
+  const r=Math.max(0,(t-T0)*K);
+  for(let i=0;i<4;i++){const u=Math.min(1,r/L[i]);const d=50*prof(u,i);const x=xOf(d);$('s'+i).style.left=x+'px';
+    const back=d>25;const w=u<1?90:0;const wk=$('w'+i);wk.style.width=w+'px';wk.style.left=(back?x:x-w)+'px';wk.style.transform=back?'scaleX(-1)':'none';}
+  const gd=50*Math.min(1,r/BARAJ);$('ghost').style.left=xOf(gd)+'px';$('glab').style.left=(xOf(gd)+12)+'px';
+  const ur=Math.min(1,r/FINAL);const our=50*prof(ur,2);
+  const ahead=(our-gd)/(50/BARAJ);
+  if(t<TF&&r>1.5){$('diff').textContent=(ahead>=0?'Baraj temposunun '+ahead.toFixed(2).replace('.',',')+' önünde':'Baraj temposunun '+(-ahead).toFixed(2).replace('.',',')+' gerisinde');$('diff').style.color=ahead>=0?'#14c9a2':'#ff8a70';}
+  else if(t>=TF){$('diff').textContent='Duvara dokundu';$('diff').style.color='#fff';} else $('diff').textContent='';
+  if(t<TF){$('clock').textContent=Math.min(r,FINAL).toFixed(2);}
+  else{const s1=t<TF+0.55?spin(t,1):A;const s2=t<TF+1.1?spin(t,2):B;
+    $('clock').innerHTML='31.<span class="dig" style="color:'+(t>=TF+0.55?'#fff':'#ffd84d')+'">'+s1+'</span><span class="dig" style="color:'+(t>=TF+1.1?(PASS?'#14c9a2':'#ff6b4a'):'#ffd84d')+'">'+s2+'</span>';}
+  const near=t>TF-1.1&&t<TF;$('son').style.opacity=near?(0.6+0.4*Math.sin(t*20)):0;
+  const pulse=near?1+0.012*Math.sin(t*26):1;const sh=(t>TF+1.1&&t<TF+1.35)?Math.sin(t*120)*10:0;
+  $('shake').style.transform='translate('+sh+'px,0) scale('+pulse+')';
+  const sk=ease((t-TF-1.15)/0.25);$('stamp').style.opacity=t<TF+2.6?sk:0;$('stamp').style.transform='scale('+(1.6-0.6*sk)+')';
+  for(let i=0;i<CONF.length;i++){const e=$('c'+i);if(!PASS||t<TF+1.15||t>TF+2.6){e.style.opacity=0;continue;}const k=t-TF-1.15;e.style.opacity=1;e.style.top=(CONF[i][0]-200+k*900)+'px';e.style.transform='rotate('+(k*CONF[i][1]*200)+'deg)';}
+  const c=ease((t-TF-2.6)/0.35);$('cta').style.opacity=c>0?1:0;$('cta').style.transform='translateY('+(1-c)*1920+'px)';
+};`);
+  return { seconds, bars, seed, transpose, energies: [2, 3, 3, 3, 3, 2], html };
+};
+REELS.gecti = yarisReel({ final: 31.18, seed: 41, transpose: 2 });
+REELS.kacti = yarisReel({ final: 31.23, seed: 43, transpose: 0 });
+
 const [name, ...times] = process.argv.slice(2);
 if (!REELS[name]) throw new Error(`Ad seç: ${Object.keys(REELS).join(', ')}`);
 const reel = REELS[name]();
