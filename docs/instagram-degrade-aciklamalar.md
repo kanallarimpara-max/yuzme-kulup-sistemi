@@ -407,3 +407,18 @@ Kaydet, sporcuna ve veli grubuna gönder 📌
 Sporcunun baraja kaç saniye uzak olduğunu Kulvar360 gösterir: 2 hafta ücretsiz deneme için DM'den DENEME yaz.
 
 #yüzme #milliTakım #baraj #yüzmeantrenörü #kulvar360
+
+## "Geçer mi?" serisi (16.12.2026)
+
+Kullanıcı yönü: kumarhane gibi düşün, izleyen belirsizliğin çözümü için sonuna kadar izlesin. Baraj çizgisine karşı kurgusal yarış, son iki hane slot gibi döner, sonuç GEÇTİ ya da KAÇTI. Resmî baraj iddiası yok: "örnek baraj". Video: `node scripts/tanitim/seri-reels.mjs gecti|kacti`. Bölümler farklı günlerde paylaşılır ki sonuç tahmin edilemesin.
+
+### seri-gecti (16.12.2026 paylaşıldı) / seri-kacti
+Baraj 31.20. Son 5 metre. Geçer mi? ⏱️
+Sonuçtan önce tahminini yoruma yaz: GEÇER mi, KAÇAR mı? 👇
+
+Kendi sporcunun baraja kaç saniye uzak olduğunu merak ediyor musun? Kulvar360 her derecede yaşa göre TYF barajına uzaklığı gösterir.
+Kulübün için 2 hafta ücretsiz deneme: DM'den DENEME yaz.
+
+Kurgusal yarış, örnek baraj.
+
+#yüzme #baraj #yüzmeantrenörü #yüzmevelisi #kulvar360
