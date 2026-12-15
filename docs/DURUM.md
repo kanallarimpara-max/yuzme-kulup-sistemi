@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Siradaki: seri-baraj ve seri-kulvar Reels, birkac gun sonra seri-kacti; DENEME DM'lerini kullaniciya bildir
+Siradaki: hoca-veli-gecti bolumu (veli hakli), aralikli; DENEME DM'lerini kullaniciya bildir
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Siradaki: seri-baraj ve seri-kulvar Reels, birkac gun sonra seri-kacti; DENEME D
 
 ## Son kayıtlar
 
+- 2026-12-16: Instagram: Hoca vs Veli 1. bolum (kacti) AI etiketiyle paylasildi
 - 2026-12-16: Instagram: Gecer mi? serisi yapildi, seri-gecti paylasildi (16.12)
 - 2026-12-13: Instagram: Sonuclar Reels paylasildi; secme baraj gonderisi hatali, kullanici sildi
 - 2026-12-10: Internetsiz antrenor modu yayinda: web (index-d81nmrnw), Android APK run 48518378963, Windows run 48518384419

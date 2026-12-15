@@ -422,3 +422,18 @@ Kulübün için 2 hafta ücretsiz deneme: DM'den DENEME yaz.
 Kurgusal yarış, örnek baraj.
 
 #yüzme #baraj #yüzmeantrenörü #yüzmevelisi #kulvar360
+
+## "Hoca vs Veli" serisi (16.12.2026)
+
+Kullanıcı yönü: daha keyifli, gerçekçi insanlarla, viral olacak olan. Tekrar eden iki yetişkin kurgusal karakter: Kemal Hoca (antrenör) ve Sevgi Hanım (veli). Fotoğraflar Cloudflare Workers AI flux-1-schnell ile üretildi (`tanitim-videolari/kaynak/karakter/hoca.jpg`, `veli.jpg`); her bölümde aynı foto kullanılır ki karakter tanınsın. Çocuk görseli yok. Instagram'da "AI etiketi ekle" açık paylaşılır, videoda ve açıklamada "Karakterler yapay zekâ ile üretildi" yazar. Video: `node scripts/tanitim/hoca-veli.mjs kacti|gecti` (önce `seri-reels.mjs kacti|gecti`). Bölümlerde kazanan değişir.
+
+### hoca-veli-kacti (16.12.2026 paylaşıldı, AI etiketi açık)
+Kemal Hoca: "Geçemez." Sevgi Hanım: "Geçer!" 🥊
+Sen kimden yanasın? Sonuçtan önce yoruma yaz: HOCA mı, VELİ mi? 👇
+
+Tahmin yok, veri var. Kulvar360 her derecede yaşa göre TYF barajına uzaklığı gösterir.
+Kulübün için 2 hafta ücretsiz deneme: DM'den DENEME yaz.
+
+Karakterler yapay zekâ ile üretildi. Kurgusal yarış, örnek baraj.
+
+#yüzme #yüzmevelisi #yüzmeantrenörü #baraj #kulvar360
