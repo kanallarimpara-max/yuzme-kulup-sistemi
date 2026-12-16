@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Siradaki: hoca-veli-gecti bolumu (veli hakli), aralikli; DENEME DM'lerini kullaniciya bildir
+Kullanici onaylarsa tribun-kronometre.mp4 AI etiketiyle paylas
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Siradaki: hoca-veli-gecti bolumu (veli hakli), aralikli; DENEME DM'lerini kullan
 
 ## Son kayıtlar
 
+- 2026-12-16: icerik: konusan karakterli Tribun kronometresi Reels (SadTalker+Edge TTS, yerel), onaya gonderildi
 - 2026-12-16: Instagram: Hoca vs Veli 1. bolum (kacti) AI etiketiyle paylasildi
 - 2026-12-16: Instagram: Gecer mi? serisi yapildi, seri-gecti paylasildi (16.12)
 - 2026-12-13: Instagram: Sonuclar Reels paylasildi; secme baraj gonderisi hatali, kullanici sildi
