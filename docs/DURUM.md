@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Kullanici onaylarsa tribun-kronometre.mp4 AI etiketiyle paylas
+Kullanici onaylarsa tribun-kronometre.mp4 AI etiketiyle paylas; GPU cuDNN hatasi icin surucu guncellemesi onerildi
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Kullanici onaylarsa tribun-kronometre.mp4 AI etiketiyle paylas
 
 ## Son kayıtlar
 
+- 2026-12-16: icerik: Tribun kronometresi merak donguluyle yeniden kuruldu (kanca, slot tabela, KACTI, ses efekti); onaya gonderildi
 - 2026-12-16: icerik: konusan karakterli Tribun kronometresi Reels (SadTalker+Edge TTS, yerel), onaya gonderildi
 - 2026-12-16: Instagram: Hoca vs Veli 1. bolum (kacti) AI etiketiyle paylasildi
 - 2026-12-16: Instagram: Gecer mi? serisi yapildi, seri-gecti paylasildi (16.12)
