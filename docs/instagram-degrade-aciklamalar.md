@@ -437,3 +437,19 @@ Kulübün için 2 hafta ücretsiz deneme: DM'den DENEME yaz.
 Karakterler yapay zekâ ile üretildi. Kurgusal yarış, örnek baraj.
 
 #yüzme #yüzmevelisi #yüzmeantrenörü #baraj #kulvar360
+
+## "Tribün kronometresi" (konuşan karakterler, 16.12.2026)
+
+Kullanıcı yönü: gerçek gibi hareket eden, konuşan insanlar; daha hikâyeli, kancalı, merak oluşturup sonuca bağlayan. Kemal Hoca ve Sevgi Hanım konuşur (yerelde SadTalker + GFPGAN, ses Edge TTS tr-TR-AhmetNeural / EmelNeural). Akış: kanca → bekletme → "Sence geçti mi?" → slot tabela → KAÇTI → son laf → çağrı. Video: `node scripts/tanitim/tribun.mjs` (klipler `tanitim-videolari/kaynak/konusan/`, gitignore). Baraj 33.40 örnektir. Kadraj yüze kırpılır, arka plandaki seyirci görünmez. AI etiketi açık paylaşılır.
+
+### tribun-kronometre (16.12.2026 paylaşıldı, AI etiketi açık)
+Annesi "GEÇTİ" dedi. Tabela başka bir şey söyledi. ⏱️
+Sence geçti mi? Sonucu görmeden yoruma yaz: GEÇTİ mi, KAÇTI mı? 👇
+
+Elle tutulan süre resmî değildir, resmî olan elektronik tabeladır.
+Tahmin yok, veri var. Kulvar360 her derecede yaşa göre TYF barajına uzaklığı gösterir.
+Kulübün için 2 hafta ücretsiz deneme: DM'den DENEME yaz.
+
+Karakterler yapay zekâ ile üretildi. Kurgusal sahne, örnek baraj.
+
+#yüzme #yüzmevelisi #yüzmeantrenörü #baraj #kulvar360
