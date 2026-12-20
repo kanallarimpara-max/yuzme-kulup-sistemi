@@ -41,7 +41,7 @@ function LaneBoard({ lanes, setsOf }: { lanes: TimerLane[]; setsOf: (lane: Timer
 }
 
 export default function TimerControl() {
-  const { lanes, workouts, save, touchLocked, setTouchLocked } = useTimerDoc();
+  const { lanes, workouts, save, touchLocked, setTouchLocked, loaded } = useTimerDoc();
   const { user, powers } = useCoachData();
   const setsOf = (lane: TimerLane) => workouts.find((w) => w.id === lane.workoutId)?.sets ?? [];
   const patch = (id: string, fn: (lane: TimerLane) => TimerLane) => save(lanes.map((l) => (l.id === id ? fn(l) : l)));
@@ -69,17 +69,17 @@ export default function TimerControl() {
       <p className="help-note">İnternet yokken kronometre tek cihazda çalışır: kontrolü ve ekranı aynı cihazda açın. Antrenmanların cihazda olması için havuza gitmeden önce bu ekranı internetteyken bir kez açın.</p>
 
       <section className="card toolbar">
-        <button className="primary" onClick={() => all((l) => ({ ...l, clock: startLane(l.clock, serverNow()) }))}><Play size={16} />Tümünü başlat</button>
-        <button onClick={() => all((l) => (l.clock.status === 'running' ? { ...l, clock: pauseLane(l.clock, serverNow()) } : l))}><Pause size={16} />Tümünü durdur</button>
-        <button onClick={() => all((l) => ({ ...l, clock: finishLane() }))}><Flag size={16} />Tümünü bitir</button>
-        <button onClick={() => all((l) => ({ ...l, clock: jumpLane(setsOf(l), 0, serverNow()) }))}><RotateCcw size={16} />Tümü baştan</button>
-        <button onClick={addLane}><Plus size={16} />Kulvar ekle</button>
+        <button className="primary" disabled={!loaded} onClick={() => all((l) => ({ ...l, clock: startLane(l.clock, serverNow()) }))}><Play size={16} />Tümünü başlat</button>
+        <button disabled={!loaded} onClick={() => all((l) => (l.clock.status === 'running' ? { ...l, clock: pauseLane(l.clock, serverNow()) } : l))}><Pause size={16} />Tümünü durdur</button>
+        <button disabled={!loaded} onClick={() => all((l) => ({ ...l, clock: finishLane() }))}><Flag size={16} />Tümünü bitir</button>
+        <button disabled={!loaded} onClick={() => all((l) => ({ ...l, clock: jumpLane(setsOf(l), 0, serverNow()) }))}><RotateCcw size={16} />Tümü baştan</button>
+        <button disabled={!loaded} onClick={addLane}><Plus size={16} />Kulvar ekle</button>
         <button className={touchLocked ? 'primary' : ''} aria-pressed={touchLocked} onClick={() => setTouchLocked(!touchLocked)}>{touchLocked ? <LockOpen size={16} /> : <Lock size={16} />}{touchLocked ? 'Ekran kilidini aç' : 'Ekranı dokunmaya kilitle'}</button>
       </section>
       {touchLocked && <p className="ok" role="status">Kronometre ekranı kilitli, hiçbir dokunmayı kabul etmiyor. Kilidi buradan açabilirsin.</p>}
       {lanes.length > 0 && <LaneBoard lanes={lanes} setsOf={setsOf} />}
 
-      {lanes.length === 0 && <section className="card"><p className="muted">Başlamak için bir kulvar ekleyin.</p></section>}
+      {lanes.length === 0 && <section className="card"><p className="muted">{loaded ? 'Başlamak için bir kulvar ekleyin.' : 'Kulvarlar yükleniyor…'}</p></section>}
       <div className="lane-controls">
         {lanes.map((lane) => (
           <article className="card" key={lane.id}>

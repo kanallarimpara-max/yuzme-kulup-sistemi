@@ -88,6 +88,7 @@ useMerged(name, scopeA, scopeB)    // kuralların ayrı sorgu istediği iki list
   - Bekleyen yazmalar izleyicisi bellektedir. Sayfa yenilenince IndexedDB'deki kuyruktaki yazmalar yine gönderilir, ama sayaçta görünmez ve sonradan reddedilirlerse bildirilmez.
   - `useOffline` (`src/lib/useOffline.ts`) internet durumunu ve bekleyen sayıyı verir. `OfflineBar` (`src/App.tsx`) içerik alanının üstünde gösterilir. Tam ekran kronometrede gösterilmez.
   - Kronometre internetsiz yalnız tek cihazda çalışır. Kontrol ve ekran aynı cihazda olmalı. `syncClock` internetsizken eşitleme yapmaz, cihaz saati kullanılır.
+  - Kulvar listesi tek kayıttadır (`timers/timer-{uid}`) ve bütünüyle yazılır. `useTimerDoc` ilk okuma gelmeden yazmayı reddeder (`laneWrite`), kontrol düğmeleri o ana kadar kapalıdır; yoksa boş liste kulvarları siler.
   - Tasarım: `docs/superpowers/specs/2026-12-10-cevrimdisi-antrenor-design.md`.
 
 ## 6. Oturum ve roller
