@@ -8,7 +8,9 @@ const cells: PdfCell[] = [
   { x: 446, y: 603, text: '18' }, { x: 458, y: 603, text: '17' }, { x: 471, y: 603, text: '16' },
   { x: 17, y: 588, text: '19+' }, { x: 109, y: 588, text: '15' }, { x: 154, y: 588, text: '14' }, { x: 199, y: 588, text: '13' },
   { x: 315, y: 588, text: '13' }, { x: 359, y: 588, text: '14' }, { x: 404, y: 588, text: '15' }, { x: 492, y: 588, text: '19+' },
-  { x: 67, y: 582, text: '2008' }, { x: 261, y: 546, text: '100' }, { x: 273, y: 546, text: 'm' }, { x: 254, y: 531, text: 'Serbest' },
+  // Doğum yılları yaş satırının altındadır; 16-18 sütununda alt alta üç yıl yazar.
+  { x: 67, y: 583, text: '2009' }, { x: 67, y: 572, text: '2010' }, { x: 67, y: 562, text: '2011' }, { x: 20, y: 577, text: '2008+' }, { x: 112, y: 577, text: '2012' },
+  { x: 158, y: 577, text: '2013' }, { x: 203, y: 577, text: '2014' }, { x: 320, y: 577, text: '2014' }, { x: 498, y: 577, text: '2008+' }, { x: 261, y: 546, text: '100' }, { x: 273, y: 546, text: 'm' }, { x: 254, y: 531, text: 'Serbest' },
   ...[12, 57, 102, 147, 192, 308, 353, 398, 443, 488].map((x, i) => ({ x, y: 537, text: `01:0${i},50` })),
 ];
 
@@ -21,6 +23,9 @@ describe('baraj tablosu', () => {
     expect(rows[4]).toMatchObject({ gender: 'E', age: 13, maxAge: 13 });
     expect(rows[5]).toMatchObject({ gender: 'K', age: 13 });
     expect(rows[9]).toMatchObject({ gender: 'K', age: 19, maxAge: 99, timeMs: 69500 });
+  });
+  it('her sütunun doğum yıllarını okur; "2008+" 2008 ve önce doğanlardır', () => {
+    expect(rows.map((r) => r.born)).toEqual([[null, 2008], [2009, 2011], [2012, 2012], [2013, 2013], [2014, 2014], [2014, 2014], undefined, undefined, undefined, [null, 2008]]);
   });
   it('baraj tablosu olmayan sayfayı boş döner', () => {
     expect(parseStandardPage([{ x: 1, y: 1, text: 'Genel kurallar' }], 't', 's')).toEqual([]);

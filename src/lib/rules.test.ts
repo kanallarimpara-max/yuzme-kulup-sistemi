@@ -97,6 +97,15 @@ describe('barajlar', () => {
     expect(passedStandards(results, [standard], { gender: 'E', birthYear: 2014 }, 2026)).toEqual([]);
     expect(passedStandards(results, [standard], { gender: 'K', birthYear: 2013 }, 2026)).toEqual([]);
   });
+  it('reglaman sütunun doğum yılını yazmışsa sporcu yaşla değil doğum yılıyla eşlenir', () => {
+    // 17-20 Aralık 2026 seçmesinde "13 YAŞ" 2014 doğumludur; yarış yılından hesaplanan yaş 12 olurdu.
+    const base = { title: 'Seçme', gender: 'K' as const, stroke: 'serbest' as const, distance: 100, timeMs: 70000, when: '17-20 ARALIK 2026' };
+    const thirteen = { ...base, age: 13, maxAge: 13, born: [2014, 2014] as [number, number] };
+    const open = { ...base, age: 19, maxAge: 99, born: [null, 2008] as [null, number] };
+    const results = [{ stroke: 'serbest' as const, distance: 100, timeMs: 69000 }];
+    const fits = (birthYear: number) => passedStandards(results, [thirteen, open], { gender: 'K', birthYear }, 2026).map((p) => p.standard.age);
+    expect([fits(2014), fits(2013), fits(2008), fits(1995), fits(2009)]).toEqual([[13], [], [19], [19], []]);
+  });
   it('havuz boyunu, yaş aralığını ve yarış yılını dikkate alır', () => {
     const long = { ...standard, age: 16, maxAge: 18, pool: '50m' as const, when: '14-17 NİSAN 2027' };
     const short = [{ stroke: 'serbest' as const, distance: 100, timeMs: 60000, pool: '25m' as const }];

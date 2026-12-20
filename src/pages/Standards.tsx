@@ -2,13 +2,11 @@ import { useMemo, useState } from 'react';
 import { useSession } from '../lib/session';
 import { useCollection } from '../lib/store';
 import { studentScope } from '../lib/access';
-import { EVENTS, formatSwimTime, type Stroke } from '../lib/rules';
+import { EVENTS, formatSwimTime, standardAgeText, standardFits, type Stroke } from '../lib/rules';
 import { STROKE_LABEL } from '../lib/format';
 import { groupLabel } from '../lib/standardData';
 import { useStandards } from '../lib/useStandards';
 import type { Student } from '../lib/types';
-
-const ageText = (a: number, b?: number) => (b === 99 ? `${a}+` : b && b !== a ? `${a}-${b}` : String(a));
 
 export default function Standards() {
   const { user } = useSession();
@@ -21,10 +19,7 @@ export default function Standards() {
   const [gender, setGender] = useState<'K' | 'E'>('K');
   const child = user?.role === 'parent' ? students.find((s) => s.parentId === user.id) : undefined;
   // Veli ilk açılışta çocuğunun yaşına baraj bulunan yarışı görür.
-  const fitsChild = (g: string) => !child || standards.some((s) => {
-    const age = Number(g.match(/20\d{2}/)?.[0] ?? new Date().getFullYear()) - child.birthYear;
-    return groupLabel(s) === g && s.gender === child.gender && age >= s.age && age <= (s.maxAge ?? s.age);
-  });
+  const fitsChild = (g: string) => !child || standards.some((s) => groupLabel(s) === g && standardFits(s, child, Number(g.match(/20\d{2}/)?.[0] ?? new Date().getFullYear())));
   const group = groups.includes(pickedGroup) ? pickedGroup : groups.find(fitsChild) ?? groups[0];
   // Uzun kulvar yarışında 25 m seçili kalıp tablo boş görünmez.
   const pools = [...new Set(standards.filter((s) => groupLabel(s) === group).map((s) => s.pool))];
@@ -32,10 +27,9 @@ export default function Standards() {
 
   const rows = standards.filter((s) => groupLabel(s) === group && s.pool === pool && s.kind === kind && s.gender === (child?.gender ?? gender));
   const year = Number(group.match(/20\d{2}/)?.[0] ?? new Date().getFullYear());
-  const childAge = child ? year - child.birthYear : null;
-  const ages = [...new Map(rows.map((r) => [`${r.age}-${r.maxAge}`, { age: r.age, maxAge: r.maxAge }])).values()]
+  const ages = [...new Map(rows.map((r) => [`${r.age}-${r.maxAge}`, r])).values()]
     .sort((a, b) => a.age - b.age)
-    .filter((a) => childAge === null || (childAge >= a.age && childAge <= (a.maxAge ?? a.age)));
+    .filter((a) => !child || standardFits(a, child, year));
   const cell = (stroke: Stroke, distance: number, age: number) => rows.find((r) => r.stroke === stroke && r.distance === distance && r.age === age);
   const events = (Object.keys(EVENTS) as Stroke[]).flatMap((stroke) => EVENTS[stroke].map((distance) => ({ stroke, distance }))).filter((e) => rows.some((r) => r.stroke === e.stroke && r.distance === e.distance));
 
@@ -48,10 +42,10 @@ export default function Standards() {
         <label>Baraj türü<select value={kind} onChange={(e) => setKind(e.target.value as 'katilim' | 'harcirah')}><option value="katilim">Katılım</option><option value="harcirah">Harcırah</option></select></label>
         {!child && <label>Cinsiyet<select value={gender} onChange={(e) => setGender(e.target.value as 'K' | 'E')}><option value="K">Kadın</option><option value="E">Erkek</option></select></label>}
       </section>
-      {child && <p className="muted">{child.firstName} için {childAge} yaş barajları gösteriliyor.</p>}
+      {child && <p className="muted">{child.firstName} ({child.birthYear} doğumlu) için barajlar gösteriliyor.</p>}
       <section className="card">
-        {rows.length === 0 || ages.length === 0 ? <p className="muted">{child ? `${child.firstName} (${childAge} yaş) için bu yarışta baraj yok. Başka bir yarış seçebilirsin.` : 'Bu seçim için reglamanda baraj yok.'}</p> : <div className="table-wrap"><table>
-          <thead><tr><th>Branş</th>{ages.map((a) => <th key={a.age}>{ageText(a.age, a.maxAge)} yaş</th>)}</tr></thead>
+        {rows.length === 0 || ages.length === 0 ? <p className="muted">{child ? `${child.firstName} (${child.birthYear} doğumlu) için bu yarışta baraj yok. Başka bir yarış seçebilirsin.` : 'Bu seçim için reglamanda baraj yok.'}</p> : <div className="table-wrap"><table>
+          <thead><tr><th>Branş</th>{ages.map((a) => <th key={a.age}>{standardAgeText(a)}</th>)}</tr></thead>
           <tbody>{events.map((e) => <tr key={`${e.stroke}-${e.distance}`}><th>{e.distance} m {STROKE_LABEL[e.stroke]}</th>{ages.map((a) => { const c = cell(e.stroke, e.distance, a.age); return <td key={a.age}>{c ? formatSwimTime(c.timeMs) : '—'}</td>; })}</tr>)}</tbody>
         </table></div>}
       </section>

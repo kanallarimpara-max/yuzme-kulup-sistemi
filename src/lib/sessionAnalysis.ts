@@ -1,4 +1,4 @@
-import { EVENTS, type Standard, type Stroke } from './rules';
+import { EVENTS, type Standard, type Stroke, standardFits } from './rules';
 import type { SwimResult } from './types';
 import type { WatchSummary } from './watch';
 import { isRaceResult } from './types';
@@ -22,11 +22,7 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 
 /** Sporcunun yaşına ve cinsiyetine uyan en kolay (katılım) barajı. */
 function entryStandard(standards: Standard[], athlete: { gender: 'K' | 'E'; birthYear: number }, season: number, stroke: Stroke, distance: number, pool?: string) {
-  const fits = standards.filter((s) => {
-    const year = Number(s.when?.match(/20\d{2}/)?.[0] ?? season);
-    const age = year - athlete.birthYear;
-    return s.gender === athlete.gender && s.stroke === stroke && s.distance === distance && age >= s.age && age <= (s.maxAge ?? s.age) && (!s.pool || !pool || s.pool === pool);
-  });
+  const fits = standards.filter((s) => s.stroke === stroke && s.distance === distance && standardFits(s, athlete, season) && (!s.pool || !pool || s.pool === pool));
   return fits.length ? Math.max(...fits.map((s) => s.timeMs)) : null;
 }
 

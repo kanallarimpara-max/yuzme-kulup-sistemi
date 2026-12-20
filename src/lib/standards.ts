@@ -3,6 +3,7 @@
 export type PdfCell = { x: number; y: number; text: string };
 export type StandardRow = {
   title: string; kind: 'katilim' | 'harcirah'; when: string; pool: '25m' | '50m'; gender: 'K' | 'E'; age: number; maxAge?: number;
+  /** Sütunun doğum yılları: [en eski, en yeni]. En eski null ise o yıl ve önce doğanlar ("2008+"). */ born?: [number | null, number];
   stroke: 'serbest' | 'kelebek' | 'sirt' | 'kurbaga' | 'karisik'; distance: number; timeMs: number; source: string;
 };
 
@@ -37,7 +38,14 @@ function agesFor(cells: PdfCell[], colX: number, nextX: number) {
   });
   if (!nums.length) return null;
   const values = nums.map((n) => n.age);
-  return { age: Math.min(...values), maxAge: nums.some((n) => n.open) ? 99 : Math.max(...values) };
+  // TYF her reglamanda yaşı başka yıla göre yazar; sütundaki doğum yılı yaştan güvenilirdir.
+  const years = cells.filter((c) => c.x >= colX - 4 && c.x < nextX - 4).flatMap((c) => {
+    const m = c.text.trim().match(/^((?:19|20)\d{2})(\+)?$/);
+    return m ? [{ year: Number(m[1]), open: !!m[2] }] : [];
+  });
+  const list = years.map((y) => y.year);
+  const born: [number | null, number] | undefined = years.length ? [years.some((y) => y.open) ? null : Math.min(...list), Math.max(...list)] : undefined;
+  return { age: Math.min(...values), maxAge: nums.some((n) => n.open) ? 99 : Math.max(...values), ...(born ? { born } : {}) };
 }
 
 /** Katılım ve harcırah barajları farklı süreler içerir, asla karıştırılmamalı. */
@@ -103,7 +111,7 @@ export function parseStandardPage(cells: PdfCell[], title: string, source: strin
       if (index < 0 || !timeMs) return;
       const ages = agesFor(headerCells, columns[index], columns[index + 1] ?? columns[index] + 45);
       if (!ages) return;
-      out.push({ title, kind, when, pool, gender: cell.x < split ? 'E' : 'K', age: ages.age, maxAge: ages.maxAge, stroke, distance: parseInt(distanceCell.text, 10), timeMs, source });
+      out.push({ title, kind, when, pool, gender: cell.x < split ? 'E' : 'K', age: ages.age, maxAge: ages.maxAge, ...(ages.born ? { born: ages.born } : {}), stroke, distance: parseInt(distanceCell.text, 10), timeMs, source });
     });
   }
   return out;

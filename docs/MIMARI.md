@@ -228,6 +228,7 @@ npm run e2e                   # emülatör + kurgusal veri, 5175 portu
 - Ara süreler (`lapsMs`) toplam (kümülatif) tutulur (`src/lib/splits.ts`).
 - Haftanın günleri JS düzeni: 0 pazar ... 6 cumartesi. Tarih `YYYY-MM-DD` yerel gün.
 - TYF verisi: `src/lib/tyf*.ts` okuyucular, `scripts/tyf-*.mjs` çekiciler. Okuyucu değişirse gerçek PDF ile denenmeli.
+- Baraj sütunu sporcuya yaşla değil, reglamanın yazdığı doğum yıllarıyla eşlenir (`born`, `standardFits` in `src/lib/rules.ts`). TYF her reglamanda yaşı başka yıla göre yazar: 17-20 Aralık 2026 seçmesinde 13 yaş 2014, 22-26 Aralık şampiyonasında 2013 doğumludur. "19+" sütunu "2008 ve önce" gibi okunur; reglamandaki "Açık Yaş (2014-)" kategorisi bundan ayrıdır. Canlı pakette doğum yılları ayrı `born` alanındadır, eski uygulama sürümleri onu okumaz.
 
 ## 15. Bilinen açıklar ve dikkat
 

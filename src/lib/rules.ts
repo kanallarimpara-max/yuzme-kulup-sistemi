@@ -298,6 +298,8 @@ export type Standard = {
   gender: 'K' | 'E';
   age: number;
   maxAge?: number;
+  /** Reglamandaki doğum yılları; varsa eşleme yaşla değil bununla yapılır. */
+  born?: [number | null, number];
   stroke: Stroke;
   distance: number;
   timeMs: number;
@@ -308,6 +310,25 @@ export type Standard = {
 };
 export type Result = { stroke: Stroke; distance: number; timeMs: number; pool?: '25m' | '50m' };
 
+/**
+ * Baraj bu sporcuya mı ait. Reglaman doğum yılını yazmışsa ona bakılır; yazmamışsa yaş, barajın ait olduğu
+ * yarışın yılına göre hesaplanır.
+ */
+export function standardFits(standard: Pick<Standard, 'gender' | 'age' | 'maxAge' | 'born' | 'when'>, athlete: { gender: 'K' | 'E'; birthYear: number }, seasonYear: number) {
+  if (standard.gender !== athlete.gender) return false;
+  if (standard.born) return athlete.birthYear <= standard.born[1] && (standard.born[0] === null || athlete.birthYear >= standard.born[0]);
+  const age = Number(standard.when?.match(/20\d{2}/)?.[0] ?? seasonYear) - athlete.birthYear;
+  return age >= standard.age && age <= (standard.maxAge ?? standard.age);
+}
+
+/** Barajın sütun başlığı: "13 yaş · 2014", "16-18 yaş · 2009-2011", "19+ yaş · 2008 ve önce". */
+export function standardAgeText(s: Pick<Standard, 'age' | 'maxAge' | 'born'>) {
+  const age = s.maxAge === 99 ? `${s.age}+` : s.maxAge && s.maxAge !== s.age ? `${s.age}-${s.maxAge}` : String(s.age);
+  if (!s.born) return `${age} yaş`;
+  const [from, to] = s.born;
+  return `${age} yaş · ${from === null ? `${to} ve önce` : from === to ? to : `${from}-${to}`}`;
+}
+
 export function passedStandards(
   results: Result[],
   standards: Standard[],
@@ -315,10 +336,7 @@ export function passedStandards(
   seasonYear: number,
 ) {
   return standards.flatMap((standard) => {
-    // Yaş, barajın ait olduğu yarışın yılına göre hesaplanır.
-    const year = Number(standard.when?.match(/20\d{2}/)?.[0] ?? seasonYear);
-    const age = year - athlete.birthYear;
-    if (standard.gender !== athlete.gender || age < standard.age || age > (standard.maxAge ?? standard.age)) return [];
+    if (!standardFits(standard, athlete, seasonYear)) return [];
     // 25 m ve 50 m havuz dereceleri birbirinin barajını geçmiş sayılmaz.
     const times = results
       .filter((r) => r.stroke === standard.stroke && r.distance === standard.distance && (!standard.pool || r.pool === standard.pool))

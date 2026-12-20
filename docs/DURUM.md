@@ -40,6 +40,7 @@ Onaylanirsa tribun-foto.mp4 AI etiketiyle paylas; eski konusan kafa Reels'i icin
 
 ## Son kayıtlar
 
+- 2026-12-21: Barajlar: sutunlar sporcuya dogum yiliyla eslenir (17-20 Aralik secmesinde 2014 dogumlu 13 yas, 19+ = 2008 ve once); TYF listesi yeniden okundu, testler eklendi
 - 2026-12-21: Kronometre: kulvarlar yuklenmeden basilan dugme kulvarlari silmiyor (useTimerDoc ilk okumayi bekler, test eklendi); canliya alinmadi
 - 2026-12-16: icerik: Tribun kronometresi fotografli surum (ifadeli AI fotolar, gercek Canli sonuclar/Barajlar/Performans ekranlari), onaya gonderildi
 - 2026-12-16: Instagram: Tribun kronometresi konusan karakter Reels AI etiketiyle paylasildi (16.12, gunun 3. gonderisi); Gecer mi 1344 izlenme
