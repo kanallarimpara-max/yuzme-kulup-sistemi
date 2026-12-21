@@ -6,6 +6,7 @@ import { athleteRecordScope } from '../../lib/access';
 import { formatSwimTime, lessonsAt } from '../../lib/rules';
 import { dateTr, istanbulDate, STROKE_LABEL } from '../../lib/format';
 import { useStandards } from '../../lib/useStandards';
+import { standardsHidden, visibleStandards } from '../../lib/devLock';
 import { aiGroupPayload, athleteProfile, groupSummary, STROKES, type EventBest } from '../../lib/sessionAnalysis';
 import { aiSession, workerEnabled } from '../../lib/worker';
 import type { SwimResult } from '../../lib/types';
@@ -33,7 +34,8 @@ export default function SessionAnalysis() {
   const { user, clubId, lessons, students, branchName, roleOf } = useCoachData();
   const saved = useCollection<SavedAnalysis>('sessionAnalyses', clubId ? { clubId } : { skip: true });
   const results = useCollection<SwimResult>('results', athleteRecordScope(user));
-  const { standards } = useStandards();
+  const { standards: allStandards } = useStandards();
+  const standards = visibleStandards(user?.role, allStandards);
   const { summaryOf } = useWatchSummaries(user);
   const [now, setNow] = useState(() => new Date());
   const [picked, setPicked] = useState('');
@@ -94,7 +96,7 @@ export default function SessionAnalysis() {
 
       <section className="card stack">
         <h2>Grubun stilleri</h2>
-        <p className="muted">Yüzde, yaşa uygun katılım barajına uzaklıktır; eksi değer barajı geçtiğini gösterir. Baraj olmayan yaşta sporcunun kendi serbestine göre hesaplanır (S). Yarış derecesi yoksa antrenman derecesi kullanılır.</p>
+        <p className="muted">{standardsHidden(user?.role) ? 'Yüzde, sporcunun kendi serbestine göre beklenen süreye uzaklıktır (S).' : 'Yüzde, yaşa uygun katılım barajına uzaklıktır; eksi değer barajı geçtiğini gösterir. Baraj olmayan yaşta sporcunun kendi serbestine göre hesaplanır (S).'} Yarış derecesi yoksa antrenman derecesi kullanılır.</p>
         <div className="table-wrap"><table>
           <thead><tr><th>Stil</th><th>Ortalama</th><th>Ölçülen</th><th>Hiç ölçülmeyen</th></tr></thead>
           <tbody>{group.strokes.map((s) => (

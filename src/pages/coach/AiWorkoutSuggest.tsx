@@ -5,6 +5,7 @@ import { athleteRecordScope } from '../../lib/access';
 import { toIso } from '../../lib/rules';
 import { dateTr } from '../../lib/format';
 import { useStandards } from '../../lib/useStandards';
+import { visibleStandards } from '../../lib/devLock';
 import { aiGroupPayload, athleteProfile, STROKES } from '../../lib/sessionAnalysis';
 import { aiProgram, workerEnabled, type SessionAiRequest } from '../../lib/worker';
 import { lessonMinutes, type AiPlanDay } from '../../lib/aiWorkout';
@@ -27,7 +28,8 @@ type Props = {
 export function AiWorkoutSuggest({ user, clubId, lessons, students, branchName, onTransfer }: Props) {
   const results = useCollection<SwimResult>('results', athleteRecordScope(user));
   const programs = useCollection<AiProgram>('aiPrograms', { clubId, eq: ['coachId', user.id] });
-  const { standards } = useStandards();
+  const { standards: allStandards } = useStandards();
+  const standards = visibleStandards(user?.role, allStandards);
   const { summaryOf } = useWatchSummaries(user);
   const [lessonId, setLessonId] = useState('');
   const [period, setPeriod] = useState<Period>('gunluk');

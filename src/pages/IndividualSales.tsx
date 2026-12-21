@@ -30,7 +30,7 @@ export function IndividualPurchase(){
   }
   return <main className="page"><Link to="/giris">Giriş ekranı</Link><h1>Bireysel paketler</h1><form className="card stack" onSubmit={submit}>
     <label>Paket<select value={plan} onChange={e=>setPlan(e.target.value as IndividualPlan)}>{Object.entries(planNames).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
-    <p>{plan==='athlete'?'Kendi yarış hedeflerin, derecelerin, TYF takvimi, barajlar ve Türkiye sıralamaları.':'Kendi öğrenci listen, özel notların, antrenmanların, yarış günü ve kronometre.'}</p>
+    <p>{plan==='athlete'?'Kendi yarış hedeflerin, derecelerin, TYF takvimi ve Türkiye sıralamaları.':'Kendi öğrenci listen, özel notların, antrenmanların, yarış günü ve kronometre.'}</p>
     {offer&&offer[plan]>0?<><strong>{money(offer[plan])}</strong><p style={{whiteSpace:'pre-line'}}>{offer.instructions}</p>
     <label>Ad soyad<input required maxLength={100} name="name"/></label><label>E-posta<input required type="email" name="email"/></label><label>Hesap şifresi<input required type="password" minLength={8} name="password" autoComplete="new-password"/></label><button className="primary" disabled={busy}>Satın alma başvurusu oluştur</button></>:<p>Bu paketin satış fiyatı henüz yayımlanmadı.</p>}
     {msg&&<p role="status">{msg}</p>}</form></main>;

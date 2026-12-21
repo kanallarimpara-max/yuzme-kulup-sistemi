@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { devLocked } from './devLock';
+import { devLocked, standardsHidden, visibleStandards } from './devLock';
 
 describe('gelişim sürecindeki sayfalar', () => {
   it('sezon planı, market ve beslenme kulüp rollerinde kilitli', () => {
@@ -19,5 +19,14 @@ describe('gelişim sürecindeki sayfalar', () => {
   it('diğer sayfalar açık kalır', () => {
     expect(devLocked('coach', '/yoklama')).toBe(false);
     expect(devLocked('parent', '/panel')).toBe(false);
+  });
+  it('baraj verisi kulüp rollerinde gizli, süper adminde görünür', () => {
+    const list = [{ age: 13 }];
+    for (const role of ['admin', 'secretary', 'coach', 'parent'] as const) {
+      expect(standardsHidden(role)).toBe(true);
+      expect(visibleStandards(role, list)).toEqual([]);
+    }
+    expect(visibleStandards('coach', list)).toBe(visibleStandards('parent', [{ age: 14 }]));
+    expect(visibleStandards('super', list)).toBe(list);
   });
 });

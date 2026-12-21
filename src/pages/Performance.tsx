@@ -13,6 +13,7 @@ import { analyzeAthlete, formatSwimTime, passedStandards } from '../lib/rules';
 import { dateTr, STROKE_LABEL } from '../lib/format';
 import { groupLabel } from '../lib/standardData';
 import { useStandards } from '../lib/useStandards';
+import { standardsHidden, visibleStandards } from '../lib/devLock';
 import { lapSegments } from '../lib/splits';
 import { isRaceResult, type CoachComment, type Student, type SwimResult, type WatchSession, type Workout } from '../lib/types';
 
@@ -26,7 +27,9 @@ export default function Performance() {
   // Veli yalnız çocuğunun dersindeki paylaşılan antrenmanları okuyabilir.
   const workouts = useCollection<Workout>('workouts', !user || !watch.length ? { skip: true } : user.role === 'parent' ? { clubId: user.clubId, within: ['lessonId', watchLessons] } : { clubId: user.clubId });
   const attendance = useAttendance(user);
-  const { standards } = useStandards();
+  const { standards: allStandards } = useStandards();
+  const standards = visibleStandards(user?.role, allStandards);
+  const hideStandards = standardsHidden(user?.role);
   const [picked, setPicked] = useState('');
   const [eventKey, setEventKey] = useState('');
   const [mode, setMode] = useState<'yaris' | 'antrenman'>('yaris');
@@ -63,7 +66,7 @@ export default function Performance() {
         gender: student.gender,
         timeType: mode === 'yaris' ? 'yarış' : 'antrenman',
         attendancePercent: marks.length ? Math.round((present / marks.length) * 100) : null,
-        passedStandards: passed.length,
+        ...(hideStandards ? {} : { passedStandards: passed.length }),
         ...(() => { const w = watchSummary(watch.filter((x) => x.studentId === student.id), workouts, istanbulDate()); return w ? { watch: w } : {}; })(),
         events: analysis.trends.map((t) => ({ stroke: t.stroke, distance: t.distance, bestMs: t.bestMs, lastMs: t.lastMs, changePercent: t.changePercent, count: t.count })).slice(0, 18),
       });
@@ -86,7 +89,7 @@ export default function Performance() {
         <article><span>Derece</span><strong>{own.length}</strong></article>
         <article><span>Branş</span><strong>{analysis.trends.length}</strong></article>
         <article><span>Devam</span><strong>{marks.length ? `%${Math.round((present / marks.length) * 100)}` : '—'}</strong></article>
-        <article><span>Geçilen baraj</span><strong>{passed.length}</strong></article>
+        {!hideStandards && <article><span>Geçilen baraj</span><strong>{passed.length}</strong></article>}
       </section>
       {!user?.accountPlan && <WatchHistory sessions={watch.filter((w) => w.studentId === student.id)} workouts={workouts} />}
       <section className="card">
@@ -133,12 +136,12 @@ export default function Performance() {
         </section>
         <section className="card"><h2>Antrenör yorumları</h2>{notes.length === 0 ? <p className="muted">Henüz yorum yok.</p> : <ul className="plain">{notes.map((c) => <li key={c.id}>{c.text}<small>{dateTr(c.date)}</small></li>)}</ul>}</section>
       </div>
-      <section className="card"><h2>Geçilen barajlar</h2>
+      {!hideStandards && <section className="card"><h2>Geçilen barajlar</h2>
         {passed.length === 0 ? <p className="muted">Yaşına uygun geçilen baraj henüz yok.</p> : <div className="table-wrap"><table>
           <thead><tr><th>Yarış</th><th>Tür</th><th>Branş</th><th>Havuz</th><th>Baraj</th><th>En iyi</th></tr></thead>
           <tbody>{passed.map(({ standard: b, bestMs }, i) => <tr key={i}><td>{groupLabel(b)}</td><td>{b.kind === 'harcirah' ? 'Harcırah' : 'Katılım'}</td><td>{b.distance} m {STROKE_LABEL[b.stroke]}</td><td>{b.pool}</td><td>{formatSwimTime(b.timeMs)}</td><td>{formatSwimTime(bestMs)}</td></tr>)}</tbody>
         </table></div>}
-      </section>
+      </section>}
       <section className="card"><h2>En iyi dereceler</h2><div className="table-wrap"><table>
         <thead><tr><th>Branş</th><th>En iyi</th><th>Son</th><th>Değişim</th><th>Ölçüm</th></tr></thead>
         <tbody>{analysis.trends.map((t) => <tr key={`${t.stroke}-${t.distance}`}><td>{t.distance} m {STROKE_LABEL[t.stroke]}</td><td>{formatSwimTime(t.bestMs)}</td><td>{formatSwimTime(t.lastMs)}</td><td>{t.count > 1 ? `%${t.changePercent}` : '—'}</td><td>{t.count}</td></tr>)}</tbody>

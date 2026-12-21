@@ -96,7 +96,7 @@ useMerged(name, scopeA, scopeB)    // kuralların ayrı sorgu istediği iki list
 - `src/lib/session.tsx`: `useSession()` → `{ user, club, ready, signIn, signOut, ... }`. Profil `users/{uid}`, benzersiz etiket `tags/{etiket}`.
 - `src/lib/types.ts`: `Role = 'super' | 'admin' | 'secretary' | 'coach' | 'parent'`, `ROLE_LABEL`, bütün belge tipleri.
 - Bireysel paketler: `user.accountPlan = 'athlete' | 'trainer'`, çalışma alanı `solo-<uid>`. Kilitli sayfalar `src/lib/individual.ts` (`packageLocked`).
-- Gelişim sürecindeki sayfalar: `src/lib/devLock.ts` (`LOCKED` listesi). Süper admin hariç tüm rollerde menüde görünür, açılınca beyaz "gelişim sürecindedir" ekranı çıkar. Şu an: `/sezon-plani`, `/market`, `/beslenme`, `/barajlar` (barajlar 2026-12-21'de kullanıcı isteğiyle geçici kilitlendi; açılış sayfası baraj vaat etmez). Kilidi kaldırmak = listeden silmek + testi güncellemek.
+- Gelişim sürecindeki sayfalar: `src/lib/devLock.ts` (`LOCKED` listesi). Süper admin hariç tüm rollerde menüde görünür, açılınca beyaz "gelişim sürecindedir" ekranı çıkar. Şu an: `/sezon-plani`, `/market`, `/beslenme`, `/barajlar` (barajlar 2026-12-21'de kullanıcı isteğiyle geçici kilitlendi). Tek anahtar `STANDARDS_HIDDEN` (`devLock.ts`): sayfayı kilitler, `visibleStandards` ile Performans, Ders analizi ve AI antrenman önerisi baraj verisi görmez; süper admin görür. Açılış ve bireysel paket metinleri baraj vaat etmez. Kilidi kaldırmak = listeden silmek + testi güncellemek.
 
 ### Rol → menü (kaynak: `NAV`, `src/App.tsx`)
 

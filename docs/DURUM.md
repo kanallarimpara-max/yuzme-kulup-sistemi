@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Kullanici onaylarsa yayina al: web + Android + Windows; performans ve ders analizindeki baraj gosterimleri icin karar bekleniyor
+Kullanici onaylarsa yayina al: web + Android + Windows (tasarim + baraj gizleme birlikte)
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Kullanici onaylarsa yayina al: web + Android + Windows; performans ve ders anali
 
 ## Son kayıtlar
 
+- 2026-12-21: Barajlar gecici olarak tamamen gizlendi: tek anahtar STANDARDS_HIDDEN (devLock.ts); Performans gecilen baraj kutusu ve tablosu, Ders analizi baraj yuzdesi, AI antrenman onerisi baraj verisi kulup rollerinde kapali, super admin gorur; bireysel paket metninden baraj cikti. Testler 274/274. Canliya alinmadi.
 - 2026-12-21: Barajlar sayfasi kullanici istegiyle gecici kilitlendi (devLock /barajlar, super admin acik, test eklendi); acilis sayfasindan baraj vaadi cikarildi (duvar ornegi gelisim/derece gecmisi oldu). Testler 273/273. Canliya alinmadi.
 - 2026-12-21: Tasarim: havuz tabani temasi (fayans, kulvar T cizgisi, halat), yeni acilis ve giris sayfasi, uygulama ici lacivert menu ve Barlow Condensed basliklar; Barajlar sayfasi yarisin kendi havuz tablosuyla acilir (uzun kulvar secmesinde 50 m). Testler 272/272, derleme temiz. Canliya alinmadi.
 - 2026-12-21: YAYINDA: barajlar dogum yiliyla eslesir + kronometre kulvar silme duzeltmesi. Worker eaf573bc, web index-rls39KI9, canli baraj verisi 2060 satir dogum yilli, surum-2026-12-21-barajlar (APK + EXE, acilis testleri gecti)
