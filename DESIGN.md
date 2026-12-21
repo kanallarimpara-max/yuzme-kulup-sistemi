@@ -267,7 +267,7 @@ Duvardaki dokunma plakası gibi: düz, ağır, kenarlıklı.
 Numara (dar başlık, yüzde 80 opak) + içerik + duvara uzanan T çizgisi; kulvarlar arasında halat. Açılışta T çizgileri duvardan geriye boyanır (0.9 s, 60 ms basamaklı gecikme; hareket azaltma tercihinde kapalı). Giriş ekranında aynı kulvarlar kartın arkasında yüzde 45 numara opaklığıyla durur.
 
 ### Duvar panosu (imza bileşeni)
-Lacivert pano, 10 px köşeli ince çizgili bölmeler: yapay zekâ seti (o anki satır duvar ışığında), dönen tempo saati (60 s, kırmızı ibre), splitler (eskiler söner, son split 2.75rem parlar), sönük barajlar ve sporcunun barajı önde, halat kırmızısı "kalan süre" plakası. Altında her zaman "Örnek ekran" notu durur.
+Lacivert pano, 10 px köşeli ince çizgili bölmeler: yapay zekâ seti (o anki satır duvar ışığında), dönen tempo saati (60 s, kırmızı ibre), splitler (eskiler söner, son split 2.75rem parlar), önceki dereceler sönük ve bugünkü derece önde, halat kırmızısı "kazanılan süre" plakası. Altında her zaman "Örnek ekran" notu durur.
 
 ### Kulvar satırı ve örnek değer
 Üstte 7 px lacivert çizgi, büyük yarı saydam numara, başlık ve açıklama, sağda lacivert zeminli Plex Mono örnek değer kutusu.

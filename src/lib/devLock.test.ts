@@ -9,6 +9,10 @@ describe('gelişim sürecindeki sayfalar', () => {
       expect(devLocked(role, '/beslenme')).toBe(true);
     }
   });
+  it('barajlar geçici olarak kulüp rollerinde kilitli', () => {
+    for (const role of ['admin', 'secretary', 'coach', 'parent'] as const) expect(devLocked(role, '/barajlar')).toBe(true);
+    expect(devLocked('super', '/barajlar')).toBe(false);
+  });
   it('süper admin marketi yönetmeye devam eder', () => {
     expect(devLocked('super', '/market')).toBe(false);
   });

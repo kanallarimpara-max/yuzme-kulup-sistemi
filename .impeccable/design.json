@@ -661,8 +661,8 @@
       "name": "Duvar Panosu",
       "kind": "custom",
       "refersTo": "wall-gap",
-      "description": "İmza bileşen: sönük barajlar, öne vurulan son split ve baraja kalan süre plakası; her zaman örnek etiketiyle.",
-      "html": "<aside class=\"ds-wall\"><ul class=\"ds-splits\"><li><span>50 m</span><b>31.88</b></li><li><span>100 m</span><b>1:05.12</b></li></ul><p class=\"ds-gap\"><b>0.26 sn</b><span>katılım barajına kaldı</span></p><small>Örnek ekran: sporcu kurgusal.</small></aside>",
+      "description": "İmza bileşen: sönük önceki dereceler, öne vurulan son split ve kazanılan süre plakası; her zaman örnek etiketiyle.",
+      "html": "<aside class=\"ds-wall\"><ul class=\"ds-splits\"><li><span>50 m</span><b>31.88</b></li><li><span>100 m</span><b>1:05.12</b></li></ul><p class=\"ds-gap\"><b>1.28 sn</b><span>iki ayda kazandığı süre</span></p><small>Örnek ekran: sporcu kurgusal.</small></aside>",
       "css": ".ds-wall { background: var(--lane, #0f1d2b); border-radius: 0; color: var(--on-lane, #eef7f8); display: grid; font-family: var(--sans, \"IBM Plex Sans\", sans-serif); gap: 12px; padding: 24px; } .ds-splits { display: grid; list-style: none; margin: 0; padding: 0; } .ds-splits li { color: var(--on-lane-2, #a9c4cc); display: flex; font-size: .875rem; justify-content: space-between; padding: 3px 0; } .ds-splits b { font-family: var(--mono, \"IBM Plex Mono\", monospace); font-variant-numeric: tabular-nums; font-weight: 500; } .ds-splits li:last-child { color: var(--on-lane, #eef7f8); } .ds-splits li:last-child b { font-family: var(--display, \"Barlow Condensed\", sans-serif); font-size: 2.75rem; font-weight: 700; line-height: 1; } .ds-gap { align-items: baseline; background: var(--rope-red, #d83a34); border-radius: 6px; color: #fff; display: flex; gap: 10px; margin: 0; padding: 8px 12px; } .ds-gap b { font-family: var(--display, \"Barlow Condensed\", sans-serif); font-size: 1.9rem; font-variant-numeric: tabular-nums; font-weight: 700; line-height: 1; } .ds-wall small { color: var(--on-lane-2, #a9c4cc); font-size: .75rem; }"
     },
     {

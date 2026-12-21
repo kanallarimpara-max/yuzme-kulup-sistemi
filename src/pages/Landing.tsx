@@ -6,14 +6,14 @@ import { ThemeToggle } from '../lib/theme';
 /** Antrenörün havuz başındaki işi: sayfanın ana anlatısı. Örnekler kurgusaldır. */
 const COACH = [
   { title: 'Yapay zekâ ile antrenman', text: 'Grubun seviyesine ve hedefine göre set önerisi al, düzenle, kulvarlara dağıt.', sample: '8×100 serbest @1:30' },
-  { title: 'Ders analizi', text: 'Bireysel ya da grup dersinin derecelerinden her sporcunun barajına ne kadar uzak olduğunu gör.', sample: 'Baraja 0.26 sn' },
+  { title: 'Ders analizi', text: 'Bireysel ya da grup dersinin derecelerini analiz et; her sporcunun gelişimini ve en zayıf branşını gör.', sample: 'En zayıf: kurbağa' },
   { title: 'Çok kulvarlı kronometre', text: 'Her kulvara ayrı antrenman ata, başka bir cihazdan başlat, durdur ve seti yönet.', sample: 'Kulvar 3 · Set 2/4' },
   { title: 'Performans analizi', text: 'Mesafe ve stil gelişimini grafiklerle izle, yapay zekâdan öneri al.', sample: '1:08.40 → 1:05.12' },
 ];
 
 /** Kulübün geri kalan işleri: yan özellikler olarak sonda anlatılır. */
 const CLUB = [
-  { icon: Trophy, title: 'TYF sonuçları ve barajlar', text: 'Yarış sonuçları sporcuyla eşleşir, doğum yılına uygun barajlar anında görünür.' },
+  { icon: Trophy, title: 'TYF yarış sonuçları', text: 'Canlı sonuçlar ve yarış sonu dereceleri sporcuyla kendiliğinden eşleşir.' },
   { icon: UserPlus, title: 'Ön kayıttan kesin kayda', text: 'Kulübüne özel bağlantıyla başvuruları topla, tek dokunuşla kayıt formuna aktar.' },
   { icon: Banknote, title: 'Aidat ve finans', text: 'Taksit, vade, tahsilat, gider, maaş ve kâr tek ekranda, güncel olarak görünür.' },
   { icon: ClipboardCheck, title: 'Yoklama ve raporlar', text: 'Ders saatine göre öğrenciler otomatik gelir. Listeler PDF olarak hazırlanır.' },
@@ -50,9 +50,8 @@ const FAQ = [
 const SET: Array<[string, string, string]> = [['Isınma', '400 karışık', '6:00'], ['Teknik', '6×50 kol çekişi', '@1:00'], ['Ana set', '8×100 serbest', '@1:30'], ['Çıkış', '200 serbest kolay', '4:00']];
 /** Örnek sporcunun splitleri: son split parlar, eskiler söner. */
 const SPLITS: Array<[string, string]> = [['50 m', '31.48'], ['100 m', '1:05.12']];
-/** Arkada sönük duran baraj süreleri; öne vurulan, sporcunun kendi barajı.
- *  Gerçek değerler: TYF 17-20 Aralık 2026 milli takım seçmesi, 50 m havuz, kadın 100 m serbest. */
-const STANDARDS: Array<[string, string, boolean]> = [['Katılım · 13 yaş', '1:04.86', true], ['Harcırah · 13 yaş', '1:02.18', false], ['Katılım · 14 yaş', '1:03.25', false]];
+/** Sporcunun önceki dereceleri sönük durur, bugünkü öne vurulur. Kurgusal. */
+const HISTORY: Array<[string, string, boolean]> = [['12 Ekim', '1:06.40', false], ['9 Kasım', '1:05.96', false], ['Bugün', '1:05.12', true]];
 
 /** Uygulama karma (#) yönlendirme kullandığı için bölüme kaydırma elle yapılır. */
 const jump = (id: string) => (e: React.MouseEvent) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); };
@@ -115,7 +114,7 @@ export default function Landing() {
           <div className="pl-lane" aria-hidden="true"><span className="pl-no">6</span><span className="pl-line" /></div>
         </div>
 
-        <aside className="pool-wall" aria-label="Örnek ekran: yapay zekâ seti ve baraj">
+        <aside className="pool-wall" aria-label="Örnek ekran: yapay zekâ seti ve sporcu gelişimi">
           <div className="wall-set">
             <header><strong>Bugünün seti</strong><small>Yapay zekâ önerisi</small></header>
             <ol>
@@ -126,10 +125,10 @@ export default function Landing() {
           <div className="wall-standard">
             <header><strong>Ece Y. · 100 m serbest</strong><small>2014 doğumlu · 50 m havuz</small></header>
             <ul className="wall-splits">{SPLITS.map(([d, t]) => <li key={d}><span>{d}</span><b>{t}</b></li>)}</ul>
-            <ul className="wall-ghosts" aria-label="Barajlar">{STANDARDS.map(([age, time, mine]) => <li key={age} className={mine ? 'mine' : ''}><span>{age}</span><b>{time}</b></li>)}</ul>
-            <p className="wall-gap"><b>0.26 sn</b><span>katılım barajına kaldı</span></p>
+            <ul className="wall-ghosts" aria-label="Önceki dereceler">{HISTORY.map(([age, time, mine]) => <li key={age} className={mine ? 'mine' : ''}><span>{age}</span><b>{time}</b></li>)}</ul>
+            <p className="wall-gap"><b>1.28 sn</b><span>iki ayda kazandığı süre</span></p>
           </div>
-          <small className="wall-note">Örnek ekran: sporcu kurgusal, barajlar TYF 17-20 Aralık 2026 seçmesinden.</small>
+          <small className="wall-note">Örnek ekran: sporcu ve dereceler kurgusal.</small>
         </aside>
       </section>
 
