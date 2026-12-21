@@ -1,0 +1,733 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-21T08:34:47.782Z",
+  "title": "Design System: Kulvar360",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Havuz Camgöbeği",
+        "canonical": "#27c4d8",
+        "tonalRamp": [
+          "#001119",
+          "#002d38",
+          "#004c5a",
+          "#006e7f",
+          "#008fa2",
+          "#41b0c0",
+          "#80d4e1",
+          "#bdfbff"
+        ]
+      },
+      "accent-ink": {
+        "role": "primary",
+        "displayName": "Camgöbeği Üstü Mürekkep",
+        "canonical": "#032026",
+        "tonalRamp": [
+          "#030d10",
+          "#16272b",
+          "#2e4449",
+          "#486369",
+          "#66838a",
+          "#8aa4aa",
+          "#b3c9ce",
+          "#e1f2f6"
+        ]
+      },
+      "accent-text-day": {
+        "role": "primary",
+        "displayName": "Camgöbeği Metin (gündüz)",
+        "canonical": "#0b7584",
+        "tonalRamp": [
+          "#000f16",
+          "#002b33",
+          "#004954",
+          "#0d6977",
+          "#358b99",
+          "#67abb7",
+          "#98cfda",
+          "#cdf7ff"
+        ]
+      },
+      "accent-text-night": {
+        "role": "primary",
+        "displayName": "Camgöbeği Metin (gece)",
+        "canonical": "#4fd3e4",
+        "tonalRamp": [
+          "#001118",
+          "#002d36",
+          "#004c58",
+          "#006d7c",
+          "#008f9e",
+          "#4aafbc",
+          "#85d3de",
+          "#c0fbff"
+        ]
+      },
+      "lane-day": {
+        "role": "primary",
+        "displayName": "Kulvar Laciverti (gündüz)",
+        "canonical": "#0f1d2b",
+        "tonalRamp": [
+          "#060c12",
+          "#1c252e",
+          "#35414d",
+          "#515f6f",
+          "#6f7f90",
+          "#92a0af",
+          "#b9c6d3",
+          "#e6f0fa"
+        ]
+      },
+      "lane-night": {
+        "role": "primary",
+        "displayName": "Kulvar Laciverti (gece)",
+        "canonical": "#04121a",
+        "tonalRamp": [
+          "#060c10",
+          "#1c262b",
+          "#354249",
+          "#50606a",
+          "#6f808a",
+          "#92a1aa",
+          "#b9c6ce",
+          "#e6f0f7"
+        ]
+      },
+      "on-lane": {
+        "role": "neutral",
+        "displayName": "Lacivert Üstü Buz",
+        "canonical": "#eef7f8",
+        "tonalRamp": [
+          "#090c0c",
+          "#212525",
+          "#3b4142",
+          "#585f60",
+          "#777f80",
+          "#99a0a1",
+          "#bfc5c6",
+          "#ebeff0"
+        ]
+      },
+      "wall-glow": {
+        "role": "tertiary",
+        "displayName": "Duvar Işığı",
+        "canonical": "#5fe0ee",
+        "tonalRamp": [
+          "#001117",
+          "#002d35",
+          "#004c56",
+          "#006d7a",
+          "#008f9c",
+          "#4bafba",
+          "#86d3dc",
+          "#c0fbff"
+        ]
+      },
+      "tile-day": {
+        "role": "neutral",
+        "displayName": "Fayans Aqua (gündüz)",
+        "canonical": "#8fd3dc",
+        "tonalRamp": [
+          "#000f13",
+          "#002a2f",
+          "#13484e",
+          "#2a686f",
+          "#4a8991",
+          "#74a9b0",
+          "#a1cdd3",
+          "#d4f6fb"
+        ]
+      },
+      "grout-day": {
+        "role": "neutral",
+        "displayName": "Derz (gündüz)",
+        "canonical": "#7fc8d2",
+        "tonalRamp": [
+          "#000f13",
+          "#002a30",
+          "#0d484f",
+          "#256871",
+          "#458992",
+          "#70aab1",
+          "#9fced4",
+          "#d2f6fc"
+        ]
+      },
+      "tile-night": {
+        "role": "neutral",
+        "displayName": "Fayans Aqua (gece)",
+        "canonical": "#0d3944",
+        "tonalRamp": [
+          "#000e12",
+          "#10282f",
+          "#26454e",
+          "#3f646f",
+          "#5d8590",
+          "#82a5b0",
+          "#adcad3",
+          "#dcf3fa"
+        ]
+      },
+      "grout-night": {
+        "role": "neutral",
+        "displayName": "Derz (gece)",
+        "canonical": "#104552",
+        "tonalRamp": [
+          "#000e13",
+          "#0b2830",
+          "#214650",
+          "#396572",
+          "#578693",
+          "#7ea6b2",
+          "#a9cbd5",
+          "#d9f4fc"
+        ]
+      },
+      "deck-day": {
+        "role": "neutral",
+        "displayName": "Havuz Kenarı (gündüz)",
+        "canonical": "#f3f8f8",
+        "tonalRamp": [
+          "#0a0b0b",
+          "#222525",
+          "#3d4040",
+          "#5b5e5e",
+          "#7a7e7e",
+          "#9b9f9f",
+          "#c1c5c5",
+          "#ecefef"
+        ]
+      },
+      "deck-grout-day": {
+        "role": "neutral",
+        "displayName": "Kenar Derzi (gündüz)",
+        "canonical": "#e3eeef",
+        "tonalRamp": [
+          "#080c0c",
+          "#202526",
+          "#3a4142",
+          "#575f60",
+          "#767f80",
+          "#98a0a1",
+          "#bec6c6",
+          "#eaf0f0"
+        ]
+      },
+      "deck-night": {
+        "role": "neutral",
+        "displayName": "Havuz Kenarı (gece)",
+        "canonical": "#0b222b",
+        "tonalRamp": [
+          "#040d11",
+          "#19262c",
+          "#31434b",
+          "#4b616b",
+          "#6a828c",
+          "#8da2ac",
+          "#b6c7d0",
+          "#e3f1f8"
+        ]
+      },
+      "deck-grout-night": {
+        "role": "neutral",
+        "displayName": "Kenar Derzi (gece)",
+        "canonical": "#0f2b35",
+        "tonalRamp": [
+          "#030d11",
+          "#16272d",
+          "#2e434c",
+          "#48626d",
+          "#66828e",
+          "#8aa3ad",
+          "#b3c8d1",
+          "#e1f2f9"
+        ]
+      },
+      "rope-red": {
+        "role": "secondary",
+        "displayName": "Halat Kırmızısı",
+        "canonical": "#d83a34",
+        "tonalRamp": [
+          "#290000",
+          "#520000",
+          "#7d0005",
+          "#ac1b1b",
+          "#d6413a",
+          "#f27165",
+          "#ffa195",
+          "#ffd5c9"
+        ]
+      },
+      "rope-white": {
+        "role": "secondary",
+        "displayName": "Halat Beyazı",
+        "canonical": "#f4f7f6",
+        "tonalRamp": [
+          "#0a0b0b",
+          "#232424",
+          "#3e4040",
+          "#5c5e5d",
+          "#7b7e7d",
+          "#9d9f9e",
+          "#c3c4c4",
+          "#edefee"
+        ]
+      },
+      "rope-blue": {
+        "role": "secondary",
+        "displayName": "Halat Mavisi",
+        "canonical": "#1f5fa8",
+        "tonalRamp": [
+          "#000927",
+          "#00234c",
+          "#104075",
+          "#265ea0",
+          "#447fc7",
+          "#6ea1e1",
+          "#9cc7fe",
+          "#cff2ff"
+        ]
+      },
+      "bg-day": {
+        "role": "neutral",
+        "displayName": "bg-day",
+        "canonical": "#eff5f6",
+        "tonalRamp": [
+          "#0a0c0c",
+          "#222525",
+          "#3d4041",
+          "#5a5f5f",
+          "#797e7f",
+          "#9b9fa0",
+          "#c1c5c5",
+          "#eceff0"
+        ]
+      },
+      "panel-day": {
+        "role": "neutral",
+        "displayName": "panel-day",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ]
+      },
+      "bg-night": {
+        "role": "neutral",
+        "displayName": "bg-night",
+        "canonical": "#0a161d",
+        "tonalRamp": [
+          "#070c0f",
+          "#1d252a",
+          "#374148",
+          "#536068",
+          "#728088",
+          "#94a1a8",
+          "#bbc6cd",
+          "#e7f0f5"
+        ]
+      },
+      "panel-night": {
+        "role": "neutral",
+        "displayName": "panel-night",
+        "canonical": "#0f1f27",
+        "tonalRamp": [
+          "#060c10",
+          "#1c262b",
+          "#354249",
+          "#506069",
+          "#6f808a",
+          "#91a1aa",
+          "#b9c6ce",
+          "#e6f0f6"
+        ]
+      },
+      "panel-2-night": {
+        "role": "neutral",
+        "displayName": "panel-2-night",
+        "canonical": "#162a33",
+        "tonalRamp": [
+          "#050c11",
+          "#1a262c",
+          "#33424a",
+          "#4d616a",
+          "#6c818b",
+          "#8fa2ab",
+          "#b7c7cf",
+          "#e4f1f7"
+        ]
+      },
+      "text-day": {
+        "role": "neutral",
+        "displayName": "text-day",
+        "canonical": "#0f1d2b",
+        "tonalRamp": [
+          "#060c12",
+          "#1c252e",
+          "#35414d",
+          "#515f6f",
+          "#6f7f90",
+          "#92a0af",
+          "#b9c6d3",
+          "#e6f0fa"
+        ]
+      },
+      "text-night": {
+        "role": "neutral",
+        "displayName": "text-night",
+        "canonical": "#e7f1f3",
+        "tonalRamp": [
+          "#090c0c",
+          "#202526",
+          "#3b4142",
+          "#575f61",
+          "#777f81",
+          "#98a0a1",
+          "#bfc5c7",
+          "#eaeff1"
+        ]
+      },
+      "muted-day": {
+        "role": "neutral",
+        "displayName": "muted-day",
+        "canonical": "#4f6a74",
+        "tonalRamp": [
+          "#040d11",
+          "#17272c",
+          "#30434a",
+          "#4a626b",
+          "#68828c",
+          "#8ca3ac",
+          "#b4c8cf",
+          "#e2f2f8"
+        ]
+      },
+      "muted-night": {
+        "role": "neutral",
+        "displayName": "muted-night",
+        "canonical": "#8aa3ab",
+        "tonalRamp": [
+          "#040d10",
+          "#19262b",
+          "#324348",
+          "#4c6268",
+          "#6b8289",
+          "#8ea2a9",
+          "#b6c8cd",
+          "#e4f1f6"
+        ]
+      },
+      "line-day": {
+        "role": "neutral",
+        "displayName": "line-day",
+        "canonical": "#d6e3e6",
+        "tonalRamp": [
+          "#080c0d",
+          "#1f2527",
+          "#394143",
+          "#556062",
+          "#748082",
+          "#96a0a3",
+          "#bdc6c8",
+          "#e9f0f1"
+        ]
+      },
+      "line-night": {
+        "role": "neutral",
+        "displayName": "line-night",
+        "canonical": "#1d323c",
+        "tonalRamp": [
+          "#050d11",
+          "#19262c",
+          "#32424b",
+          "#4d616b",
+          "#6b818c",
+          "#8ea2ac",
+          "#b6c7d0",
+          "#e4f1f8"
+        ]
+      },
+      "danger-day": {
+        "role": "neutral",
+        "displayName": "danger-day",
+        "canonical": "#c4232c",
+        "tonalRamp": [
+          "#290000",
+          "#510000",
+          "#7d000f",
+          "#ac1a24",
+          "#d54141",
+          "#f1716b",
+          "#ffa199",
+          "#ffd4cd"
+        ]
+      },
+      "danger-night": {
+        "role": "neutral",
+        "displayName": "danger-night",
+        "canonical": "#f0626a",
+        "tonalRamp": [
+          "#260000",
+          "#4d000a",
+          "#780e20",
+          "#a52836",
+          "#cd4953",
+          "#ea7679",
+          "#ffa4a5",
+          "#ffd7d6"
+        ]
+      },
+      "ok-day": {
+        "role": "neutral",
+        "displayName": "ok-day",
+        "canonical": "#157347",
+        "tonalRamp": [
+          "#001103",
+          "#002e15",
+          "#044d2d",
+          "#1e6e46",
+          "#409064",
+          "#6daf88",
+          "#9dd3b1",
+          "#d0fbdf"
+        ]
+      },
+      "ok-night": {
+        "role": "neutral",
+        "displayName": "ok-night",
+        "canonical": "#6fd3a2",
+        "tonalRamp": [
+          "#001203",
+          "#002f17",
+          "#004e2f",
+          "#007049",
+          "#2f9266",
+          "#63b18a",
+          "#96d5b3",
+          "#cbfce1"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Açılış ana başlığı; satırlar kulvarlara bölünür."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Açılış bölüm başlıkları ve son çağrı."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Uygulama içi h1, giriş kartındaki ad, kulvar numaraları ve duvar sayıları."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Uygulama içi kart ve bölüm başlığı (h2)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Gövde metni."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Ana başlık altındaki tek cümle."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Form etiketleri."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Her derece, split, baraj, kronometre ve tablo süresi."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card-trace",
+        "value": "0 1px 2px rgba(17, 26, 36, .05)",
+        "purpose": "Açık tema kartları; koyu temada kart gölgesi yok."
+      },
+      {
+        "name": "pop-day",
+        "value": "0 12px 32px rgba(17, 26, 36, .14)",
+        "purpose": "Açık temada açılır yüzeyler."
+      },
+      {
+        "name": "pop-night",
+        "value": "0 16px 40px rgba(0, 0, 0, .5)",
+        "purpose": "Koyu temada açılır yüzeyler."
+      },
+      {
+        "name": "float-block",
+        "value": "0 24px 60px rgba(4, 18, 26, .35), 0 2px 6px rgba(4, 18, 26, .2)",
+        "purpose": "Suyun üstünde yüzen giriş kartı."
+      },
+      {
+        "name": "rope",
+        "value": "0 2px 3px rgba(4, 18, 26, .25)",
+        "purpose": "Kulvar halatının suda yüzmesi."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.22, 1, .36, 1)",
+        "purpose": "Tüm durum geçişleri (.12 ile .2 s)."
+      },
+      {
+        "name": "lane-paint",
+        "value": "scaleX(0) -> 1, .9s ease, 60 ms basamak",
+        "purpose": "Açılışta T çizgileri duvardan geriye boyanır; reduce altında yok."
+      },
+      {
+        "name": "pace-sweep",
+        "value": "rotate 360deg, 60s linear infinite",
+        "purpose": "Tempo saati ibresi; reduce altında durur."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "640px"
+      },
+      {
+        "name": "app-compact",
+        "value": "820px"
+      },
+      {
+        "name": "landing-stack",
+        "value": "960px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Plaka Düğme",
+      "kind": "button",
+      "refersTo": "button-plate",
+      "description": "Açılış ve girişte birincil eylem; duvardaki dokunma plakası.",
+      "html": "<a class=\"ds-btn-plate\" href=\"#\">Sisteme giriş yap <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></a>",
+      "css": ".ds-btn-plate { align-items: center; background: var(--plate, #0f1d2b); border: 2px solid var(--plate, #0f1d2b); border-radius: 6px; color: var(--plate-ink, #eef7f8); display: inline-flex; font-family: var(--sans, \"IBM Plex Sans\", sans-serif); font-weight: 600; gap: 8px; min-height: 48px; padding: 10px 20px; text-decoration: none; transition: background-color .15s cubic-bezier(.22,1,.36,1); } .ds-btn-plate:hover { background: color-mix(in srgb, var(--plate, #0f1d2b) 84%, var(--tile, #8fd3dc)); } .ds-btn-plate:focus-visible { outline: 3px solid var(--rope-red, #d83a34); outline-offset: 3px; }"
+    },
+    {
+      "name": "Deck Düğme",
+      "kind": "button",
+      "refersTo": "button-deck",
+      "description": "Açılışta ikincil eylem; havuz kenarı rengi, lacivert kenarlık.",
+      "html": "<a class=\"ds-btn-deck\" href=\"#\">Bireysel paketler</a>",
+      "css": ".ds-btn-deck { align-items: center; background: var(--deck, #f3f8f8); border: 2px solid var(--lane, #0f1d2b); border-radius: 6px; color: var(--on-tile, #0f1d2b); display: inline-flex; font-family: var(--sans, \"IBM Plex Sans\", sans-serif); font-weight: 600; min-height: 48px; padding: 10px 18px; text-decoration: none; } .ds-btn-deck:hover { background: var(--deck-grout, #e3eeef); } .ds-btn-deck:focus-visible { outline: 3px solid var(--rope-red, #d83a34); outline-offset: 3px; }"
+    },
+    {
+      "name": "Uygulama Birincil Düğme",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Uygulama içinde kaydet, başlat gibi birincil eylem.",
+      "html": "<button class=\"ds-btn-primary\">Kaydet</button>",
+      "css": ".ds-btn-primary { background: var(--accent, #27c4d8); border: 1px solid var(--accent, #27c4d8); border-radius: 10px; color: var(--accent-ink, #032026); cursor: pointer; font-family: var(--sans, \"IBM Plex Sans\", sans-serif); font-weight: 600; min-height: 40px; padding: 8px 14px; transition: background-color .15s cubic-bezier(.22,1,.36,1), transform .12s cubic-bezier(.22,1,.36,1); } .ds-btn-primary:hover { background: color-mix(in srgb, var(--accent, #27c4d8) 88%, #fff); } .ds-btn-primary:active { background: color-mix(in srgb, var(--accent, #27c4d8) 86%, #000); transform: scale(.98); } .ds-btn-primary:focus-visible { outline: 2px solid var(--focus, #0b7584); outline-offset: 2px; }"
+    },
+    {
+      "name": "Alan",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Etiketli metin alanı.",
+      "html": "<label class=\"ds-label\">Derece<input class=\"ds-input\" placeholder=\"1:05.12\"></label>",
+      "css": ".ds-label { color: var(--label, #24414c); display: grid; font-family: var(--sans, \"IBM Plex Sans\", sans-serif); font-size: .875rem; font-weight: 500; gap: 6px; } .ds-input { background: var(--field, #fff); border: 1px solid var(--line-strong, #b6cbd0); border-radius: 8px; color: var(--text, #0f1d2b); font: inherit; font-size: 1rem; font-weight: 400; min-height: 40px; padding: 8px 10px; } .ds-input:hover { border-color: color-mix(in srgb, var(--line-strong, #b6cbd0) 70%, var(--text, #0f1d2b)); } .ds-input:focus { border-color: var(--focus, #0b7584); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #27c4d8) 22%, transparent); outline: none; }"
+    },
+    {
+      "name": "Kart",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Uygulama içi panel; açılışta kullanılmaz.",
+      "html": "<article class=\"ds-card\"><h2>Haftalık plan</h2><p>3 grup, 12 antrenman</p></article>",
+      "css": ".ds-card { background: var(--panel, #fff); border: 1px solid var(--line, #d6e3e6); border-radius: 14px; box-shadow: var(--shadow-card, 0 1px 2px rgba(17,26,36,.05)); color: var(--text, #0f1d2b); font-family: var(--sans, \"IBM Plex Sans\", sans-serif); padding: 20px; } .ds-card h2 { font-size: 1.125rem; font-weight: 600; margin: 0 0 8px; } .ds-card p { color: var(--text-2, #34505b); margin: 0; }"
+    },
+    {
+      "name": "Kulvar",
+      "kind": "custom",
+      "refersTo": "lane",
+      "description": "İmza bileşen: boyalı numara, içerik, duvara uzanan T çizgisi, üstte halat.",
+      "html": "<div class=\"ds-pool\"><div class=\"ds-lane\"><span class=\"ds-no\">2</span><span class=\"ds-text\">Antrenörün</span><span class=\"ds-line\"></span></div><div class=\"ds-lane\"><span class=\"ds-no\">3</span><span class=\"ds-text\">yardımcısı.</span><span class=\"ds-line\"></span></div></div>",
+      "css": ".ds-pool { background-color: var(--tile, #8fd3dc); background-image: linear-gradient(var(--grout, #7fc8d2) 1px, transparent 1px), linear-gradient(90deg, var(--grout, #7fc8d2) 1px, transparent 1px); background-size: 26px 26px; padding: 8px 0 8px 16px; } .ds-lane { align-items: center; display: flex; gap: 16px; min-height: 72px; position: relative; } .ds-lane + .ds-lane::before { background: repeating-linear-gradient(90deg, var(--rope-red, #d83a34) 0 12px, var(--rope-white, #f4f7f6) 12px 24px) left / 12% 100% no-repeat, repeating-linear-gradient(90deg, var(--rope-red, #d83a34) 0 12px, var(--rope-white, #f4f7f6) 12px 24px) right / 12% 100% no-repeat, repeating-linear-gradient(90deg, var(--rope-blue, #1f5fa8) 0 12px, var(--rope-white, #f4f7f6) 12px 24px); border-radius: 4px; box-shadow: 0 2px 3px rgba(4,18,26,.25); content: \"\"; height: 7px; left: -16px; position: absolute; right: 0; top: -3.5px; } .ds-no, .ds-text { color: var(--on-tile, #0f1d2b); font-family: var(--display, \"Barlow Condensed\", \"Arial Narrow\", sans-serif); font-weight: 700; } .ds-no { font-size: 2rem; opacity: .8; width: 1.4em; text-align: center; } .ds-text { font-size: 3rem; letter-spacing: -.015em; line-height: .95; } .ds-line { background: var(--lane, #0f1d2b); flex: 1 1 0; height: 12px; min-width: 24px; position: relative; } .ds-line::after { background: var(--lane, #0f1d2b); content: \"\"; height: 44px; position: absolute; right: 0; top: -16px; width: 12px; }"
+    },
+    {
+      "name": "Duvar Panosu",
+      "kind": "custom",
+      "refersTo": "wall-gap",
+      "description": "İmza bileşen: sönük barajlar, öne vurulan son split ve baraja kalan süre plakası; her zaman örnek etiketiyle.",
+      "html": "<aside class=\"ds-wall\"><ul class=\"ds-splits\"><li><span>50 m</span><b>31.88</b></li><li><span>100 m</span><b>1:05.12</b></li></ul><p class=\"ds-gap\"><b>0.26 sn</b><span>katılım barajına kaldı</span></p><small>Örnek ekran: sporcu kurgusal.</small></aside>",
+      "css": ".ds-wall { background: var(--lane, #0f1d2b); border-radius: 0; color: var(--on-lane, #eef7f8); display: grid; font-family: var(--sans, \"IBM Plex Sans\", sans-serif); gap: 12px; padding: 24px; } .ds-splits { display: grid; list-style: none; margin: 0; padding: 0; } .ds-splits li { color: var(--on-lane-2, #a9c4cc); display: flex; font-size: .875rem; justify-content: space-between; padding: 3px 0; } .ds-splits b { font-family: var(--mono, \"IBM Plex Mono\", monospace); font-variant-numeric: tabular-nums; font-weight: 500; } .ds-splits li:last-child { color: var(--on-lane, #eef7f8); } .ds-splits li:last-child b { font-family: var(--display, \"Barlow Condensed\", sans-serif); font-size: 2.75rem; font-weight: 700; line-height: 1; } .ds-gap { align-items: baseline; background: var(--rope-red, #d83a34); border-radius: 6px; color: #fff; display: flex; gap: 10px; margin: 0; padding: 8px 12px; } .ds-gap b { font-family: var(--display, \"Barlow Condensed\", sans-serif); font-size: 1.9rem; font-variant-numeric: tabular-nums; font-weight: 700; line-height: 1; } .ds-wall small { color: var(--on-lane-2, #a9c4cc); font-size: .75rem; }"
+    },
+    {
+      "name": "Uygulama Menüsü",
+      "kind": "nav",
+      "refersTo": "sidebar",
+      "description": "Lacivert havuz duvarı menüsü; seçili madde camgöbeği tonlu.",
+      "html": "<nav class=\"ds-nav\"><a class=\"active\" href=\"#\">Antrenman</a><a href=\"#\">Kronometre</a><a href=\"#\">Barajlar</a></nav>",
+      "css": ".ds-nav { background: #0f1d2b; display: grid; font-family: var(--sans, \"IBM Plex Sans\", sans-serif); gap: 2px; padding: 12px; width: 226px; } .ds-nav a { border-radius: 10px; color: #9fb8c0; font-size: .9375rem; font-weight: 500; min-height: 40px; padding: 8px 12px; text-decoration: none; transition: background-color .15s cubic-bezier(.22,1,.36,1), color .15s; } .ds-nav a:hover { background: #1b3143; color: #eef7f8; } .ds-nav a.active { background: color-mix(in srgb, var(--accent, #27c4d8) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent, #27c4d8) 35%, transparent); color: #eef7f8; } .ds-nav a:focus-visible { outline: 2px solid var(--accent, #27c4d8); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Havuz Tabanı",
+    "overview": "Arayüz bir yarış havuzunun tabanından bakılarak kurulur. Fayans aqua zemin ve ince derz ızgarası yüzeyi, lacivert-siyah kulvar T çizgisi yapının omurgasını, kırmızı-beyaz-mavi halat şamandıraları bölüm sınırlarını taşır. Kategori varsayılanı olan koyu SaaS, telefon maketi ve özellik kartı ızgarası bilinçli olarak reddedilmiştir: içerik kartların içinde değil, kulvarların üstünde durur.\n\nBaşlıklar havuz tabanına boyanmış kulvar numaraları gibi dar ve kalındır; dereceler ve süreler eşit genişlikli Plex Mono ile yazılır, çünkü ürünün özü saniyenin yüzde biridir. Kulvar sonundaki duvar (lacivert pano) ürünün kanıt yüzeyidir: yapay zekâ seti, tempo saati, splitler ve barajlar orada durur. Gece teması ayrı bir dünya değil, aynı havuzun ışıkları kısılmış halidir.\n\nUygulama içi paneller aynı dünyanın sakin hâlidir: menü havuz duvarı gibi lacivert, içerik zemini havuz kenarı fayansı (52 px derz). Yoğunluk iş ekranlarında yüksek, açılış ve girişte ölçek cesurdur.",
+    "keyCharacteristics": [
+      "Fayans zemin + derz ızgarası (havuzda 26 px, havuz kenarında 52 px) her yüzeyin dokusudur.",
+      "Kulvar T çizgisi ve halat şamandırası tek süs dilidir; ikisi de yapı taşır, dekorasyon değildir.",
+      "Dar kalın Barlow Condensed başlık, Plex Sans gövde, Plex Mono derece.",
+      "Duvar panosu: sönük barajlar arkada, sporcunun derecesi ve son split önde.",
+      "Kartlarda bulanıklık yok; derinlik ton katmanı ve tek yumuşak gölgeyle verilir."
+    ],
+    "rules": [
+      {
+        "name": "Havuz Malzemesi Kuralı",
+        "body": "Yeni renk icat edilmez. Her renk havuzda bir karşılığa sahiptir: fayans, derz, kulvar boyası, halat, duvar ışığı. Mor, pembe veya degrade vurgu bu dünyaya ait değildir.",
+        "section": "colors"
+      },
+      {
+        "name": "Tek Kırmızı Sayı Kuralı",
+        "body": "Halat kırmızısı dolgu olarak ekranda tek bir sayıyı (baraja kalan süre gibi) işaretler; birden fazla kırmızı plaka aynı görünümde durmaz.",
+        "section": "colors"
+      },
+      {
+        "name": "Saniye Mono Kuralı",
+        "body": "Ölçülmüş her süre ve derece Plex Mono tabular rakamla yazılır. Duvar panosundaki büyük vurgu sayıları tek istisnadır ve dar başlık fontuyla, yine tabular rakamla yazılır.",
+        "section": "typography"
+      },
+      {
+        "name": "Dar Başlık Sınırı Kuralı",
+        "body": "Barlow Condensed yalnız başlıklar, kulvar numaraları ve duvar sayıları içindir; gövde metni, düğme ve etiket asla dar fonta geçmez.",
+        "section": "typography"
+      },
+      {
+        "name": "Bulanıklık Yok Kuralı",
+        "body": "`backdrop-filter` hiçbir kartta, kaplamada veya menüde kullanılmaz; Android CI emülatörünü çökertti. Kilitli içerik gri tonlama, opaklık ve yarı saydam panel degradesiyle gösterilir.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do her yeni yüzeyi havuz malzemesinden kur: fayans + derz zemin, lacivert kulvar çizgisi, halat sınırı.",
+      "Do her süre ve dereceyi Plex Mono tabular rakamla yaz.",
+      "Do açılış ve pazarlama yüzeylerindeki örnek veriyi görünür biçimde \"Örnek\" olarak etiketle; sporcu adları kurgusal, barajlar kaynaklı olsun.",
+      "Do ikonlarda yalnız lucide-react kullan.",
+      "Do açılış ve giriş sınıflarında `pl-*`, `pool-*`, `wall-*`, `deck-*` öneklerini kullan; genel `.lane` sınıfı kronometre ekranına aittir.",
+      "Do gece temasını aynı havuzun kısık ışıklı hali olarak tasarla, ayrı palet icat etme.",
+      "Do dönen ve boyanan her hareketi `prefers-reduced-motion: reduce` altında durdur."
+    ],
+    "donts": [
+      "Don't kart, kaplama veya menüde `backdrop-filter` kullanma.",
+      "Don't dış font, CDN veya Google Fonts isteği ekleme; fontlar yerelden gelir.",
+      "Don't arayüzde emoji kullanma (paket kilidi tek istisna).",
+      "Don't açılışta özellik kartı ızgarası, telefon maketi veya koyu SaaS hero kullanma; içerik kulvar satırına yerleşir.",
+      "Don't dar başlık fontunu gövde metni, düğme veya etikette kullanma.",
+      "Don't saf camgöbeğini açık zeminde metin rengi yapma; `--accent-text` kullan.",
+      "Don't aynı görünümde birden fazla halat kırmızısı dolgu plakası kullanma."
+    ]
+  }
+}

@@ -2,7 +2,7 @@
 
 ## Sıradaki tek görev
 
-Onaylanirsa tribun-foto.mp4 AI etiketiyle paylas; eski konusan kafa Reels'i icin kullanici karari bekleniyor
+Kullanici onaylarsa yayina al: web + Android + Windows; destek e-postasi Platform sayfasinda tanimlanmali (deneme dugmesi icin)
 
 ## Modüller
 
@@ -40,6 +40,7 @@ Onaylanirsa tribun-foto.mp4 AI etiketiyle paylas; eski konusan kafa Reels'i icin
 
 ## Son kayıtlar
 
+- 2026-12-21: Tasarim: havuz tabani temasi (fayans, kulvar T cizgisi, halat), yeni acilis ve giris sayfasi, uygulama ici lacivert menu ve Barlow Condensed basliklar; Barajlar sayfasi yarisin kendi havuz tablosuyla acilir (uzun kulvar secmesinde 50 m). Testler 272/272, derleme temiz. Canliya alinmadi.
 - 2026-12-21: YAYINDA: barajlar dogum yiliyla eslesir + kronometre kulvar silme duzeltmesi. Worker eaf573bc, web index-rls39KI9, canli baraj verisi 2060 satir dogum yilli, surum-2026-12-21-barajlar (APK + EXE, acilis testleri gecti)
 - 2026-12-21: Barajlar: sutunlar sporcuya dogum yiliyla eslenir (17-20 Aralik secmesinde 2014 dogumlu 13 yas, 19+ = 2008 ve once); TYF listesi yeniden okundu, testler eklendi
 - 2026-12-21: Kronometre: kulvarlar yuklenmeden basilan dugme kulvarlari silmiyor (useTimerDoc ilk okumayi bekler, test eklendi); canliya alinmadi

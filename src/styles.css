@@ -10,11 +10,23 @@
 @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("./assets/fonts/plex-mono-latin-400.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("./assets/fonts/plex-mono-latin-ext-500.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("./assets/fonts/plex-mono-latin-500.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+/* Başlık yazısı: havuz tabelası ve kulvar numarası sesi */
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 600; font-display: swap; src: url("./assets/fonts/barlow-condensed-600-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 600; font-display: swap; src: url("./assets/fonts/barlow-condensed-600-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 700; font-display: swap; src: url("./assets/fonts/barlow-condensed-700-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 700; font-display: swap; src: url("./assets/fonts/barlow-condensed-700-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 :root {
-  /* Koyu tema: sayfa, kart, yükseltilmiş yüzey; menü en derinde */
-  --bg: #0c1016; --panel: #12171f; --panel-2: #1a212b; --chrome: #0a0d12; --field: #0e1319;
-  --line: #232b36; --line-strong: #323c49;
-  --text: #e9eef3; --text-2: #b3bdc8; --muted: #8b96a4; --label: #c9d1da; --placeholder: #6b7683;
+  /* Koyu tema: gece havuzu. Sayfa, kart, yükseltilmiş yüzey; menü en derinde */
+  --bg: #0a161d; --panel: #0f1f27; --panel-2: #162a33; --chrome: #08131a; --field: #0c1a21;
+  --line: #1d323c; --line-strong: #2b4652;
+  --text: #e7f1f3; --text-2: #b0c5cb; --muted: #8aa3ab; --label: #c8dade; --placeholder: #6a868f;
+  /* Havuz dünyası: fayans, derz, havuz kenarı, kulvar çizgisi, halat şamandıraları */
+  --tile: #0d3944; --grout: #104552; --deck: #0b222b; --deck-grout: #0f2b35;
+  --lane: #04121a; --on-lane: #e6f4f6; --on-lane-2: #9fbcc4; --on-lane-3: #7f99a2; --wall-line: #1b3540; --wall-glow: #5fe0ee;
+  --on-tile: #e9f6f8; --on-tile-2: #b3d3d9;
+  --rope-red: #d0453e; --rope-white: #dfe8ea; --rope-blue: #3a78c2;
+  --plate: #e6f4f6; --plate-ink: #04121a;
+  --display: "Barlow Condensed", "Arial Narrow", var(--sans);
   --accent: #27c4d8; --accent-ink: #032026; --accent-text: #4fd3e4; --accent-soft: rgba(39, 196, 216, .12);
   --danger: #f0626a; --ok: #6fd3a2;
   /* Beyaz yazı taşıyan dolu zeminler (4.5:1 üstü) ve odak rengi */
@@ -37,9 +49,14 @@
   --sar: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
 }
 :root[data-theme="light"] {
-  --bg: #f4f6f9; --panel: #ffffff; --panel-2: #eef1f5; --chrome: #fafbfc; --field: #ffffff;
-  --line: #e1e6ec; --line-strong: #c4cdd7;
-  --text: #111a24; --text-2: #3e4a57; --muted: #5d6977; --label: #2c3845; --placeholder: #737e8b;
+  --bg: #eff5f6; --panel: #ffffff; --panel-2: #e6eff1; --chrome: #f8fbfb; --field: #ffffff;
+  --line: #d6e3e6; --line-strong: #b6cbd0;
+  --text: #0f1d2b; --text-2: #34505b; --muted: #4f6a74; --label: #24414c; --placeholder: #6b838c;
+  --tile: #8fd3dc; --grout: #7fc8d2; --deck: #f3f8f8; --deck-grout: #e3eeef;
+  --lane: #0f1d2b; --on-lane: #eef7f8; --on-lane-2: #a9c4cc; --on-lane-3: #8aa3ab; --wall-line: #24384a; --wall-glow: #5fe0ee;
+  --on-tile: #0f1d2b; --on-tile-2: #1d3a47;
+  --rope-red: #d83a34; --rope-white: #f4f7f6; --rope-blue: #1f5fa8;
+  --plate: #0f1d2b; --plate-ink: #eef7f8;
   --accent-text: #0b7584; --accent-soft: rgba(39, 196, 216, .14);
   --danger: #c4232c; --ok: #157347;
   --focus: #0b7584;
@@ -58,7 +75,7 @@ body { background: var(--bg); color: var(--text); font-size: 1rem; line-height: 
 h1, h2, h3, p { margin: 0; }
 p, li, dd, summary { text-wrap: pretty; }
 h1, h2, h3 { line-height: 1.2; text-wrap: balance; }
-h1 { font-size: 1.75rem; font-weight: 500; letter-spacing: -.015em; }
+h1 { font-family: var(--display); font-size: 2.125rem; font-weight: 700; letter-spacing: -.005em; line-height: 1.05; }
 h2 { font-size: 1.125rem; font-weight: 600; letter-spacing: -.005em; margin-bottom: 16px; }
 h3 { font-size: 1rem; font-weight: 600; }
 small { color: var(--muted); display: block; font-size: .8125rem; font-weight: 400; line-height: 1.4; }
@@ -89,8 +106,19 @@ input, select { background: var(--field); border: 1px solid var(--line-strong); 
 .stack { display: grid; gap: 16px; }
 .center-screen { display: grid; grid-column: 1 / -1; grid-row: 1 / -1; min-height: 100%; place-items: center; color: var(--muted); }
 
-.login { display: grid; min-height: 100%; padding: 20px 16px; place-items: center; background: var(--bg); }
-.login-card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-card); display: grid; gap: 16px; max-width: 440px; padding: 28px; width: 100%; }
+/* Giriş: havuzun üstünde çıkış bloğu. Arkada kulvarlar, önde lacivert başlıklı kart. */
+.login { background-color: var(--tile); background-image: linear-gradient(var(--grout) 1px, transparent 1px), linear-gradient(90deg, var(--grout) 1px, transparent 1px); background-size: 26px 26px; display: grid; min-height: 100%; overflow: hidden; padding: 24px 16px; place-items: center; position: relative; }
+.login-pool { display: flex; flex-direction: column; inset: 0 0 0 clamp(8px, 2vw, 24px); position: absolute; }
+.login-pool .pl-lane { flex: 1 1 0; min-height: 0; padding: 0; }
+.login-pool .pl-no { opacity: .45; }
+.login-card { background: var(--panel); border-radius: 12px; box-shadow: 0 24px 60px rgba(4, 18, 26, .35), 0 2px 6px rgba(4, 18, 26, .2); display: grid; max-width: 430px; overflow: hidden; position: relative; width: 100%; z-index: 1; }
+.login-block { align-items: center; background: var(--lane); color: var(--on-lane); display: flex; gap: 12px; padding: 16px 16px 16px 22px; }
+.login-block h1 { color: var(--on-lane); font-size: 2.25rem; }
+.login-block .login-theme { color: var(--on-lane); margin-left: auto; }
+.login-block .login-theme:hover { background: color-mix(in srgb, var(--on-lane) 12%, transparent); }
+.login-body { display: grid; gap: 16px; padding: 22px 24px 26px; }
+.login-body .primary { min-height: 48px; }
+.login-packages { color: var(--accent-text); font-size: .9375rem; font-weight: 500; justify-self: center; text-underline-offset: 3px; }
 .role-list { display: grid; gap: 8px; }
 .role-list button { align-items: flex-start; flex-direction: column; gap: 1px; text-align: left; }
 .brand-mark { align-items: center; background: var(--accent); border-radius: var(--radius); color: var(--accent-ink); display: inline-flex; flex: none; height: 36px; justify-content: center; width: 36px; }
@@ -446,71 +474,182 @@ input[type='color'] { cursor: pointer; min-height: 42px; padding: 4px; }
 .login-back { align-items: center; color: var(--muted); display: inline-flex; font-size: .875rem; gap: 6px; text-decoration: none; width: fit-content; }
 .login-back:hover { color: var(--accent-text); }
 
-.landing { background: var(--bg); color: var(--text); height: 100%; overflow-x: hidden; overflow-y: auto; scroll-behavior: smooth; }
-.landing h1 { font-size: clamp(2.25rem, 5.6vw, 4.25rem); font-weight: 500; letter-spacing: -.03em; line-height: 1.04; margin: 0; text-wrap: balance; }
-.landing h2 { font-size: clamp(1.6rem, 3.2vw, 2.4rem); font-weight: 500; letter-spacing: -.02em; line-height: 1.15; margin: 0; text-wrap: balance; }
-.landing h3 { font-size: 1.0625rem; font-weight: 600; margin: 0; }
-.landing p { margin: 0; }
-.landing-bar { align-items: center; background: var(--bg); border-bottom: 1px solid var(--line); display: flex; gap: 12px; justify-content: space-between; padding: 12px clamp(16px, 5vw, 64px); position: sticky; top: 0; z-index: 5; }
+/* Açılış sayfası: yarış havuzunun tabanı. Fayans zemin, kulvar halatları, siyah T çizgileri, duvardaki zaman panosu. */
+.landing { background: var(--deck); color: var(--on-tile); height: 100%; overflow-x: hidden; overflow-y: auto; scroll-behavior: smooth; }
+.landing :is(h1, h2, h3, p) { margin-block: 0; }
+.landing h2 { color: var(--on-tile); font-family: var(--display); font-size: clamp(2rem, 4.4vw, 3.25rem); font-weight: 700; letter-spacing: -.01em; line-height: 1; text-wrap: balance; }
+.landing h3 { font-size: 1.0625rem; font-weight: 600; }
+.landing ::selection { background: var(--lane); color: var(--on-lane); }
+
+/* Düğmeler: duvardaki dokunma plakası ve havuz kenarı fayansı */
+.button.plate { background: var(--plate); border: 2px solid var(--plate); border-radius: 6px; color: var(--plate-ink); font-weight: 600; min-height: 48px; padding: 10px 20px; }
+.button.plate:hover { background: color-mix(in srgb, var(--plate) 84%, var(--tile)); border-color: color-mix(in srgb, var(--plate) 84%, var(--tile)); }
+.button.plate.light { background: var(--rope-white); border-color: var(--rope-white); color: var(--lane); }
+.button.plate.light:hover { background: #ffffff; border-color: #ffffff; }
+.button.deck { background: color-mix(in srgb, var(--deck) 82%, transparent); border: 2px solid var(--lane); border-radius: 6px; color: var(--on-tile); font-weight: 600; min-height: 48px; padding: 10px 18px; }
+.button.deck:hover { background: var(--deck); }
+.landing :is(a, button):focus-visible { outline: 3px solid var(--rope-red); outline-offset: 3px; }
+
+.landing-bar { align-items: center; background: var(--deck); border-bottom: 3px solid var(--lane); display: flex; gap: 16px; justify-content: space-between; padding: 10px clamp(16px, 4vw, 56px); position: sticky; top: 0; z-index: 5; }
 .landing-brand { align-items: center; display: inline-flex; gap: 10px; min-width: 0; }
-.landing-brand strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.landing-bar .button { flex: none; }
-.landing-hero { align-items: center; display: grid; gap: clamp(32px, 5vw, 72px); grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); margin: 0 auto; max-width: 1280px; min-height: min(760px, calc(100dvh - 66px)); padding: clamp(40px, 7vw, 88px) clamp(16px, 5vw, 64px); }
-.landing-copy { display: grid; gap: 20px; }
-.landing-lead { color: var(--muted); font-size: clamp(1.05rem, 1.6vw, 1.25rem); line-height: 1.55; max-width: 58ch; }
-.landing-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
-.landing-cta :is(a, button) { min-height: 48px; padding: 10px 20px; }
-.landing-pool { background-color: #0d4f62; background-image: linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px); background-size: 22px 22px; border: 1px solid var(--line); border-radius: 18px; display: grid; grid-template-rows: repeat(5, 1fr); height: clamp(300px, 40vw, 460px); overflow: hidden; position: relative; }
-.pool-lane { position: relative; }
-/* Kulvar ipi: kırmızı-beyaz uçlar, ortada mavi-beyaz şamandıralar */
-.pool-lane + .pool-lane::before { background: repeating-linear-gradient(90deg, #e9eef3 0 7px, #1f5fa8 7px 14px); content: ''; height: 5px; left: 0; position: absolute; right: 0; top: -2.5px; }
-.pool-lane + .pool-lane::after { background: repeating-linear-gradient(90deg, #e9eef3 0 7px, #c9353d 7px 14px); content: ''; height: 5px; left: 0; position: absolute; top: -2.5px; width: 12%; }
-/* Havuz dibindeki siyah kulvar çizgisi, uçta T işareti */
-.pool-floor { background: #0b2630; height: 8px; left: 9%; position: absolute; right: 9%; top: calc(50% - 4px); }
-.pool-floor::before, .pool-floor::after { background: #0b2630; content: ''; height: 28px; position: absolute; top: -10px; width: 8px; }
-.pool-floor::before { left: 0; } .pool-floor::after { right: 0; }
-.pool-no { color: rgba(233, 238, 243, .7); font-family: var(--mono); font-size: .9375rem; font-variant-numeric: tabular-nums; font-weight: 500; left: 14px; position: absolute; top: 50%; transform: translateY(-50%); }
-.pool-card { background: #0c1016; border: 1px solid #232b36; border-radius: 14px; box-shadow: 0 16px 40px rgba(0, 0, 0, .35); color: #e9eef3; display: grid; gap: 8px; max-width: calc(100% - 32px); padding: 14px 16px; position: absolute; right: 16px; bottom: 16px; width: 300px; }
-.pool-card header { align-items: baseline; display: flex; gap: 8px; justify-content: space-between; }
-.pool-card header strong { font-size: .875rem; font-weight: 600; }
-.pool-card header small { color: #8b96a4; font-size: .75rem; }
-.pool-card ol { display: grid; gap: 4px; list-style: none; margin: 0; padding: 0; }
-.pool-card li { align-items: center; display: grid; font-size: .8125rem; gap: 10px; grid-template-columns: 16px minmax(0, 1fr) auto; }
-.pool-card li span:first-child { color: #8b96a4; font-family: var(--mono); }
-.pool-card li b { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 500; }
-.pool-card li.first b { color: #4fd3e4; }
-.landing-section { display: grid; gap: 12px; margin: 0 auto; max-width: 1280px; padding: clamp(40px, 6vw, 72px) clamp(16px, 5vw, 64px); }
-.landing-features { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); margin-top: 18px; }
-.landing-features article { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg); display: grid; gap: 10px; padding: 20px; }
-.landing-features svg { color: var(--accent-text); }
-.landing-features p, .landing-roles p, .landing-final p { color: var(--muted); line-height: 1.5; }
-.landing-roles { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); margin-top: 18px; }
-.landing-roles article { border-top: 1px solid var(--line-strong); display: flex; gap: 12px; padding-top: 14px; }
-.landing-roles span { color: var(--muted); font-family: var(--mono); font-size: 1rem; font-variant-numeric: tabular-nums; font-weight: 500; }
-.landing-roles div { display: grid; gap: 5px; }
-.landing-final { align-items: center; background: var(--panel); border-block: 1px solid var(--line); display: grid; gap: 12px; justify-items: center; margin-top: 24px; padding: clamp(44px, 7vw, 80px) 16px; text-align: center; }
-.landing-final svg:first-child { color: var(--muted); }
-.landing-final .button { margin-top: 8px; min-height: 48px; padding: 10px 20px; }
-.landing-foot { align-items: center; color: var(--muted); display: grid; font-size: .875rem; gap: 10px; justify-items: center; padding: 24px 16px; text-align: center; }
+.landing-brand strong { font-family: var(--display); font-size: 1.5rem; font-weight: 700; letter-spacing: .005em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.landing-nav { display: flex; gap: 4px; margin-left: auto; }
+.landing-nav a { border-radius: 6px; color: var(--on-tile-2); font-weight: 500; padding: 8px 12px; text-decoration: none; }
+.landing-nav a:hover { background: var(--deck-grout); color: var(--on-tile); }
+.landing-actions .button.plate { min-height: 40px; padding: 8px 16px; }
+
+/* Havuz: kulvarlar soldan duvara akar, duvarda zaman panosu durur */
+.pool-hero { background-color: var(--tile); background-image: linear-gradient(var(--grout) 1px, transparent 1px), linear-gradient(90deg, var(--grout) 1px, transparent 1px); background-size: 26px 26px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); min-height: min(860px, calc(100dvh - 64px)); }
+.pool-water { display: flex; flex-direction: column; padding-left: clamp(8px, 2vw, 24px); }
+.pool-water > .pl-lane:first-child, .pool-water > .pl-lane:last-child { flex: 1 0 64px; }
+.pl-title .pl-lane { display: flex; }
+.pl-title { display: contents; }
+.pl-lane { align-items: center; display: flex; gap: clamp(12px, 2vw, 24px); min-height: 72px; padding: 14px 0; position: relative; }
+/* Kulvar halatı: uçlarda kırmızı, ortada mavi-beyaz şamandıralar */
+.pl-lane + .pl-lane::before, .pl-title + .pl-lane::before, .pl-title .pl-lane:first-child::before { background:
+    repeating-linear-gradient(90deg, var(--rope-red) 0 12px, var(--rope-white) 12px 24px) left / 12% 100% no-repeat,
+    repeating-linear-gradient(90deg, var(--rope-red) 0 12px, var(--rope-white) 12px 24px) right / 12% 100% no-repeat,
+    repeating-linear-gradient(90deg, var(--rope-blue) 0 12px, var(--rope-white) 12px 24px);
+  border-radius: 4px; box-shadow: 0 2px 3px rgba(4, 18, 26, .25); content: ''; height: 7px; left: calc(-1 * clamp(8px, 2vw, 24px)); position: absolute; right: 0; top: -3.5px; }
+.pl-no { color: var(--on-tile); flex: none; font-family: var(--display); font-size: clamp(1.75rem, 3vw, 2.6rem); font-variant-numeric: tabular-nums; font-weight: 700; opacity: .8; text-align: center; width: 1.4em; }
+/* Siyah kulvar çizgisi yazının bittiği yerden duvara uzanır, duvar önünde T olur */
+.pl-line { align-self: center; background: var(--lane); flex: 1 1 0; height: 12px; min-width: 24px; position: relative; transform-origin: right center; }
+.pl-line::after { background: var(--lane); content: ''; height: 44px; position: absolute; right: 0; top: -16px; width: 12px; }
+.pl-text { color: var(--on-tile); flex: 0 1 auto; font-family: var(--display); font-size: clamp(2.6rem, 4.6vw, 4.75rem); font-weight: 700; letter-spacing: -.015em; line-height: .95; min-width: 0; text-wrap: balance; }
+.pl-lead { color: var(--on-tile-2); flex: 0 1 60ch; font-size: clamp(1.05rem, 1.5vw, 1.25rem); line-height: 1.55; }
+.pl-cta { display: flex; flex: 0 1 auto; flex-wrap: wrap; gap: 10px; }
+.pl-cta .button.plate { box-shadow: 0 6px 14px rgba(4, 18, 26, .28); }
+
+/* Duvar: zaman panosu */
+.pool-wall { align-content: center; background: var(--lane); color: var(--on-lane); display: grid; gap: 14px; padding: clamp(20px, 3vw, 36px) clamp(18px, 2.4vw, 28px); }
+.pool-wall header { align-items: baseline; display: flex; flex-wrap: wrap; gap: 2px 10px; justify-content: space-between; }
+.pool-wall header strong { font-family: var(--display); font-size: 1.35rem; font-weight: 700; letter-spacing: .01em; }
+.pool-wall small { color: var(--on-lane-2); display: block; font-size: .8125rem; }
+.wall-set, .wall-standard { border: 1px solid var(--wall-line); border-radius: 10px; display: grid; gap: 10px; padding: 14px 16px; }
+.wall-set ol, .pool-wall ul { display: grid; gap: 2px; list-style: none; margin: 0; padding: 0; }
+.wall-set li { align-items: baseline; color: var(--on-lane-2); display: grid; font-size: .875rem; gap: 10px; grid-template-columns: 64px minmax(0, 1fr) auto; padding: 4px 0; }
+.wall-set li b, .pool-wall li b { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 500; }
+.wall-set li.now { color: var(--on-lane); }
+.wall-set li.now b { color: var(--wall-glow); }
+.wall-clock { align-items: center; border-top: 1px solid var(--wall-line); display: grid; gap: 14px; grid-template-columns: 96px minmax(0, 1fr); padding-top: 10px; }
+.wall-clock p { display: grid; gap: 2px; }
+.wall-clock p b { color: var(--wall-glow); font-family: var(--display); font-size: 2.4rem; font-variant-numeric: tabular-nums; font-weight: 700; line-height: 1; }
+.pace-clock { display: block; height: 96px; width: 96px; }
+.pace-face { fill: var(--rope-white); }
+.pace-tick { stroke: var(--lane); stroke-width: 1.2; }
+.pace-tick.major { stroke-width: 2.4; }
+.pace-num { fill: var(--lane); font-family: var(--display); font-size: 13px; font-weight: 700; text-anchor: middle; }
+.pace-hand { animation: pace-sweep 60s linear infinite; transform-origin: 60px 60px; }
+.pace-hand line { stroke: var(--rope-red); stroke-linecap: round; stroke-width: 3; }
+.pace-hand circle { fill: var(--rope-red); }
+@keyframes pace-sweep { to { transform: rotate(360deg); } }
+.wall-splits li, .wall-ghosts li { align-items: baseline; display: flex; font-size: .875rem; justify-content: space-between; padding: 3px 0; }
+/* Eski split söner, son split parlar */
+.wall-splits li { color: var(--on-lane-2); }
+.wall-splits li:last-child { color: var(--on-lane); }
+.wall-splits li:last-child b { color: var(--on-lane); font-family: var(--display); font-size: 2.75rem; font-weight: 700; line-height: 1; }
+/* Barajlar arkada sönük, sporcunun barajı öne vurulur */
+.wall-ghosts { border-top: 1px solid var(--wall-line); padding-top: 6px !important; }
+.wall-ghosts li { color: var(--on-lane-3); }
+.wall-ghosts li.mine { color: var(--on-lane); }
+.wall-gap { align-items: baseline; background: var(--rope-red); border-radius: 6px; color: #ffffff; display: flex; gap: 10px; padding: 8px 12px; }
+.wall-gap b { font-family: var(--display); font-size: 1.9rem; font-weight: 700; line-height: 1; }
+.wall-note { font-size: .75rem !important; }
+
+/* Kulvar satırları: antrenörün işi */
+.pool-section { grid-template-columns: minmax(0, 1fr); background-color: var(--tile); background-image: linear-gradient(var(--grout) 1px, transparent 1px), linear-gradient(90deg, var(--grout) 1px, transparent 1px); background-size: 26px 26px; display: grid; gap: 28px; padding: clamp(56px, 8vw, 104px) clamp(16px, 4vw, 56px); }
+.pool-section > * { margin-inline: auto; max-width: 1200px; width: 100%; }
+.pl-rows { display: grid; }
+.pl-row { align-items: center; border-top: 7px solid var(--lane); display: grid; gap: clamp(14px, 3vw, 40px); grid-template-columns: auto minmax(0, 1fr) auto; padding: 22px 0; }
+.pl-row:last-child { border-bottom: 7px solid var(--lane); }
+.pl-row .pl-no { font-size: clamp(2.5rem, 5vw, 4rem); opacity: .5; width: 1.2em; }
+.pl-row div { display: grid; gap: 6px; }
+.pl-row h3 { font-family: var(--display); font-size: clamp(1.6rem, 2.6vw, 2.1rem); font-weight: 700; line-height: 1.05; }
+.pl-row p { color: var(--on-tile-2); line-height: 1.55; max-width: 62ch; }
+.pool-note { color: var(--on-tile-2); font-size: .8125rem; }
+.pl-sample { background: var(--lane); border-radius: 6px; color: var(--on-lane); font-family: var(--mono); font-size: .9375rem; font-variant-numeric: tabular-nums; padding: 8px 12px; white-space: nowrap; }
+
+/* Havuz kenarı: beyaz fayans, yan özellikler ve bilgiler */
+.deck-section { grid-template-columns: minmax(0, 1fr); background-color: var(--deck); background-image: linear-gradient(var(--deck-grout) 1px, transparent 1px), linear-gradient(90deg, var(--deck-grout) 1px, transparent 1px); background-size: 52px 52px; display: grid; gap: 24px; padding: clamp(56px, 8vw, 96px) clamp(16px, 4vw, 56px); }
+.deck-section > * { margin-inline: auto; max-width: 1200px; width: 100%; }
+.deck-list, .security-list { display: grid; }
+.deck-list article, .security-list article { align-items: baseline; border-top: 4px solid var(--lane); display: grid; gap: 14px; grid-template-columns: 24px minmax(0, 1fr); padding: 18px 0; }
+.deck-list article:last-child, .security-list article:last-child { border-bottom: 4px solid var(--lane); }
+.deck-list svg, .security-list svg { color: var(--on-tile); position: relative; top: 4px; }
+.deck-list div, .security-list div { align-items: baseline; display: grid; gap: 4px 32px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .deck-list div, .security-list div { grid-template-columns: minmax(200px, 18rem) minmax(0, 1fr); } }
+.deck-list h3, .security-list h3 { font-family: var(--display); font-size: 1.45rem; font-weight: 700; line-height: 1.1; }
+.deck-list p, .security-list p, .deck-roles dd { color: var(--on-tile-2); line-height: 1.55; }
+.deck-sub { margin-top: 32px !important; }
+.deck-roles { display: grid; gap: 0 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); margin-block: 0; }
+.deck-roles div { align-content: start; border-top: 7px solid var(--lane); display: grid; gap: 6px; padding: 16px 0; }
+.deck-roles dt { font-family: var(--display); font-size: 1.6rem; font-weight: 700; line-height: 1.05; }
+.deck-roles dd { margin: 0; }
+.deck-about { display: grid; gap: 18px 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); }
+.deck-about p { color: var(--on-tile-2); font-size: 1.0625rem; line-height: 1.7; max-width: 66ch; }
+.deck-faq { display: grid; }
+.deck-faq details { border-top: 2px solid var(--lane); }
+.deck-faq details:last-child { border-bottom: 2px solid var(--lane); }
+.deck-faq summary { align-items: center; cursor: pointer; display: flex; font-size: 1.0625rem; font-weight: 600; gap: 16px; justify-content: space-between; list-style: none; min-height: 60px; padding: 8px 0; }
+.deck-faq summary::-webkit-details-marker { display: none; }
+.deck-faq .faq-mark { color: var(--rope-red); flex: none; transition: transform .2s var(--ease); }
+.deck-faq details[open] .faq-mark { transform: rotate(45deg); }
+.deck-faq details p { color: var(--on-tile-2); line-height: 1.65; max-width: 70ch; padding: 0 0 18px; }
+#sss, #hakkimizda { padding-top: clamp(32px, 5vw, 56px); }
+
+/* Duvar bandı: son çağrı */
+.pool-final { background-color: var(--tile); background-image: linear-gradient(var(--grout) 1px, transparent 1px), linear-gradient(90deg, var(--grout) 1px, transparent 1px); background-size: 26px 26px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); }
+.final-water { display: flex; flex-direction: column; justify-content: center; padding: 32px 0 32px clamp(8px, 2vw, 24px); }
+.final-wall { align-content: center; background: var(--lane); color: var(--on-lane); display: grid; gap: 14px; justify-items: start; padding: clamp(40px, 6vw, 72px) clamp(20px, 3vw, 36px); }
+.final-wall h2 { color: var(--on-lane); }
+.final-wall p { color: var(--on-lane-2); }
+.final-wall .button { margin-top: 6px; }
+.landing-foot { align-items: center; background: var(--lane); border-top: 1px solid var(--wall-line); color: var(--on-lane-2); display: grid; font-size: .875rem; gap: 10px; justify-items: center; padding: 24px 16px 32px; text-align: center; }
 .landing-foot nav { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: center; }
-.landing-foot a { color: var(--muted); }
-.landing-foot .landing-support { align-items: center; color: var(--accent-text); display: inline-flex; font-weight: 600; gap: 6px; }
-.landing-about { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); margin-top: 12px; }
-.landing-about p { color: var(--muted); font-size: 1.05rem; line-height: 1.65; }
-.landing-faq { display: grid; gap: 10px; margin-top: 14px; max-width: 860px; }
-.landing-faq details { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 4px 18px; }
-.landing-faq summary { align-items: center; cursor: pointer; display: flex; font-weight: 500; gap: 12px; justify-content: space-between; list-style: none; min-height: 48px; }
-.landing-faq summary::-webkit-details-marker { display: none; }
-.landing-faq summary::after { color: var(--accent-text); content: '+'; font-size: 1.4rem; font-weight: 400; }
-.landing-faq details[open] summary::after { content: '–'; }
-.landing-faq details p { color: var(--muted); line-height: 1.6; padding: 0 0 14px; }
-@media (max-width: 820px) {
-  .landing-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-  .landing-pool { height: 220px; }
-  .landing-cta :is(a, button) { flex: 1 1 100%; }
+.landing-foot a { color: var(--on-lane-2); }
+.landing-foot a:hover { color: var(--on-lane); }
+.landing-foot .landing-support { align-items: center; color: var(--on-lane); display: inline-flex; font-weight: 600; gap: 6px; }
+
+/* Bölüm sınırları kulvar halatıdır */
+.pool-section, .deck-section, .pool-final { position: relative; }
+:is(.pool-section, .deck-section, .pool-final)::before { background:
+    repeating-linear-gradient(90deg, var(--rope-red) 0 12px, var(--rope-white) 12px 24px) left / 12% 100% no-repeat,
+    repeating-linear-gradient(90deg, var(--rope-red) 0 12px, var(--rope-white) 12px 24px) right / 12% 100% no-repeat,
+    repeating-linear-gradient(90deg, var(--rope-blue) 0 12px, var(--rope-white) 12px 24px);
+  box-shadow: 0 2px 3px rgba(4, 18, 26, .25); content: ''; height: 7px; left: 0; position: absolute; right: 0; top: -3.5px; z-index: 1; }
+#sss::before { display: none; }
+
+/* Açılışta T çizgileri duvardan geriye doğru boyanır; içerik baştan görünür */
+@media (prefers-reduced-motion: no-preference) {
+  .pool-water .pl-line { animation: pl-paint .9s var(--ease) both; }
+  .pool-water .pl-lane:nth-child(2) .pl-line, .pl-title .pl-lane:nth-child(1) .pl-line { animation-delay: .06s; }
+  .pl-title .pl-lane:nth-child(2) .pl-line { animation-delay: .12s; }
+  .pool-water > .pl-lane:last-child .pl-line { animation-delay: .18s; }
+}
+@keyframes pl-paint { from { transform: scaleX(0); } }
+@media (max-width: 960px) {
+  .pool-hero, .pool-final { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .final-water { padding-block: 16px; }
+  .pool-water { padding-bottom: 8px; }
+  .pool-water > .pl-lane:first-child, .pool-water > .pl-lane:last-child { flex-basis: 60px; min-height: 60px; }
+  .landing-nav { display: none; }
+}
+@media (max-width: 640px) {
+  .pl-lane { gap: 10px; }
+  .pl-no { width: 1em; }
+  .pl-text { font-size: clamp(2.3rem, 11vw, 3rem); }
+  .pool-water .pl-lane { flex-wrap: wrap; row-gap: 12px; }
+  .pool-water .pl-lane > :not(.pl-no):not(.pl-line) { flex: 1 1 0; min-width: 0; padding-right: 16px; }
+  .pool-water .pl-lane .pl-line { flex: 1 0 calc(100% - 1em - 10px); margin-left: calc(1em + 10px); margin-right: 6px; }
+  .pool-water .pl-lane > .pl-no + .pl-line { flex-basis: 0; margin-left: 0; }
+  .pl-cta :is(a, button) { flex: 1 1 100%; }
+  .pl-row { grid-template-columns: auto minmax(0, 1fr); }
+  .pl-sample { grid-column: 2; justify-self: start; }
+  .landing-bar { gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .landing { scroll-behavior: auto; }
+  .pace-hand { animation: none; }
 }
 
 /* Canlı sonuçlar */
@@ -617,7 +756,6 @@ input[type='color'] { cursor: pointer; min-height: 42px; padding: 4px; }
 .last-comment { max-width: 240px; min-width: 150px; white-space: normal; }
 
 /* Tema düğmesi */
-.login-theme { justify-self: end; margin-top: -8px; }
 .landing-actions { align-items: center; display: flex; gap: 8px; }
 .bubble.mine small { color: inherit; }
 
@@ -645,3 +783,25 @@ input[type='color'] { cursor: pointer; min-height: 42px; padding: 4px; }
 .locked-overlay strong { font-size: 1.05rem; }
 .locked-overlay > span:last-child { color: var(--muted); }
 .locked-icon { align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 50%; box-shadow: var(--shadow-card); display: inline-flex; height: 48px; justify-content: center; margin-bottom: 4px; width: 48px; }
+
+/* Uygulama içi havuz ayrıntıları: menü havuz duvarı gibi lacivert, içerik zemini havuz kenarı fayansı.
+   Menüdeki renk değişkenleri yalnız menü içinde yeniden tanımlanır; açılır menüler ve düğmeler kendiliğinden uyar. */
+:root[data-theme="light"] .sidebar {
+  --chrome: #0f1d2b; --panel: #142636; --panel-2: #1b3143; --field: #122333;
+  --line: #24384a; --line-strong: #35506a;
+  --text: #eef7f8; --text-2: #bdd0d6; --muted: #9fb8c0; --label: #d3e3e7; --placeholder: #7f9aa3;
+  --accent-text: #5fe0ee;
+  color: var(--text); color-scheme: dark;
+}
+.sidebar { background: var(--chrome); }
+.content { background-image: linear-gradient(var(--deck-grout) 1px, transparent 1px), linear-gradient(90deg, var(--deck-grout) 1px, transparent 1px); background-position: -1px -1px; background-size: 52px 52px; }
+.sidebar nav a.active { background: color-mix(in srgb, var(--accent) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent); }
+@media (min-width: 821px) {
+  .sidebar .brand { padding-bottom: 18px; position: relative; }
+  /* Kulvar halatı: uçlarda kırmızı, ortada mavi-beyaz */
+  .sidebar .brand::after { background:
+      repeating-linear-gradient(90deg, var(--rope-red) 0 8px, var(--rope-white) 8px 16px) left / 18% 100% no-repeat,
+      repeating-linear-gradient(90deg, var(--rope-red) 0 8px, var(--rope-white) 8px 16px) right / 18% 100% no-repeat,
+      repeating-linear-gradient(90deg, var(--rope-blue) 0 8px, var(--rope-white) 8px 16px);
+    border-radius: 3px; bottom: 0; content: ''; height: 5px; left: 0; position: absolute; right: 0; }
+}

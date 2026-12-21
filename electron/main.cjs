@@ -17,7 +17,7 @@ function createWindow() {
     minWidth: 360,
     minHeight: 600,
     autoHideMenuBar: true,
-    backgroundColor: '#0c1016',
+    backgroundColor: '#0a161d',
     icon: path.join(__dirname, 'icon.png'),
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, webviewTag: false },
   });

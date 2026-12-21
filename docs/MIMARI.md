@@ -1,7 +1,7 @@
 # Kulvar360 mimari rehberi (yapay zekâ ve geliştirici için)
 
 Bu dosya projeyi baştan taramadan anlamak için yazıldı. Önce burayı oku, sonra yalnız değiştireceğin dosyayı aç.
-Son güncelleme: 2026-12-05. Kodla çelişen bir satır görürsen kod doğrudur; bu dosyayı da düzelt.
+Son güncelleme: 2026-12-21. Kodla çelişen bir satır görürsen kod doğrudur; bu dosyayı da düzelt.
 
 ## 1. Ürün tek paragrafta
 
@@ -213,8 +213,9 @@ npm run e2e                   # emülatör + kurgusal veri, 5175 portu
 
 ## 13. Tasarım dili
 
-- Tek dosya: `src/styles.css`. Yorum başlığı: "kapalı havuz". Nötr mürekkep yüzeyler, renk yalnız eylemde, seçimde ve derecede.
-- Yazı: IBM Plex Sans; derece ve sayılar IBM Plex Mono (`--mono`). Fontlar `src/assets/fonts` içinde, dış istek yok.
+- Tek dosya: `src/styles.css`. Görsel dünya "havuz tabanı" (2026-12-21): fayans aqua zemin ve derz ızgarası, lacivert kulvar T çizgisi (`--lane`), kırmızı-beyaz-mavi kulvar halatı (`--rope-*`). Uygulama içinde ölçülü: menü havuz duvarı gibi lacivert, içerik zemininde hafif fayans derzi, menü markasının altında halat şeridi. Yön sözleşmesi `.impeccable/surfaces/`, ürün notu `PRODUCT.md`.
+- Açılış (`Landing.tsx`) ve giriş (`Login.tsx`) sınıfları `pool-*`, `pl-*`, `wall-*`, `deck-*` önekli. `.lane` kronometre ekranına aittir, açılışta kullanma.
+- Yazı: IBM Plex Sans; derece ve sayılar IBM Plex Mono (`--mono`); başlıklar ve h1 Barlow Condensed (`--display`). Fontlar `src/assets/fonts` içinde, dış istek yok.
 - Renkler CSS değişkeni: `--bg --panel --panel-2 --line --text --muted --accent --danger --ok`; kronometre durumları `--state-swim/rest/pause`. Varsayılan koyu, `:root[data-theme="light"]` açık tema (`src/lib/theme.tsx`).
 - Yeni renk yazma, değişken kullan. Yaygın sınıflar: `.card`, `.ghost`, `.icon`, `.shell`, `.sidebar`, `.content`.
 - Kartlarda `backdrop-filter` (bulanıklık) kullanma: Android CI testini çökertti.

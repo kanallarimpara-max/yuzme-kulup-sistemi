@@ -5,7 +5,10 @@ import { useTheme } from './theme';
 export type AppDesign = Row & { appName: string; logoUrl: string; accent: string; background: string; panel: string; supportEmail?: string };
 export type Ad = Row & { title: string; imageUrl: string; linkUrl: string; slot: string; active: boolean };
 
-export const DEFAULT_DESIGN = { appName: 'Kulvar360', logoUrl: '', accent: '#27c4d8', background: '#0c1016', panel: '#12171f', supportEmail: '' };
+export const DEFAULT_DESIGN = { appName: 'Kulvar360', logoUrl: '', accent: '#27c4d8', background: '#0a161d', panel: '#0f1f27', supportEmail: '' };
+/** Eski temanın varsayılan zeminleri: kayıtlı belgede bunlar duruyorsa süper admin özelleştirmemiştir, yeni tema kullanılır. */
+const LEGACY_DEFAULT: Record<string, string> = { '#0c1016': DEFAULT_DESIGN.background, '#12171f': DEFAULT_DESIGN.panel };
+const current = (hex: string) => LEGACY_DEFAULT[hex.toLowerCase()] ?? hex;
 
 /** Açık renkli vurguda koyu, koyu vurguda açık yazı kullanılır. */
 const inkFor = (hex: string) => {
@@ -17,7 +20,8 @@ const inkFor = (hex: string) => {
 /** Süper adminin belirlediği tasarımı tüm uygulamaya uygular. */
 export function useAppDesign() {
   const saved = useCollection<AppDesign>('appDesign', { id: 'main' })[0];
-  const design = { ...DEFAULT_DESIGN, ...saved };
+  const merged = { ...DEFAULT_DESIGN, ...saved };
+  const design = { ...merged, background: current(merged.background), panel: current(merged.panel) };
   const theme = useTheme();
   useEffect(() => {
     const root = document.documentElement.style;
@@ -32,7 +36,7 @@ export function useAppDesign() {
       root.removeProperty('--panel');
     }
     document.title = design.appName;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? design.background : '#f4f6f9');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? design.background : '#eff5f6');
   }, [design.accent, design.background, design.panel, design.appName, theme]);
   return design;
 }

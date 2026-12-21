@@ -43,11 +43,17 @@ export default function Login() {
 
   return (
     <div className="login">
+      <div className="login-pool" aria-hidden="true">
+        {[1, 2, 3, 4, 5, 6].map((n) => <div className="pl-lane" key={n}><span className="pl-no">{n}</span><span className="pl-line" /></div>)}
+      </div>
       <section className="login-card">
-        <ThemeToggle className="ghost icon login-theme" />
-        <span className="brand-mark large logo"><img src="./icon.svg" alt="" /></span>
-        <h1>{appName}</h1>
-        <Link to="/bireysel-paketler">Bireysel sporcu ve antrenör paketleri</Link><Link className="login-back" to="/"><ArrowLeft size={15} />Ana sayfaya dön</Link>
+        <header className="login-block">
+          <span className="brand-mark large logo"><img src="./icon.svg" alt="" /></span>
+          <h1>{appName}</h1>
+          <ThemeToggle className="ghost icon login-theme" />
+        </header>
+        <div className="login-body">
+        <Link className="login-back" to="/"><ArrowLeft size={15} />Ana sayfaya dön</Link>
         {firebaseEnabled ? (
           <form onSubmit={submit} className="stack">
             <label>E-posta<input type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
@@ -69,6 +75,8 @@ export default function Login() {
             </div>
           </>
         )}
+        <Link className="login-packages" to="/bireysel-paketler">Bireysel sporcu ve antrenör paketleri</Link>
+        </div>
       </section>
     </div>
   );

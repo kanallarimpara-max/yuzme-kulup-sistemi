@@ -12,3 +12,6 @@ export const groupLabel = (s: Pick<Standard, 'when'> & { title?: string }) => {
   const name = /MİLLİ/.test(title) ? 'Milli Takım Seçmesi' : !/ŞAMPİYONA/.test(title) && title ? title : /KISA KULVAR/.test(title) ? 'Türkiye Şampiyonası (Kısa Kulvar)' : 'Türkiye Şampiyonası (Uzun Kulvar)';
   return `${name} · ${s.when}`;
 };
+
+/** Yarışın kendi havuzu. Reglaman diğer havuz için de tablo verir (ör. uzun kulvar seçmesine kısa kulvar derecesiyle başvuru); sayfa önce yarışın kendi tablosunu açar. */
+export const meetPool = (title: string): '25m' | '50m' | undefined => (/UZUN KULVAR/.test(title) ? '50m' : /KISA KULVAR/.test(title) ? '25m' : undefined);
